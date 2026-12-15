@@ -10669,6 +10669,7 @@ function report(R){
  h+='<p class="s">Away for '+dur(R.ms)+(R.capped?" (counted up to "+MAX_H+"h)":"")+" · "+fmt(R.total)+" rolls (bulk x"+R.n+", speed x"+fmt(R.spd)+", no potions or clovers)</p>";
  h+="<p><b>"+fmt(R.keptAll)+"</b> auras kept · <b>"+fmt(R.del+R.dropped)+"</b> deleted"+(R.ench?" · <b>"+fmt(R.ench)+"</b> enchants":"")+"</p>";
  if(R.err)h+='<p class="s" style="color:#ff9a9a">'+fmt(R.err)+" rolls had an error and were skipped: "+esc(R.errMsg||"")+"</p>";
+ if(R.ne)h+='<p class="s">No Escape: <b>'+fmt(R.ne)+'</b> missed auras were pulled into your boxes.</p>';
  if(R.best)h+="<p>Best aura: <b>"+esc(afkName(R.best))+"</b> — "+rl(R.best)+"</p>";
  if(top.length){h+="<ul>"+top.map(g=>"<li><b>"+(g.n>1?g.n+"x ":"")+esc(afkName(g.o))+"</b><span>"+rl(g.o)+"</span></li>").join("")+"</ul>"}
  else h+='<p class="s">Nothing was above your Auto equip RNG ('+fmt(AE.min)+").</p>";
@@ -10703,15 +10704,26 @@ function catchUp(ms0,go){
  dqi=si("DOND"),uqi=si("⸮Unattainattable⸮"),ati=A.length+si("¿Attainable¿"),uai=ai("Unattainable"),ovi=ai("The Eternal Overture"),rgi=si("RNGod"),lsi=si("lost."),bdi=si("Bootleg DOND");
  const draw=no=>{const d0=[EN.lk,EN.sl];if(dm){if(Math.random()<.5)return{skip:1};window.dmLuck(EN);window.dmShow=[EN.lk,EN.sl]}else window.dmShow=null;let {b,k}=vhRoll(no,rollBase);if(dm){EN.lk=d0[0];EN.sl=d0[1]}
   if(k===19&&!ADFIX&&rgi>=0&&Math.random()<1/1000){k=A.length+rgi;b=SEC[rgi].rng}return{k,b,v:rollVar()}};
+ /* NO ESCAPE / NO MERCY in AFK: same rule as the live roll. With 10+ bulk, every missed aura of the strip (the boxes around your picks) that you would auto-accept has a chance (the enchant %) to swap into one of your boxes that holds something you would NOT auto-accept. The AFK rolls of one bulk cycle are rolled first, then the missed boxes are checked, then the cycle is processed as usual. */
+ const neOn=!!EN.ne&&n>=10&&!window.HC,nePn=Math.max(0,Math.min(1,(EN.ne||0)/100)),neCB=[];
+ const neBSC=(()=>{let b=Math.min(1,20/n);if(AD.ask)b=Math.max(b,.55);return b})(),neGAP=116*neBSC,neLF=Math.max(n,34,Math.ceil(4000/neGAP)-Math.ceil(n/2)),neTG=neLF+Math.ceil(n/2),neNC=neLF+n+Math.max(n+1,8),neW=(()=>{try{return $("svs").clientWidth||innerWidth||420}catch(_){return innerWidth||420}})();
+ const neMk=c=>{const{k,b,v}=c,vm=v>=0&&V[v]?V[v].m:1,hm=window.HC?250:1,r=rp(nm(b,vm)*hm),sec=SEC[k-A.length];return{r,k,v,b,sec,hm,score:sec?Math.min(nm(sec.srng,vm)*hm,1.7e308):r}};
+ const neAcc=o=>{if(o.sec&&(o.sec.n==="Troll"||o.sec.n==="COLD"))return false;const mv=(o.k>=A.length?o.score:o.r)/o.hm,av=window.exactHit&&window.exactHit(o.k,o.r/o.hm)?"a":window.advRule?window.advRule(o.k,o.v):null;if(av)return av==="a";return mv>=AE.min&&!(o.k>=A.length?(AD.s>0&&mv<AD.s):(AD.n>0&&mv<AD.n))};
+ const neMiss=()=>{const d0=[EN.lk,EN.sl];let rb;if(dm)window.dmLuck(EN);try{rb=rollBase()}finally{if(dm){EN.lk=d0[0];EN.sl=d0[1]}}let{b,k}=rb;if(k===19&&!ADFIX&&rgi>=0&&Math.random()<1/1000){k=A.length+rgi;b=SEC[rgi].rng}return{k,b,v:rollVar()}};/* a missed box of the strip: normal roll (no Voidhunter boost, like the live strip) */
+ const neRun=buf=>{const m0=buf.length;if(!m0)return;const free=[];for(let q=0;q<m0;q++){const c=buf[q];if(c&&!c.skip&&!neAcc(neMk(c)))free.push(q)}if(!free.length)return;
+  const x0=neTG+(Math.random()-.5)*80/neGAP;let p0=n%2?Math.round(x0)-(n-1)/2:Math.floor(x0)-n/2+1;p0=Math.max(0,Math.min(neNC-n,p0));/* where the n picks land in the strip */
+  const pL=p0+n-1,hw=Math.ceil(neW/2/neGAP)+1,lo=Math.max(0,p0-hw),hi=Math.min(neNC-1,pL+hw),miss=(p0-lo)+(hi-pL);/* missed boxes next to the picks (the same window as the live roll) */
+  for(let q=0;q<miss&&free.length;q++){if(Math.random()>=nePn)continue;const mc=neMiss();if(!neAcc(neMk(mc)))continue;const j=free.splice(Math.floor(Math.random()*free.length),1)[0];buf[j]=mc;R.ne=(R.ne||0)+1}};
+ const nePre=()=>{const cnt=Math.min(n,total-i);neCB.length=0;for(let q=0;q<cnt;q++)neCB.push(nextRoll(i+q,q));try{neRun(neCB)}catch(e){console.error("No Escape AFK",e)}};
  let prevK=null,prevC=null,nx=null;
- const nextRoll=()=>{const first=i%n===0,last=i%n===n-1||i===total-1;if(first){prevK=null;prevC=null;nx=null}
-  const c=nx||draw(rolls+1);nx=last?null:draw(rolls+2);if(c.skip){prevK=null;prevC=null;return c}
+ const nextRoll=(ix,off)=>{ix=ix==null?i:ix;off=off||0;const first=ix%n===0,last=ix%n===n-1||ix===total-1;if(first){prevK=null;prevC=null;nx=null}
+  const c=nx||draw(rolls+off+1);nx=last?null:draw(rolls+off+2);if(c.skip){prevK=null;prevC=null;return c}
   const nb=[prevK,nx&&!nx.skip?nx.k:null].filter(x=>x!=null),o={k:c.k,b:c.b,v:c.v},to=x=>{o.k=A.length+x;o.b=SEC[x].rng};const pc=prevC;prevK=c.k;prevC=c;
   if(c.k===ati){if(uqi>=0&&uai>=0&&nb.includes(uai))to(uqi);else if(dqi>=0&&ovi>=0&&nb.some(x=>x<A.length&&A[x][1]>=A[ovi][1]))to(dqi);else if(bdi>=0){const big=z=>!!z&&!z.skip&&(z.k<A.length?z.b>=1e5:(SEC[z.k-A.length].srng>=1e5||SEC[z.k-A.length].rng>=1e5));if(big(pc)&&big(nx))to(bdi)}}
   if(n>=10&&lsi>=0&&!ADM&&Math.random()<1/101010101010){for(let m=Math.max(n,34)+5;m>0;m--){const k=rollBase().k,q=k>=A.length?SEC[k-A.length]:null;if((q?q.srng:A[k][1])>=1e12&&!(q&&(q.n==="Troll"||q.n==="COLD"))){to(lsi);break}}}
   return o};
  const one0=()=>{
-  const c0=nextRoll();if(c0.skip){rolls++;return}const{k,b,v}=c0,vm=v>=0&&V[v]?V[v].m:1,hm=window.HC?250:1,r=rp(nm(b,vm)*hm),sec=SEC[k-A.length];
+  const c0=neCB.length?neCB.shift():nextRoll();if(c0.skip){rolls++;return}const{k,b,v}=c0,vm=v>=0&&V[v]?V[v].m:1,hm=window.HC?250:1,r=rp(nm(b,vm)*hm),sec=SEC[k-A.length];
   const score=sec?Math.min(nm(sec.srng,vm)*hm,1.7e308):r,mv=k>=A.length?score:r,o={r,k,v,b,score,...(hm>1?{hc:1}:{})};
   if(!ADM&&!R.pendShow&&(R.shown||0)<5&&(sec?score/hm>=1e12:b>=1e12)){R.pendShow={b,k,v};R.shown=(R.shown||0)+1;return}/* 1T+ secret: pause and show its roll (max 5 per trip); the live roll counts and handles it */
   rolls++;if(!ADM)try{window.dcRoll(o,1)}catch(_){}try{window.xmasRoll&&window.xmasRoll(o,ADM)}catch(_){}if(v>=0&&V[v]&&V[v].n==="Ember")R.ember=(R.ember||0)+1;/* Ember variant rolled: +2 min (stackable) of +150% Secret Luck and +50% Roll Speed */if(!ADM)try{window.achAdd(b,v>=0&&V[v]?V[v].m:0,sec?sec.srng:0)}catch(_){}
@@ -10720,7 +10732,7 @@ function catchUp(ms0,go){
   if(mv>=1e6){let d=[];try{d=window.enPeek()}catch(_){}if(d&&d.length){if(AD.e>0&&!d.forced&&window.enOddsD(d)<AD.e){d.del=true;try{window.enMark(d)}catch(_){}}if(!ADM)try{window.achEn(window.enOddsD(d))}catch(_){}if(!d.del){try{window.enGiveAll(d);R.ench++}catch(_){}}}}
   const av=dm&&sec&&score/hm>=1e12||window.exactHit&&window.exactHit(k,r/hm)?"a":window.advRule?window.advRule(k,o.v):null;if(av?av==="a":mv/hm>=AE.min&&!(k>=A.length?(AD.s>0&&mv/hm<AD.s):(AD.n>0&&mv/hm<AD.n))){if(ADM)o.adm=1;R.kept.push(o);if(R.kept.length>KEEPMAX*4){R.kept.sort((a,c)=>c.score-a.score);R.dropped+=R.kept.length-KEEPMAX;R.kept.length=KEEPMAX}}
   else{R.del++;if(!ADM)try{idxAdd(o)}catch(_){}/* deleted AFK rolls still count as found in the Index */if(mv>=1e8)try{window.declAdd(o,mv,ADM)}catch(_){}}};
- const one=()=>{try{one0()}catch(e){R.err=(R.err||0)+1;if(!R.errMsg){R.errMsg=String(e&&e.message||e);console.error("AFK roll error",e)}}};/* FIX: an error in ONE roll is counted and skipped, it no longer stops all the other rolls */
+ const one=()=>{try{if(neOn&&i%n===0){neCB.length=0;nePre()}one0()}catch(e){R.err=(R.err||0)+1;if(!R.errMsg){R.errMsg=String(e&&e.message||e);console.error("AFK roll error",e)}}};/* FIX: an error in ONE roll is counted and skipped, it no longer stops all the other rolls */
  const finish=()=>{
   try{const n0=R.kept.length;R.kept=R.kept.filter(o=>{try{return window.wouldAccept(o)}catch(_){return true}});const gone=n0-R.kept.length;if(gone>0){R.del+=gone;R.kept.length||0}}catch(e){console.error(e)}/* last safety net: an aura that your auto delete (exact RNG / Advanced rules / RNG and SRNG limits) would delete is NEVER added to the inventory */
   try{R.kept.sort((a,c)=>c.score-a.score);R.keptAll=R.kept.length+R.dropped;if(R.kept.length>KEEPMAX){R.dropped+=R.kept.length-KEEPMAX;R.kept.length=KEEPMAX}R.keptAll=R.kept.length}catch(e){console.error(e)}
