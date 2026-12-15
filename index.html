@@ -9845,7 +9845,7 @@ function mpAuraSfx(r,sec,song){// called by auraSfx for my own sounds; a bulk ro
  mpSfxQ.push([r,sec?1:0,song||""]);
  if(mpSfxT)return;
  mpSfxT=setTimeout(()=>{mpSfxT=0;const q=mpSfxQ;mpSfxQ=[];const n=Date.now();if(!q.length||n-mpSfxLast<1500||!MP.id||!mpSfxOn())return;mpSfxLast=n;let b=null;for(const x of q)if(!b||x[1]>b[1]||(x[1]===b[1]&&x[0]>b[0]))b=x;mpSend({t:"asfx",r:mpFin(b[0]),s:b[1],a:b[2]||undefined})},0)}
-function mpHearAura(m,r){// a player in the room rolled an aura: play its sound here (my own SFX mute thresholds still apply)
+function mpHearAura(m,r){return;/* other players' roll SFX are never played: only their equipped songs (see songLoop) */// a player in the room rolled an aura: play its sound here (my own SFX mute thresholds still apply)
  if(!r||!m||m.id===MP.id||AUM!=="all"||typeof m.r!=="number"||isNaN(m.r))return;
  const n=Date.now();if(n-(r.asT||0)<1200||n-mpHearT<400)return;r.asT=mpHearT=n;
  try{ac();
