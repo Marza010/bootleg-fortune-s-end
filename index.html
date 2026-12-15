@@ -1500,7 +1500,7 @@ let sfxQ=[],sfxQT=0,sfxRecent=[];const SFX_BATCH=3,SFX_WIN=8;
 function sfxFlush(){sfxQT=0;const q=sfxQ;sfxQ=[];if(!q.length)return;const now=performance.now();sfxRecent=sfxRecent.filter(t=>now-t<1500);q.sort((a,b)=>b[0]-a[0]);const seen=new Set();let n=0;
  for(const [r,sec] of q){if(n>=SFX_BATCH||sfxRecent.length>=SFX_WIN)break;const key=(sec?"s":"n")+Math.floor(Math.log10(Math.max(1,r)));if(seen.has(key))continue;seen.add(key);n++;sfxRecent.push(now);try{auraSfxNow(r,sec)}catch(e){}}}
 /* ---- AURA SONGS: they LOOP while the aura is equipped (you, and other players seen on your screen). MP3 files in the Songs/ folder, next to index.html. To give another aura its own song add a line here: "Aura name":"Songs/file.mp3" ---- */
-const AURA_SONGS={"Bootleg Lol":"bootleg-lol.mp3","P E R L I C A":"perlica.mp3","{The Honored}":"the-honored.mp3","Lol":"lol.mp3","minimum!!!":"minimum.mp3","\u00bfAttainable\u00bf":"attainable.mp3"};
+const AURA_SONGS={"Bootleg Lol":"bootleg-lol.mp3","P E R L I C A":"perlica.mp3","{The Honored}":"the-honored.mp3","Lol":"lol.mp3","minimum!!!":"minimum.mp3","Damned":"damned.mp3","Completionist":"completionist.mp3","Bootleg Perlica":"bootleg-perlica.mp3","G U A R D I A N":"nguard.mp3","Guardian":"lguard.mp3","Skibidinium":"skibidinium.mp3","Maximum":"maximum.mp3","Empyrean":"empyrean.mp3","Paradoxical":"paradoxical.mp3","Archon":"archon.mp3","Vivid":"vivid.mp3","RNGESUS":"rngesus.mp3","The Eternal Overture":"the-eternal-overture.mp3","CHRONOS":"chronos.mp3","Land of Peace":"land-of-peace.mp3","The Great Lord":"the-great-lord.mp3","impossible":"impossible.mp3","PRISMAGOD":"prismagod.mp3","Unattainable":"unattainable.mp3","Bootleg Unobtainable":"unobtainable.mp3","DOND":"dond.mp3","\u00bfAttainable\u00bf":"attainable.mp3"};
 const SONG_VOL=.8,songCache={};let songCur=null;
 const songRate=o=>1;/* LATER: pitch by variant (o.v) goes here: return a number, 1 = normal, 1.5 = higher, .75 = lower */
 function auraSong(o){// songs now loop while the aura is EQUIPPED (see songLoop); a roll no longer triggers a song
@@ -9969,11 +9969,16 @@ try{applyPerf();
 var FCAP_T=0,FCAP_A=0;const FCAP_MS=1000/60;
 // Bootleg Lol: while this aura is equipped, a sound loops (follows the SFX switch)
 var YSND=null,YT=0;function youSnd(t){try{const on=!!eq&&secName()==="yourself."&&SFXON&&AUM!=="none"&&!document.hidden;if(on){if(!YSND){YSND=new Audio("https://content-storage.voicemod.net/dd822c35bf1c6a9ac95a7f2820e34b0b603c8f3f760ea9876535feb0efb9e537");YSND.loop=true;YSND.volume=.8;YSND.preload="auto"}if(YSND.paused&&t-YT>600){YT=t;const p=YSND.play();if(p&&p.catch)p.catch(()=>{})}}else if(YSND&&!YSND.paused){YSND.pause();YSND.currentTime=0}}catch(e){}}/* yourself.: "confronting yourself" sound loops while it is equipped (same pattern as Bootleg Lol) */
-var BLSND=null,BLT=0;function bootLolSnd(t){try{const _sf=AURA_SONGS["Bootleg Lol"],_sl=_sf&&SLP[_sf];const on=!(_sf&&!(_sl&&_sl.err))&&!!eq&&secName()==="Bootleg Lol"&&SFXON&&AUM!=="none"&&!document.hidden;if(on){if(!BLSND){BLSND=new Audio("https://content-storage.voicemod.net/34e58cfffe926639dafb4b1c9f881e87e76b91e90e1dee131e4bf99cb7dea537");BLSND.loop=true;BLSND.volume=.7;BLSND.preload="auto"}if(BLSND.paused&&t-BLT>600){BLT=t;const p=BLSND.play();if(p&&p.catch)p.catch(()=>{})}}else if(BLSND&&!BLSND.paused){BLSND.pause();BLSND.currentTime=0}}catch(e){}}
+var BLSND=null,BLT=0;function bootLolSnd(t){try{const _sf=AURA_SONGS["Bootleg Lol"],_sl=_sf&&SLP[_sf];const on=!(_sf&&SOK[_sf]!==0&&!(_sl&&_sl.err))&&!!eq&&secName()==="Bootleg Lol"&&SFXON&&AUM!=="none"&&!document.hidden;if(on){if(!BLSND){BLSND=new Audio("https://content-storage.voicemod.net/34e58cfffe926639dafb4b1c9f881e87e76b91e90e1dee131e4bf99cb7dea537");BLSND.loop=true;BLSND.volume=.7;BLSND.preload="auto"}if(BLSND.paused&&t-BLT>600){BLT=t;const p=BLSND.play();if(p&&p.catch)p.catch(()=>{})}}else if(BLSND&&!BLSND.paused){BLSND.pause();BLSND.currentTime=0}}catch(e){}}
+const auraNm=k=>k==null||k<0?"":(k<A.length?(A[k]&&A[k][0])||"":(SEC[k-A.length]&&SEC[k-A.length].n)||"");
+var SOK={};/* song file check: 1 = exists and is audio, 0 = missing (aura stays silent everywhere), undefined = still checking */
+function songOk(f){if(SOK[f]!==undefined)return SOK[f];SOK[f]=undefined;if(!songOk._p)songOk._p={};if(songOk._p[f])return undefined;songOk._p[f]=1;
+ try{fetch(f,{method:"GET",headers:{Range:"bytes=0-0"},cache:"force-cache"}).then(r=>{const ct=(r.headers.get("content-type")||"").toLowerCase();SOK[f]=(r.ok||r.status===206)&&!/text\/html/.test(ct)?1:0;try{r.body&&r.body.cancel()}catch(_){}}).catch(()=>{SOK[f]=1})}catch(_){SOK[f]=1}
+ return undefined}
 var SLP={},IDXS={a:null,f:"",iv:0};
 /* Index: opening the info of an aura that has a song (even locked) plays it, with the speed/pitch of the variant selected in the Index (Unorthodox sweeps 0.3-1.5 on its own) */
 function idxSongStop(){try{clearInterval(IDXS.iv);IDXS.iv=0;if(IDXS.a){IDXS.a.pause();try{IDXS.a.currentTime=0}catch(_){}}}catch(_){}window._idxSongOn=false}
-function idxSong(name,vs){idxSongStop();try{const f=AURA_SONGS[name];if(!f||!SFXON||AUM==="none")return;
+function idxSong(name,vs){idxSongStop();try{const f=AURA_SONGS[name];if(!f||!SFXON||AUM==="none")return;if(songOk(f)===0)return;if(songOk(f)===undefined){setTimeout(()=>{if(window._xdOpen&&songOk(f)===1)idxSong(name,vs)},400);return}
  if(!IDXS.a||IDXS.f!==f){if(IDXS.a)try{IDXS.a.pause()}catch(_){}IDXS.a=new Audio(f);IDXS.a.loop=true;IDXS.a.preload="auto";IDXS.f=f}
  const a=IDXS.a,vn=vs>=0&&V[vs]?vname(vs):"";
  const rate=()=>{if(vn==="unorthodox"){const z=Math.pow(2,-.5+1.5*Math.cos(performance.now()/1000/30*Math.PI*2));return songRateOf({v:vs},z)}return vs>=0?songRateOf({v:vs},1):1};
@@ -9988,10 +9993,10 @@ function songRateOf(e,zc){try{if(!e||e.v==null||e.v<0||!V[e.v])return 1;const n=
 function songLoop(t){try{
  const want={};
  if(SFXON&&AUM!=="none"&&!document.hidden){
-  const f=AURA_SONGS[secName()];if(f&&!window._idxSongOn)want[f]={v:.8,r:songRateOf(eq,ZC)};
-  if(AUM==="all"&&MP.id)for(const r of MP.players.values()){const e=r.eq;if(!e||e.k<A.length||!SEC[e.k-A.length])continue;const f2=AURA_SONGS[SEC[e.k-A.length].n];if(!f2||want[f2]!=null)continue;const sx=r.x-cam.x,sy=r.y-cam.y;if(sx>=0&&sx<=VW&&sy>=0&&sy<=VH)want[f2]={v:.5,r:songRateOf(e,r.zc)}}}
+  const f=AURA_SONGS[eq?auraNm(eq.k):""];if(f&&!window._idxSongOn)want[f]={v:.8,r:songRateOf(eq,ZC)};
+  if(AUM==="all"&&MP.id)for(const r of MP.players.values()){const e=r.eq;if(!e)continue;const f2=AURA_SONGS[auraNm(e.k)];if(!f2||want[f2]!=null)continue;const sx=r.x-cam.x,sy=r.y-cam.y;if(sx>=0&&sx<=VW&&sy>=0&&sy<=VH)want[f2]={v:.5,r:songRateOf(e,r.zc)}}}
  for(const f in SLP)if(want[f]==null){const o=SLP[f];if(!o.a.paused){o.a.pause();try{o.a.currentTime=0}catch(_){}}}
- for(const f in want){let o=SLP[f];if(!o){const a=new Audio(f);a.loop=true;a.preload="auto";o=SLP[f]={a,err:false,T:0};a.addEventListener("error",()=>{o.err=true})}
+ for(const f in want){if(songOk(f)!==1)continue;let o=SLP[f];if(!o){const a=new Audio(f);a.loop=true;a.preload="auto";o=SLP[f]={a,err:false,T:0};a.addEventListener("error",()=>{o.err=true})}
   if(o.err)continue;o.a.volume=want[f].v;o.a.preservesPitch=false;o.a.mozPreservesPitch=false;o.a.webkitPreservesPitch=false;{const rt=Math.max(.25,Math.min(4,want[f].r));if(Math.abs(o.a.playbackRate-rt)>.005)o.a.playbackRate=rt}if(o.a.paused&&t-o.T>600){o.T=t;const p=o.a.play();if(p&&p.catch)p.catch(()=>{})}}
 }catch(e){}}
 function loop(t){if(FCAP_T){FCAP_A+=t-FCAP_T}FCAP_T=t;if(FCAP_A<FCAP_MS-1.5&&LT){requestAnimationFrame(loop);return}FCAP_A=Math.min(FCAP_A-FCAP_MS,FCAP_MS);if(FCAP_A<0)FCAP_A=0;/* max 60 FPS */step();draw();bootLolSnd(t);youSnd(t);songLoop(t);
