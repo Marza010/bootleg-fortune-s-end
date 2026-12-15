@@ -9821,7 +9821,7 @@ function mpConnect(){
 function mpDisconnect(){snFail();MP.want=false;mpSave();const w=MP.ws;if(w){MP.ws=null;try{w.close()}catch(e){}}MP.id=null;MP.players.clear();mpStatus("Disconnected");mpUI()}
 try{addEventListener("pagehide",()=>{try{if(MP.ws)MP.ws.close()}catch(e){}});
 }catch(__e){console.error("[init-guard]",__e)}
-function mpAdd(p){if(!p||p.id===MP.id||(p.u&&p.u===MPU))return;const r={id:p.id,name:String(p.name||"Player").slice(0,40),eq:mpOkEq(p.eq)?{...p.eq}:null,x:0,y:0,tx:0,ty:0,vx:0,vy:0,dir:1,air:false,t:0,f:0,fl:0,td:1,zc:1,wx:1,ut:mpNow(),ba:0,say:"",sayT:0,init:false,en:Array.isArray(p.en)?p.en.slice(0,2):[],n:0};if(p.st)mpApplySt(r,p.st);r.zc=mpZt(r,mpNow());MP.players.set(p.id,r)}
+function mpAdd(p){if(!p||p.id===MP.id||(p.u&&p.u===MPU))return;if(p.u)for(const [k,v] of [...MP.players])if(v.u===p.u&&k!==p.id)MP.players.delete(k);/* same person re-entering: their old connection (a "Player123" ghost) disappears at once instead of lingering */const r={u:p.u||"",id:p.id,name:String(p.name||"Player").slice(0,40),eq:mpOkEq(p.eq)?{...p.eq}:null,x:0,y:0,tx:0,ty:0,vx:0,vy:0,dir:1,air:false,t:0,f:0,fl:0,td:1,zc:1,wx:1,ut:mpNow(),ba:0,say:"",sayT:0,init:false,en:Array.isArray(p.en)?p.en.slice(0,2):[],n:0};if(p.st)mpApplySt(r,p.st);r.zc=mpZt(r,mpNow());MP.players.set(p.id,r)}
 function mpApplySt(r,s){if(!s||!isFinite(s.x)||!isFinite(s.y))return;r.tx=s.x;r.ty=s.y;r.vx=+s.vx||0;r.vy=+s.vy||0;r.dir=s.dir<0?-1:1;r.air=!!s.air;r.n=+s.n||0;if(!r.init||Math.hypot(r.tx-r.x,r.ty-r.y)>600){r.x=r.tx;r.y=r.ty;r.init=true}}
 function mpMsg(m){
  const now=mpNow(),r=m.id!=null?MP.players.get(m.id):null;
