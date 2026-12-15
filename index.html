@@ -174,6 +174,10 @@ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:gr
 #xvb::after{content:"▾";font-size:12px;color:#fffb;-webkit-text-stroke:0}
 #xvl{display:none;max-height:230px;overflow:auto;margin-top:4px;border-radius:9px;gap:3px;flex-direction:column}
 #xvl.open{display:flex}
+/* smoother variant list: own GPU layer, no scroll chaining, touch momentum, and off-screen options are not painted */
+#xvl{-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;will-change:scroll-position;transform:translateZ(0);padding:3px}
+#xvl .xvo{content-visibility:auto;contain-intrinsic-size:auto 46px}
+#xvl .xvo.sel{content-visibility:visible}
 .xvo{flex:none;padding:7px 10px}
 .xvo.sel{border-color:var(--ac);box-shadow:0 0 0 2px var(--ac)}
 .xvo i{font-style:normal;font-weight:800;color:#fff;paint-order:stroke fill}
@@ -1783,7 +1787,7 @@ try{{const varBd=i=>{const rr=V[i].m<0?18:rar(V[i].c),Q=RS[rr];return rr===18?WH
  const lab=(i,txt)=>{if(i>=0)return varCanvas(i);const t=document.createElement("span");t.textContent=txt;t.style.cssText="font:700 15px system-ui;color:#fff";return t};
  const mk=(label,i)=>{const b=document.createElement("button");b.type="button";b.className="xvo"+(i===XV?" sel":"");boxBd(b,i);if(i>=0&&!GS.has(V[i].n.toLowerCase())){b.style.cssText+=";justify-content:center;cursor:default;opacity:.85";const n=document.createElement("span");n.style.cssText="font:800 15px system-ui;color:#b4b4be";n.textContent=idxN(V[i].m<0?V[i].m:V[i].c);b.appendChild(n);return b}b.appendChild(lab(i,label));if(i>=0)b.appendChild(varCanvas(i,15,V[i].m<0?idxN(V[i].m)+" RNG":idxN(V[i].c)));b.onclick=()=>{XV=i;xvDraw();$("xvl").classList.remove("open");upd()};return b};
  window.xvDraw=()=>{GS=xvGot();if(XV>=0&&!GS.has(V[XV].n.toLowerCase()))XV=-1;const l=$("xvl");l.innerHTML="";l.appendChild(mk("All",-2));l.appendChild(mk("Normal (no variant)",-1));{const o=window.xvSort();o.forEach(i=>l.appendChild(mk(V[i].n,i)))}const b=$("xvb");b.innerHTML="";boxBd(b,XV);b.appendChild(lab(XV,XV===-2?"All":"Normal (no variant)"))};
- $("xvb").onclick=()=>{const l=$("xvl");l.classList.toggle("open");if(l.classList.contains("open"))$("xvw").scrollIntoView({block:"start"})}}
+ $("xvb").onclick=()=>{const l=$("xvl");l.classList.toggle("open");if(l.classList.contains("open"))requestAnimationFrame(()=>{try{$("xvw").scrollIntoView({block:"start",behavior:"smooth"})}catch(_){$("xvw").scrollIntoView(true)}})}}
 }catch(__e){console.error("[init-guard]",__e)}
 // Secret type: Super Secret = obtained via TRNG (4Leaf, Sunken, PERLICA, Damned); Half-Secret = obtained via an exact RNG number (ex) or a number threshold; Full Secret = obtained via SRNG
 const SUPERSEC=[">>DOWNPOUR>>","🤑","+SERENDIPITY+","\u201c4Leaf\u201e","Sunken","P E R L I C A","Damned","him.","UNLIMITED","GRIEF","DOND","Skibidinium","Completionist","⸮Unattainattable⸮","🫩","Codebreaker","MALFUNCTION","BYTE","Rose Samurai","Sakura Ronin","Golden Duck","TOXIC WASTE","BLOODLUST","Andromeda","The Eye","666","--Lucifer--","Mut's Laggy Device","hi",":)","RNGod","EMBER WRATH","EMBERFLOW","Starnova","Chonk","Slim Shady","Basic\u200B","lost.","Bootleg DOND","Tom Pearl"],HALFSEC=["cursed.","{The Honored}","UNOBTAINABLE","Lol"];
@@ -7883,7 +7887,7 @@ function fxFate(tm,fr){const x=P.x-cam.x,y=P.y-cam.y,gy=y+FL,T=Math.PI*2,C=c=>vT
   g.save();g.translate(px,py);g.rotate(tn*.9+k);g.strokeStyle=alpha(LV,.8);g.lineWidth=1.2;g.beginPath();g.moveTo(-5,5);g.lineTo(-5,-5);g.lineTo(5,-5);g.stroke();g.restore()}
  g.restore()}
 // ---------- ~Light~: small light aura. You float, two small feathered wings flap behind you, a thin halo above the head, soft glow, a light pool on the floor, drifting motes ----------
-function fxLight(tm,fr){const x=P.x-cam.x,bb=(P.air?0:-Math.abs(Math.cos(P.t))*3.5*Math.min(1,Math.abs(P.vx)/(4.4*ZC)))/ZC*(1-Math.min(1,Math.max(0,FL/28))),y=P.y-cam.y+bb,gy=P.y-cam.y+FL,T=Math.PI*2,C=c=>vTone(tm,c,1),tn=performance.now()/1000,
+function fxLight(tm,fr){if(!fr){const tg=P.air?Math.max(-1,Math.min(1,P.vx/(4.4*ZC)))*.6:Math.max(-1,Math.min(1,P.vx/(4.4*ZC)));window.LTL=(window.LTL||0)+(tg-(window.LTL||0))*.18}/* halo leans a little over the head when moving (smoothed) */const x=P.x-cam.x,bb=(P.air?0:-Math.abs(Math.cos(P.t))*3.5*Math.min(1,Math.abs(P.vx)/(4.4*ZC)))/ZC*(1-Math.min(1,Math.max(0,FL/28))),y=P.y-cam.y+bb,gy=P.y-cam.y+FL,T=Math.PI*2,C=c=>vTone(tm,c,1),tn=performance.now()/1000,
  WH=C("#ffffff"),SO=C("#fff1b8"),BL=C("#bfe2ff"),d=P.dir<0?-1:1,fl=22+Math.sin(tn*1.6)*3,sy=y-46-fl,
  rn=n=>{const q=Math.sin(n*127.1+311.7)*43758.5453;return q-Math.floor(q)},
  glow=(px,py,r,c,a)=>{const q=g.createRadialGradient(px,py,0,px,py,r);q.addColorStop(0,alpha(c,a));q.addColorStop(1,alpha(c,0));g.fillStyle=q;g.beginPath();g.arc(px,py,r,0,T);g.fill()},
@@ -7906,7 +7910,7 @@ function fxLight(tm,fr){const x=P.x-cam.x,bb=(P.air?0:-Math.abs(Math.cos(P.t))*3
   motes()}
  else{
   // thin halo above the head
-  g.save();g.translate(x,y-72-fl+Math.sin(tn*2)*.8);g.scale(1,.3);g.globalCompositeOperation=LO();g.strokeStyle=alpha(SO,.45);g.lineWidth=5;g.beginPath();g.arc(0,0,9,0,T);g.stroke();g.globalCompositeOperation="source-over";g.strokeStyle=WH;g.lineWidth=1.8;g.beginPath();g.arc(0,0,9,0,T);g.stroke();g.restore();
+  g.save();g.translate(x+(window.LTL||0)*4,y-72-fl+Math.sin(tn*2)*.8+Math.abs(window.LTL||0)*1.5);g.rotate((window.LTL||0)*.3);g.scale(1,.3);g.globalCompositeOperation=LO();g.strokeStyle=alpha(SO,.45);g.lineWidth=5;g.beginPath();g.arc(0,0,9,0,T);g.stroke();g.globalCompositeOperation="source-over";g.strokeStyle=WH;g.lineWidth=1.8;g.beginPath();g.arc(0,0,9,0,T);g.stroke();g.restore();
   motes();
   for(let i=0;i<3;i++){const a=tn*.9+i*T/3;spark(x+Math.cos(a)*20,sy+8+Math.sin(a)*7,2+Math.sin(tn*3+i)*.7,.7)}
  }
@@ -10005,16 +10009,21 @@ const VSPD={"bubblegum":2,"mint":1.4,"candycane":1.7,"rusty":0.75,"toxic":1.1,"s
 function songRateOf(e,zc){try{if(!e||e.v==null||e.v<0||!V[e.v])return 1;const n=vname(e.v);
  if(n==="unorthodox"){const z=Math.max(.25,Math.min(2,zc||1));return .3+(z-.25)/1.75*1.2}
  return VSPD[n]||1}catch(_){return 1}}
+/* Songs are ONE continuous stream per aura, locked to the clock (position = time x speed mod length), so every player hears the same moment of the song and nothing ever restarts.
+   Players of the room keep their song running MUTED while they are off my screen; it becomes audible only while they are in view (and the aura-music setting allows it). */
+function songSync(o,a,rt,force,t){const d=a.duration;if(!(d>0)||!isFinite(d))return;if(!force&&t-(o.S||0)<1000)return;o.S=t;const tg=((Date.now()/1000)*rt)%d;let df=Math.abs(a.currentTime-tg);df=Math.min(df,d-df);if(force||df>.4){try{a.currentTime=tg}catch(_){}}}
 function songLoop(t){try{
  const want={},IX=!!window._idxSongOn;
  if(SFXON&&AUM!=="none"&&!document.hidden){
-  const f=AURA_SONGS[eq?auraNm(eq.k):""];if(f)want[f]={v:IX?0:.8,r:songRateOf(eq,ZC)};/* while an Index preview plays, MY equipped song keeps running (never stops, never restarts) but is muted for me */
-  if(AUM==="all"&&MP.id)for(const r of MP.players.values()){const e=r.eq;if(!e)continue;const f2=AURA_SONGS[auraNm(e.k)];if(!f2||want[f2]!=null)continue;const sx=r.x-cam.x,sy=r.y-cam.y;if(sx>=0&&sx<=VW&&sy>=0&&sy<=VH)want[f2]={v:IX?0:.5,r:songRateOf(e,r.zc)}}}
- for(const f in SLP)if(want[f]==null){const o=SLP[f];if(o.a&&!o.a.paused){o.a._on=false;o.a.pause();try{o.a.currentTime=0}catch(_){}}}
+  const f=AURA_SONGS[eq?auraNm(eq.k):""];if(f)want[f]={v:IX?0:.8,r:songRateOf(eq,ZC)};
+  if(AUM==="all"&&MP.id)for(const r of MP.players.values()){const e=r.eq;if(!e)continue;const f2=AURA_SONGS[auraNm(e.k)];if(!f2)continue;const sx=r.x-cam.x,sy=r.y-cam.y,vis=sx>=0&&sx<=VW&&sy>=0&&sy<=VH,v=(IX||!vis)?0:SONG_VOL*.7,w=want[f2];if(w==null)want[f2]={v,r:songRateOf(e,r.zc)};else if(v>w.v)w.v=v}}
+ for(const f in SLP)if(want[f]==null){const o=SLP[f];if(o.a&&!o.a.paused){o.a._on=false;o.a.pause()}}
  if(IX&&typeof ACT!=="undefined")ACT.forEach(k=>{try{if(typeof HTMLMediaElement!=="undefined"&&k instanceof HTMLMediaElement)k.muted=true}catch(_){}});/* link sounds that started meanwhile */
  for(const f in want){if(SOK[f]===0&&Date.now()-(SOKT[f]||0)<20000)continue;let o=SLP[f];if(o&&o.err){if(Date.now()-(SOKT[f]||0)>20000){try{o.a.pause()}catch(_){}delete SLP[f];o=null}else continue}
   if(!o){o=SLP[f]={a:null,err:false,T:0};o.a=songMk(f,o)}
-  o.a._on=true;o.a.volume=want[f].v;o.a.muted=want[f].v===0;o.a.preservesPitch=false;o.a.mozPreservesPitch=false;o.a.webkitPreservesPitch=false;{const rt=Math.max(.25,Math.min(4,want[f].r));if(Math.abs(o.a.playbackRate-rt)>.005)o.a.playbackRate=rt}if(o.a.paused&&t-o.T>600){o.T=t;const p=o.a.play();if(p&&p.catch)p.catch(()=>{})}}
+  const a=o.a,rt=Math.max(.25,Math.min(4,want[f].r));
+  a._on=true;a.volume=want[f].v;a.muted=want[f].v===0;a.preservesPitch=false;a.mozPreservesPitch=false;a.webkitPreservesPitch=false;if(Math.abs(a.playbackRate-rt)>.005)a.playbackRate=rt;
+  if(a.paused){if(t-o.T>600){o.T=t;songSync(o,a,rt,true,t);const p=a.play();if(p&&p.catch)p.catch(()=>{})}}else songSync(o,a,rt,false,t)}
 }catch(e){}}
 function loop(t){if(FCAP_T){FCAP_A+=t-FCAP_T}FCAP_T=t;if(FCAP_A<FCAP_MS-1.5&&LT){requestAnimationFrame(loop);return}FCAP_A=Math.min(FCAP_A-FCAP_MS,FCAP_MS);if(FCAP_A<0)FCAP_A=0;/* max 60 FPS */step();draw();bootLolSnd(t);youSnd(t);songLoop(t);
  if(LT&&!document.hidden){const d=t-LT;
