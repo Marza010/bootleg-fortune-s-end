@@ -451,6 +451,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:gr
 </head>
 <body>
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mqtt@5/dist/mqtt.min.js"></script>
 <canvas id="c"></canvas>
 <div id="move-stick" aria-label="Area di movimento invisibile" role="application"><div class="stick-ring"><div class="stick-knob"></div></div></div>
 <div id="touch-jump-zone" aria-label="Tocca la parte destra dello schermo per saltare"></div>
@@ -9270,10 +9271,56 @@ function mpPeer(room){
   if(m.t==="chat")emit({...m,id:peer.id})};
  ws.close=()=>{if(dead)return;dead=true;ws.readyState=3;try{peer&&peer.destroy()}catch(e){}setTimeout(()=>ws.onclose&&ws.onclose(),0)};
  setTimeout(start,0);return ws}
+// ---- MQTT relay transport: every player talks to a public broker, so it works between ANY two networks (no NAT / TURN problems; Vercel only serves the page) ----
+const MQ_URLS=["wss://mqtt.eclipseprojects.io:443/mqtt","wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt","wss://test.mosquitto.org:8081/mqtt"];
+let _mqBad=0;
+function mpMqtt(room){
+ const ws={readyState:0,host:true,linked:0},topic="fortunesend2d/v1/"+room.toLowerCase().replace(/[^a-z0-9]/g,"").slice(0,32),
+  myId=Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-5);
+ let cl=null,dead=false,ui=0,tries=0,hb=null;const known=new Set(),seen=new Map(),askAt=new Map();
+ const emit=m=>ws.onmessage&&ws.onmessage({data:JSON.stringify(m)});
+ const pub=o=>{try{if(cl&&cl.connected)cl.publish(topic,JSON.stringify({...o,id:myId}),{qos:0})}catch(e){}};
+ const mkP=()=>({id:myId,u:MPU,name:MP.name,eq:mpEq(eq),en:window.enMine?window.enMine():[],st:mpSt()});
+ const gone=id=>{seen.delete(id);if(known.delete(id))emit({t:"leave",id})};
+ const meet=(p,id,say)=>{if(!p||typeof p!=="object"||known.has(id))return;p.id=id;known.add(id);emit({t:"join",p});if(say)try{mpFeed("Player joined: "+String(p.name||"?").slice(0,40))}catch(e){}};
+ const onMsg=buf=>{
+  let m;try{const s=String(buf);if(s.length>30000)return;m=JSON.parse(s)}catch(_){return}
+  if(!m||typeof m!=="object"||typeof m.id!=="string"||m.id===myId||m.id.length>40)return;
+  if(m.to!=null&&m.to!==myId)return;
+  const id=m.id,now=Date.now();seen.set(id,now);
+  switch(m.t){
+   case"hello":meet(m.p,id,1);pub({t:"hi",p:mkP(),to:id});return;
+   case"hi":meet(m.p,id,0);return;
+   case"who":pub({t:"hi",p:mkP(),to:id});return;
+   case"leave":gone(id);return;
+  }
+  // a message from somebody I have not met yet (I missed his hello): ask him to introduce himself
+  if(!known.has(id)){if(now-(askAt.get(id)||0)>2500){askAt.set(id,now);pub({t:"who",to:id})}return}
+  emit(m);
+ };
+ const connect=()=>{
+  if(dead)return;
+  const url=MQ_URLS[ui%MQ_URLS.length];let ok=false,fin=false,c=null,to=null;
+  const bad=()=>{if(fin)return;fin=true;clearTimeout(to);try{c&&c.end(true)}catch(_){}if(dead)return;if(ok){ws.close();return}ui++;if(++tries>=MQ_URLS.length*2){_mqBad++;ws.close()}else setTimeout(connect,500)};
+  to=setTimeout(bad,9000);
+  try{c=cl=window.mqtt.connect(url,{clientId:"fe"+myId+Math.random().toString(36).slice(2,6),clean:true,keepalive:25,reconnectPeriod:0,connectTimeout:8000,will:{topic,payload:JSON.stringify({t:"leave",id:myId}),qos:0,retain:false}})}catch(e){bad();return}
+  c.on("connect",()=>{if(fin||dead)return;c.subscribe(topic,{qos:0},err=>{if(fin||dead)return;if(err){bad();return}ok=true;clearTimeout(to);ws.linked=1;MP.fail=0;_mqBad=0;
+   hb=hb||setInterval(()=>{const n=Date.now();for(const[id,t]of[...seen])if(n-t>25000)gone(id)},5000);
+   if(!ws.readyState){ws.readyState=1;ws.onopen&&ws.onopen()}
+   try{mpFeed("Connected to the room!")}catch(e){}})});
+  c.on("message",(t,b)=>{if(!fin&&!dead)onMsg(b)});
+  c.on("error",bad);c.on("close",bad);
+ };
+ ws.send=str=>{let m;try{m=JSON.parse(str)}catch(_){return}
+  if(m.t==="join"){emit({t:"welcome",id:myId,players:[]});pub({t:"hello",p:mkP()});return}
+  pub(m);
+  if(m.t==="chat")emit({...m,id:myId})};
+ ws.close=()=>{if(dead)return;dead=true;ws.readyState=3;clearInterval(hb);const c=cl;try{pub({t:"leave"})}catch(e){}setTimeout(()=>{try{c&&c.end(true)}catch(_){}},250);setTimeout(()=>ws.onclose&&ws.onclose(),0)};
+ setTimeout(connect,0);return ws}
 function mpConnect(){
  if(MP.ws)return;MP.name=mpWho();const url="p2p";if(!url){mpStatus("Type the server address first");return}
  MP.want=true;mpSave();mpStatus("Connecting…");mpUI();let ws;
- try{MP.pub=MP.room.toLowerCase()==="public";ws=mpPeer(MP.pub?"public":MP.room)}catch(e){MP.want=false;mpStatus("Invalid server address");mpUI();return}
+ try{MP.pub=MP.room.toLowerCase()==="public";ws=((window.mqtt&&window.mqtt.connect&&!(_mqBad>=2&&window.Peer))?mpMqtt:mpPeer)(MP.pub?"public":MP.room)}catch(e){MP.want=false;mpStatus("Invalid server address");mpUI();return}
  MP.ws=ws;
  ws.onopen=()=>{MP.tries=0;MP.eqKey="";mpSend({t:"join",room:MP.room,name:MP.name,eq:mpEq(eq),st:mpSt()})};
  ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(_){return}try{mpMsg(m)}catch(x){console.warn("mp",x)}};
