@@ -890,7 +890,7 @@ const isRbw=()=>!!(eq&&eq.v>=0&&!NOC.includes(vname(eq.v))&&V[eq.v].s&&(V[eq.v].
 const DKT={dark:["#5b1f99","#3a1266","#1e0838"],bygone:["#9a0c18","#6a0812","#3a050b"],obsidian:["#2a1050","#150a2b","#07040d"],mythic:["#9a1068","#6e0c4c","#45082f"],abyssal:["#000","#000","#000"],overseer:["#1f7a3a","#0f4a24","#06280f"],"tacchino 🦃":["#d9691e","#9a4a16","#5a2a0c"]},DKX={dark:["#5b1f99","#2a0c4a"],bygone:["#9a0c18","#3a050b"],obsidian:["#2a1050","#07040d"],mythic:["#9a1068","#5a0a45"],abyssal:["#000","#000"],overseer:["#1f7a3a","#06280f"],"tacchino 🦃":["#d9691e","#5a2a0c"]},isDk=()=>!!(eq&&eq.v>=0&&DKT[vname(eq.v)]),LO=()=>isDk()?"source-over":"lighter";
 const pcl=(tm,i,c,ph=0)=>isRbw()?HC(tm*70%360,100,[45,60,75][i%3]):isDk()?DKT[vname(eq.v)][i%3]:c;
 const vname=v=>V[v].n.toLowerCase().replace(/[{}]/g,""),RCV=["nautical","divine","epic","shiny","shiny shiny","spectral","frostbite","diamond","gold"],DUR={endless:2,eternal:4,timeless:8,eclipse:4},NOC=["endless","eternal","timeless","tiny","super","microscopic","omega","colossal","infinite","astronomic","u n i v e r s a l","unorthodox","invisible"],vc=v=>v>=0&&!NOC.includes(vname(v));// endless / eternal only change the duration, never the aura colour
-let DMc=1,ANP=0,ADFIX=false;window.ADMCOUNT=false;try{window.ADMCOUNT=localStorage.getItem("fe_adm_count")==="1"}catch(_){}/* Admin panel switch "Count admin items": ON = everything given from the panel counts like a real roll (Index, achievements, stats, chat); OFF = admin items are marked adm and do not count */function admMk(b0,k,v,r,score){const o={b:b0,k,v,r,score,sn:0};if(!window.ADMCOUNT){o.adm=1;return o}try{snRoll(o,false)}catch(_){}const sec=k>=A.length?SEC[k-A.length]:null;try{idxAdd(o)}catch(_){}try{window.achAdd(b0,v>=0&&V[v]?V[v].m:0,sec?sec.srng:0)}catch(_){}try{if(!sec&&r>topR)topR=r;if(sec&&score>topS)topS=score}catch(_){}try{window.dcRoll(o,1)}catch(_){}return o}const durMul=v=>v>=0?(DUR[vname(v)]||1):1;
+let DMc=1,ANP=0,ADFIX=false;window.ADMCOUNT=false;try{window.ADMCOUNT=localStorage.getItem("fe_adm_count")==="1"}catch(_){}/* Admin panel switch "Count admin items": ON = everything given from the panel counts like a real roll (Index, achievements, stats, chat); OFF = admin items are marked adm and do not count */function admMk(b0,k,v,r,score){const o={b:b0,k,v,r,score,sn:0};if(!window.ADMCOUNT){o.adm=1;return o}o.sn=0;/* panel items are always serial #0 */const sec=k>=A.length?SEC[k-A.length]:null;try{idxAdd(o)}catch(_){}try{window.achAdd(b0,v>=0&&V[v]?V[v].m:0,sec?sec.srng:0)}catch(_){}try{if(!sec&&r>topR)topR=r;if(sec&&score>topS)topS=score}catch(_){}try{window.dcRoll(o,1)}catch(_){}return o}const durMul=v=>v>=0?(DUR[vname(v)]||1):1;
 var PCC;function pc(c){c=String(c);const M=PCC||(PCC=new Map());let r=M.get(c);if(r===undefined){r=pc0(c);if(M.size>3000)M.clear();M.set(c,r)}return r&&r.slice()}function pc0(c){c=String(c);let m=c.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);if(m){let h=m[1];if(h.length===3)h=h.split("").map(x=>x+x).join("");const n=parseInt(h,16);return[n>>16&255,n>>8&255,n&255]}m=c.match(/^rgba?\(([^)]+)\)/);if(m){const q=m[1].split(",").map(Number);return[q[0],q[1],q[2]]}return null}
 const hx=(r,u,b)=>"#"+[r,u,b].map(x=>Math.max(0,Math.min(255,Math.round(x))).toString(16).padStart(2,"0")).join("");
 function rgb2hsl(r,u,b){r/=255;u/=255;b/=255;const mx=Math.max(r,u,b),mn=Math.min(r,u,b),l=(mx+mn)/2,d=mx-mn;let h=0,s=0;if(d){s=d/(1-Math.abs(2*l-1));h=mx===r?((u-b)/d+6)%6:mx===u?(b-r)/d+2:(r-u)/d+4;h*=60}return[h,s,l]}
@@ -941,6 +941,7 @@ const RS=[
 {c:"#a82a2a",f:"#2a0508",s:["#b53030","#6a0f12"],v:1},
 {c:"#ff6b78",f:"#3a0a18",s:["#ffffff","#ff6b78"],v:1},{c:"#2a5fff",f:["#6aa0ff","#1a3aa8"],fv:1,s:["#2a5fff","#06103a"],sh:"#2a5fff",v:1},{c:"#0f8a2a",f:["#000000","#1fd050"],fv:1,s:["#1fd050","#000000"],sh:"#2aff5a",v:1},{c:"#3fe86a",f:["#ffffff","#1fd050"],fv:1,s:["#1fd050","#ffffff"],sh:"#7dffa0",v:1},{c:"#ffffff",f:"#f7bbff",s:["#6a2a7a"],sh:"#f7bbff"},{c:"#d0141e",f:["#ff2a2a","#8a0000"],fv:1,s:["#2a0000"]}].map(q=>({...q,sw:3}));
 /* ?What? rarity (18): the Thinking Space II variant and every aura with negative RNG (GLACIER is no longer ?What?: its 33.3B SRNG makes it Ultimate) */
+RN.push("Exclusive");RS.push({c:"#9fe3ff",f:["#8fdcff","#ffe94d"],fv:1,s:["#2b5a7a"],sw:3});/* Exclusive rarity (19): light blue -> yellow shading */
 function rarO(k,v,sc){if(k!=null&&k>=A.length&&SEC[k-A.length]&&SEC[k-A.length].n==="EGGIS"&&!(v>=0&&V[v]&&V[v].m<0))return rar(SEC[k-A.length].srng);/* EGGIS: fixed border, except with a negative variant (Chocolate etc.) which makes it ?What? */const q=k>=A.length?SEC[k-A.length]:null;return(v>=0&&V[v]&&V[v].m<0)||(q?q.srng<0:!!A[k]&&A[k][1]<0)?18:rar(sc)}
 const WHATBD="linear-gradient(180deg,#ff2a2a,#5a0000)";
 function rarCanvas(rr,t=RN[rr],fs=13){if(rr===18&&t[0]==="\u2605")t="?";const S=RS[rr],d=devicePixelRatio||1,c=document.createElement("canvas"),x=c.getContext("2d");x.font=`bold ${fs}px system-ui`;const tw=x.measureText(t).width,w=Math.ceil(tw)+14,h=fs+11;
@@ -960,7 +961,7 @@ const boxProps=(d,rr,k)=>{const Q=RS[rr];if(rr>=14&&rr<=16)d.style.setProperty("
 function renderDt(){const m=$("dt");if(!sel||!inv.includes(sel)){sel=null;if(!window._xdOpen)m.style.display="none";return}window._xdOpen=false;
  const o=sel,on=o===eq,d=document.createElement("div");d.className="it"+(on?" on":"");boxProps(d,rarO(o.k,o.v,o.score),o.k);
  const rc=document.createElement("div");rc.className="rc";rc.appendChild(rarCanvas(rarO(o.k,o.v,o.score)));
- const t=document.createElement("div");t.className="tt2";t.appendChild(fit(titleCanvas(D[o.k],o.k,20,o.v),270));t.appendChild(numCanvas(ensureRngLabel(auraRngText(o.k,inventoryAuraRng(o)),o.k),o.k,16,270,o.v));if(o.hc){const hb=document.createElement("div");hb.className="hcb";hb.textContent="HARDCORE";t.appendChild(hb)}if(false){const sb=snBadge(o);Object.assign(sb.style,{position:"relative",inset:"auto",left:"auto",right:"auto",top:"auto",bottom:"auto",display:"block",margin:"6px auto 0"});t.appendChild(sb)}/* serial under the RNG in the aura detail box */
+ const t=document.createElement("div");t.className="tt2";t.appendChild(fit(titleCanvas(D[o.k],o.k,20,o.v),270));t.appendChild(numCanvas(ensureRngLabel(auraRngText(o.k,inventoryAuraRng(o)),o.k),o.k,16,270,o.v));if(o.hc){const hb=document.createElement("div");hb.className="hcb";hb.textContent="HARDCORE";t.appendChild(hb)}if(snOk(o)){const sb=snBadge(o);Object.assign(sb.style,{position:"relative",inset:"auto",left:"auto",right:"auto",top:"auto",bottom:"auto",display:"block",margin:"6px auto 0"});t.appendChild(sb)}/* serial under the RNG in the aura detail box */
  const ar=document.createElement("div");ar.className="ar";
  const b=document.createElement("button");b.className="eqb";b.textContent=on?"✓ Equipped":"Equip";b.disabled=on;if(rarO(o.k,o.v,o.score)===17&&!on){b.style.background="#1f9d4a";b.style.color="#fff"}b.onclick=()=>{eq=o;upd()};
  const x=document.createElement("button");x.className="dl";x.textContent="Delete";
@@ -1357,7 +1358,7 @@ function roll(f){
  if(CL&&CL.a==="o"){const f=Math.random()<.5?77:.1;CL=Object.assign({},CL,{m:CL.m*f});try{toast("Gambler clover: "+(f>1?"WIN! x77":"lost... x0.1")+" luck")}catch(_){}}// Gambler: the clover luck is x77 or x0.1 for this roll only (the stored clover is not changed)
  if(CL&&CL.a==="x")CL=null;window._dcCL=CL&&typeof CL.m==="number"?{m:CL.m,v:CL.v,a:CL.a,an:({p:"Precise",r:"Rounded",u:"Undead",t:"True",i:"Immortal",l:"Useless",g:"Greedy",h:"Heavy",m:"Mirror",e:"Echo",c:"Magical",b:"Gluttonious",d:"Random",o:"Gambler",k:"Chain",n:"Unmissable",s:"Snowball",q:"Hope",v:"Revenge",w:"True Revenge",j:"Vengeance"})[CL.a]||""}:null;/* clover of this roll, shown in the Discord message */// DELETE THIS: using it does nothing
  const DT=f==null&&!window._afkShow&&!ADFIX&&!window.HC&&window.dtTake?window.dtTake():null;if(DT&&DT.adm)window.qNoRoll=1;// DELETE THIS deleted: this roll has one boosted box
- const ADM=!window.ADMCOUNT&&!!(ADFIX||f!=null||LK>1||SLK>1||VLK>1||window.qNoRoll||window.boxAdm&&window.boxAdm());// aura obtained through the admin panel (fixed roll) or with admin-granted luck: serial #0
+ const ADMS=!!(ADFIX||f!=null||LK>1||SLK>1||VLK>1||window.qNoRoll||window.boxAdm&&window.boxAdm()),ADM=!window.ADMCOUNT&&ADMS;/* ADMS: not a legit roll = serial #0, even when "Count admin items" is ON */// aura obtained through the admin panel (fixed roll) or with admin-granted luck: serial #0
  try{
  const wrap=$("svs"),n=window._afkShow?1:Math.max(1,Math.min(BKMAX,(parseInt($("bk").value)||1)+EN.bk+(CL&&(CL.a==="g"?50:CL.a==="b"?-100:0)||0)));
  BSC=Math.min(1,20/n);if(AD.ask)BSC=Math.max(BSC,.55);CS=110*BSC;HF=CS/2;GAP=CS+6*BSC;// at least n other auras on each side of the picks (n=50 -> 50 on the left and 50 on the right); the strip always travels >= ~4000px in the same time, so more cards = faster scroll
@@ -1432,6 +1433,8 @@ function roll(f){
   if(!used&&gi>=0&&CL&&CL.a==="r"&&AD.ask&&!AR&&!ADM){const ok=pick.filter(ci=>ci!==trI&&!tk[ci]&&!hf[ci]&&items[ci].k!==A.length+gi);if(ok.length){const ci=ok[Math.floor(Math.random()*ok.length)],it=items[ci],q=SEC[gi],m=variantMultiplier(it.v);tk[ci]=it;hf[ci]=1;items[ci]={b:q.rng,k:A.length+gi,v:it.v,r:rp(nm(q.rng,m)),sec:q,score:Math.min(nm(q.srng,m),1.7e308)};try{localStorage.setItem("rngGuardTroll","1")}catch(_){}}}}
  // LOLBOX troll roll: a random slot poses as Lol (same variant) until ACCEPT/DELETE, then shows the aura that was really rolled. Only with ACCEPT/DELETE on and no auto roll
  if(lbxT.length&&AD.ask&&!AR){const pbi=SEC.findIndex(q=>q.n==="Bootleg Perlica");lbxT.forEach(si=>{const ok=pick.filter(ci=>ci!==trI&&!tk[ci]&&!hf[ci]&&!lbxR.has(ci)&&items[ci].k!==A.length+pbi);if(si>=0&&ok.length){const ci=ok[Math.floor(Math.random()*ok.length)],it=items[ci],q=SEC[si],m=variantMultiplier(it.v);tk[ci]=it;hf[ci]=1;items[ci]={b:q.rng,k:A.length+si,v:it.v,r:rp(nm(q.rng,m)),sec:q,score:Math.min(nm(q.srng,m),1.7e308)}}})}
+ // ADMIN TROLL ROLL (sent by an admin from the panel): the NEXT roll that can show it (ACCEPT/DELETE on, no auto roll) poses as the chosen aura + variant on 1 random box or on ALL boxes. ACCEPT or DELETE turns it into the aura that was really rolled (then you decide again). It stays waiting until such a roll happens.
+ if(window.trlQ&&f==null&&!window._afkShow&&!ADFIX&&!window.HC&&AD.ask&&!AR){const q=window.trlQ;window.trlQ=null;try{const sc=q.k>=A.length?SEC[q.k-A.length]:null,m=q.v>=0&&V[q.v]?V[q.v].m:1,b0=sc?sc.rng:testR(q.k),ok=pick.filter(ci=>ci!==trI&&ci!==rvI&&ci!==hpI&&!tk[ci]&&!hf[ci]&&!lbxR.has(ci)),tg=q.all?ok:(ok.length?[ok[Math.floor(Math.random()*ok.length)]]:[]);tg.forEach(ci=>{const it=items[ci],rr=rp(nm(b0,m));tk[ci]=it;hf[ci]=1;items[ci]={b:b0,k:q.k,v:q.v,r:rr,sec:sc||undefined,score:sc?Math.min(nm(sc.srng,m),1.7e308):rr}})}catch(e){console.error("admin troll",e)}}
  // CHAIN clover: if no secret comes out of this roll, the clover is not used up
  if(CL0&&CL&&CL.a==="k"&&!pick.some(ci=>{const q=tk[ci]||(ci===trI?trl:null)||items[ci];return!!q.sec}))try{window.clvKeep(CL0)}catch(_){}
  // HOPE troll roll (95%): the box poses as the boosted roll until ACCEPT/DELETE, then shows the normal one. Only with ACCEPT/DELETE on and no auto roll (otherwise you just get the normal roll)
@@ -1464,12 +1467,12 @@ pick.forEach(ci=>{const e=st.children[ci],sf=()=>{try{ac();auraSfx(items[ci].sco
   pick.forEach((ci,q)=>{
    const it=items[ci],{r,k,v,b,score,sec}=it,cd=st.children[ci];if(it.nf){rolls++;release(0);return}const trr=tk[ci]||(ci===trI?trl:null),q0=trr||it,o=trr?{r:trr.r,k:trr.k,v:trr.v,b:trr.b,score:trr.score,...(trr.hc?{hc:1}:{})}:{r,k,v,b,score,...(it.hc?{hc:1}:{})};if(ADM)o.adm=1;
    if(n>1)cd.classList.add("pk");
-   endFx(score/hcR(it),!!sec,v,cd,q>0);rolls++;if(!ADM)try{window.dcRoll(q0)}catch(_){}if(!ADM&&trr&&ci===trI)try{window.dcRoll(it)}catch(_){}/* COLD: its own message too (the box shows COLD, q0 is the real aura hidden behind it) */if(!ADM)try{window.achAdd(q0.b,q0.v>=0&&V[q0.v]?V[q0.v].m:0,q0.sec?q0.sec.srng:0)}catch(_){}if(!ADM){if(q0.hc){const hR=q0.r/250,hS=q0.score/250;if(!q0.sec&&hR>topHR)topHR=hR;if(q0.sec&&hS>topHS)topHS=hS}else{if(!q0.sec&&q0.r>topR)topR=q0.r;if(q0.sec&&q0.score>topS)topS=q0.score}}/* HARDCORE has its own tops (real RNG, not x250) */// Top sRNG: the best secret rarity (x variant), not the displayed RNG
+   endFx(score/hcR(it),!!sec,v,cd,q>0);rolls++;if(!ADM)try{window.dcRoll(q0,0,o)}catch(_){}/* troll rolls (COLD box etc.) NEVER send a webhook: only the real aura q0 is sent */if(!ADM)try{window.achAdd(q0.b,q0.v>=0&&V[q0.v]?V[q0.v].m:0,q0.sec?q0.sec.srng:0)}catch(_){}if(!ADM){if(q0.hc){const hR=q0.r/250,hS=q0.score/250;if(!q0.sec&&hR>topHR)topHR=hR;if(q0.sec&&hS>topHS)topHS=hS}else{if(!q0.sec&&q0.r>topR)topR=q0.r;if(q0.sec&&q0.score>topS)topS=q0.score}}/* HARDCORE has its own tops (real RNG, not x250) */// Top sRNG: the best secret rarity (x variant), not the displayed RNG
    
    const mv=(k>=A.length?score:r)/hcR(it),ml=k>=A.length?" SRNG":" RNG";/* HARDCORE: auto delete / accept, cutscene wait and skip use the REAL RNG (not x250) *//* enchant roll for every slot with an aura of at least 1M RNG (1M SRNG for secrets), kept or not */// auto-roll: if a (non-skipped) star cutscene played, hold the next roll for the same time the Accept/Delete wait would take
    const lm=k>=A.length?CUTSKIP.secret:CUTSKIP.normal;if(cd._reveal&&!(lm>0&&mv<lm)){const hd=waitSecs(!!sec,mv)*1000;if(hd>0)S.hold=Math.max(S.hold||0,performance.now()+hd)}// keep the scroll open while the cutscene wait runs, even without Accept/Delete buttons
    const wt=AR&&f==null&&cd._reveal&&!(lm>0&&mv<lm)?waitSecs(!!sec,mv)*1000:0;// secrets are judged by their SRNG (x variant), normal auras by their RNG
-   const fin=(keep,dl)=>{try{window.xmasRoll&&window.xmasRoll(o,ADM)}catch(_){}if(keep){if(trr&&!tk[ci])try{window.trollReveal(cd,trr)}catch(_){}snRoll(o,ADM);inv.push(o);rareNote(o);mpRoll(o);inv.sort((a,b)=>b.score-a.score);if(!eq||(window.AUREP!==false&&AE.on&&(tk[ci]?o.score:mv)>=AE.min&&(tk[ci]?o.score:score)>eq.score))eq=o;updSoon()}else{if(!ADM)try{idxAdd(o)}catch(_){}updLite();try{window.declAdd(o,tk[ci]?o.score:mv,ADM)}catch(_){}}release(dl)};
+   const fin=(keep,dl)=>{try{window.xmasRoll&&window.xmasRoll(o,ADM)}catch(_){}if(keep){if(trr&&!tk[ci])try{window.trollReveal(cd,trr)}catch(_){}snRoll(o,ADMS);inv.push(o);rareNote(o);mpRoll(o);inv.sort((a,b)=>b.score-a.score);if(!eq||(window.AUREP!==false&&AE.on&&(tk[ci]?o.score:mv)>=AE.min&&(tk[ci]?o.score:score)>eq.score))eq=o;updSoon()}else{if(!ADM)try{idxAdd(o)}catch(_){}updLite();try{window.declAdd(o,tk[ci]?o.score:mv,ADM)}catch(_){}try{window.dcFlush&&window.dcFlush(o,0)}catch(_){}}release(dl)};
    const av=!ADM&&(AR||!AD.ask)&&window.advRule?window.advRule(k,o.v):null;/* Advanced rules decide alone only with auto roll (or "ask to accept" off): manual rolls keep ACCEPT/DELETE */if(it.dmA){fin(true,wt)}else if(window.exactHit&&window.exactHit(k,o.r/hcR(o))){fin(true,wt)}else if(av){fin(av==="a",wt)}else if(AR){if(mv>=AE.min&&!(k>=A.length?(AD.s>0&&mv<AD.s):(AD.n>0&&mv<AD.n))){fin(true,wt)}else{fin(false,wt)}}/* auto roll always decides on its own (no ACCEPT/DELETE wait), even if "Auto equip" is unchecked */
    else if((AR||!AD.ask)&&(k>=A.length?(AD.s>0&&mv<AD.s):(AD.n>0&&mv<AD.n))){fin(false,wt)}// auto delete: with "ask to accept" on and no auto roll, the ACCEPT / DELETE buttons still appear
    else if(AD.ask){ask++;S.wait=true;S.row.classList.add("aw");
@@ -1592,10 +1595,10 @@ function upd(){INVC=null;invSort();
   if(o.k>=A.length){const g0=SG.get(o.k+"|"+o.v+"|"+(o.hc?1:0));if(g0){g0.m.push(o);return}const g={m:[o]};SG.set(o.k+"|"+o.v+"|"+(o.hc?1:0),g);GR.push(g);return}// same SECRET aura (same variant) = one slot with "xN"
   GR.push({m:[o]})});
  const keep=new Set(),frag=document.createDocumentFragment();
- GR.slice(0,INVLIM).forEach(g=>{const o=g.m[0],txt=ensureRngLabel(auraRngText(o.k,inventoryAuraRng(o),true),o.k),key=[TW,FGEN,devicePixelRatio,o.k,o.v,o.score,txt,o.hc?1:0].join("|");
+ GR.slice(0,INVLIM).forEach(g=>{const o=g.m[0],txt=ensureRngLabel(auraRngText(o.k,inventoryAuraRng(o),true),o.k),key=[TW,FGEN,devicePixelRatio,o.k,o.v,o.score,txt,o.hc?1:0,snOk(o)?o.sn:-1].join("|");
   let c=ICV.get(o);
   if(!c||c.key!==key){if(c)freeCv(c.d);const d=document.createElement("div");d.className="it";boxProps(d,rarO(o.k,o.v,o.score),o.k);
-   d.appendChild(fit(titleCanvas(D[o.k],o.k,14,o.v),TW));d.appendChild(numCanvas(txt,o.k,12,TW+10,o.v));if(o.hc){const hb=document.createElement("div");hb.className="hcb";hb.textContent="HARDCORE";d.appendChild(hb)}// serial shown bottom-left of every inventory box
+   d.appendChild(fit(titleCanvas(D[o.k],o.k,14,o.v),TW));d.appendChild(numCanvas(txt,o.k,12,TW+10,o.v));if(o.hc){const hb=document.createElement("div");hb.className="hcb";hb.textContent="HARDCORE";d.appendChild(hb)}if(snOk(o))d.appendChild(snBadge(o));// serial shown bottom-left of every inventory box
    const xb=document.createElement("span");xb.className="xn";d.appendChild(xb);c={key,d,b:xb};ICV.set(o,c)}
   const d=c.d;d.classList.toggle("on",g.m.includes(eq));d.classList.toggle("bs",BSM&&g.m.every(x=>BSEL.has(x)));
   c.b.textContent=g.m.length>1?"x"+g.m.length:"";c.b.style.display=g.m.length>1?"block":"";
@@ -2288,8 +2291,8 @@ function cvPick(cx,cy,pad){const r=cv.getBoundingClientRect(),k=SC*ZM,wx=cam.x+(
 function cvFt(x,y,txt,col,l){const gap=17/ZM,hw=(String(txt).length*7+10)/ZM/2;
  for(let n=0;n<60;n++){let hit=null;for(const f of FTX){const w=(String(f.txt).length*7+10)/ZM/2;if(Math.abs(f.x-x)<hw+w&&Math.abs(f.y-y)<gap){if(!hit||f.y<hit.y)hit=f}}if(!hit)break;y=hit.y-gap}
  FTX.push({x,y,txt,col,l})}
-function cvHit(c){const now=performance.now();if(!c||c.dead)return;c.hit=now;c.hp--;c.sh=1;{const f=1-c.hp/c.max;cvChips(c,4+Math.round(f*10),f>.6?1:0)}
- if(c.hp<=0){c.dead=now;try{window.qEv&&window.qEv("cry")}catch(_){}cryMark(c.t);cvChips(c,26,1);const T=CRYT[c.t],r=(window.crystalDrop&&window.crystalDrop(T.luck,T.n))||[],q=cvCenter(c);if(c.t==="christmas"&&window.xmasAdd){window.xmasAdd(250,T.n);r.push({txt:"+250 \u{1F384} Christmas Points",col:"#ff6b6b"})}r.forEach((z,j)=>cvFt(q.x,q.y-34*c.s,z.txt,z.col,110+j*6))}}
+function cvHit(c){const now=performance.now();if(!c||c.dead)return;c.hit=now;c.hp-=1+((window.achPctC?window.achPctC():0)/100);c.sh=1;{const f=1-c.hp/c.max;cvChips(c,4+Math.round(f*10),f>.6?1:0)}
+ if(c.hp<=0){c.dead=now;try{window.qEv&&window.qEv("cry")}catch(_){}try{window.achCry&&window.achCry()}catch(_){}cryMark(c.t);cvChips(c,26,1);const T=CRYT[c.t],r=(window.crystalDrop&&window.crystalDrop(T.luck,T.n))||[],q=cvCenter(c);if(c.t==="christmas"&&window.xmasAdd){window.xmasAdd(250,T.n);r.push({txt:"+250 \u{1F384} Christmas Points",col:"#ff6b6b"})}r.forEach((z,j)=>cvFt(q.x,q.y-34*c.s,z.txt,z.col,110+j*6))}}
 // pointer input: tap = 1 hit, hold still = a hit every 0.4 s; dragging still pans the camera
 function tapDown(cx,cy,id){if(HD&&HD.id!==id){HD.moved=true;return}HD={id,x:cx,y:cy,t:performance.now(),n:0,moved:false}}
 function tapMove(cx,cy,id,mouse){if(HD&&HD.id===id&&Math.hypot(cx-HD.x,cy-HD.y)>10)HD.moved=true;if(mouse&&!HD)HOV=cvPick(cx,cy,6)}
@@ -2334,7 +2337,7 @@ function drawCry(c,x,y,tm){
  {g.save();const k=1/(ZM*SC),q=cvCenter(c),qx=q.x-cam.x,qy=q.y-cam.y-52*c.s*sc;g.textAlign="center";
   if(c.hp<c.max){const w=34*c.s;g.fillStyle="rgba(0,0,0,.6)";g.fillRect(qx-w/2-1,qy-1,w+2,6);g.fillStyle="#7dff9a";g.fillRect(qx-w/2,qy,w*c.hp/c.max,4)}
   g.font="bold "+(10*k)+"px system-ui";g.lineWidth=3*k;g.strokeStyle="rgba(0,0,20,.85)";g.fillStyle=T.gl;
-  const t1=T.n+(c===HOV?" \u00b7 x"+T.luck+" Luck":""),t2=c.hp+"/"+c.max+" HP";
+  const t1=T.n+(c===HOV?" \u00b7 x"+T.luck+" Luck":""),t2=Math.max(0,Math.ceil(c.hp))+"/"+c.max+" HP";
   g.strokeText(t2,qx,qy-5*k);g.fillText(t2,qx,qy-5*k);g.strokeText(t1,qx,qy-17*k);g.fillText(t1,qx,qy-17*k);
   g.restore()}}
 // ---- Nuclear Moon sky: green moon with a radiation sign, a distant mushroom cloud and drifting toxic cloud banks (k = 0..1 fade) ----
@@ -8844,12 +8847,12 @@ function drawTag(tm,rm){
    if(eq.v>=0){g.font="bold 12px system-ui";aura(vdn(eq.v),x,y-33,0,varSpanW(t1,eq.k,15,eq.v),V[eq.v].t)}
    g.fillStyle=cl;g.shadowColor=cl;g.shadowBlur=10;g.font="15px Michroma,sans-serif";g.fillText(t1,x,y+2);g.font="11px Michroma,sans-serif";g.fillText(t2.replace(" RNG"," LRNG"),x,y-16);g.restore();serialTag(x,y+19,eq)}else if(secName()==="EGGIS"){g.restore()}else{
   if(eq.v>=0){g.font="bold 12px system-ui";aura(vdn(eq.v),x,y-19-(AS[eq.k].pre?8:0)-((secName()==="🫩"||secName()==="🤑")?16:0),0,varSpanW(t1,eq.k,15,eq.v),V[eq.v].t);g.font="bold 15px system-ui"}aura(t1,x,y-2,eq.k,w,null,1,eq.v);
-  g.font="bold 12px system-ui";aura(t2,x,y+16,eq.k,g.measureText(t2).width,null,.6,eq.v);g.restore();serialTag(x,y+29,eq)}hcTag(x,(()=>{const f=(secName()==="🫩"||secName()==="🤑")?16:0;if(secName()==="- HYPER -")return eq.v>=0?y-48:y-29;return eq.v>=0?y-34-(AS[eq.k].pre?8:0)-f:y-18-f})(),eq)}if(rm)mpName(rm,tm);else rollTag(tm);g.restore();
+  g.font="bold 12px system-ui";aura(t2,x,y+16,eq.k,g.measureText(t2).width,null,.6,eq.v);g.restore();serialTag(x,y+29,eq)}hcTag(x,(()=>{const f=(secName()==="🫩"||secName()==="🤑")?16:0;if(secName()==="- HYPER -")return eq.v>=0?y-48:y-29;return eq.v>=0?y-34-(AS[eq.k].pre?8:0)-f:y-18-f})(),eq)}if(rm){mpName(rm,tm);rollTag(tm,rm.n||0)}else rollTag(tm);g.restore();
 }
 // ---------- roll counter above the player: colour by tier (<100 white, 100 green, 1k yellow, 10k red, 100k black, 1M rainbow, 10M glitched dark purple) ----------
 let RTV=null;
 const RT_COL=[null,"#2fd84a","#ffd426","#ff2d2d"];
-function rollTag(tm){const n=RTV!=null?RTV:rolls,t=n>=1e7?6:n>=1e6?5:n>=1e5?4:n>=1e4?3:n>=1e3?2:n>=100?1:0,
+function rollTag(tm,nn){const n=nn!=null?nn:RTV!=null?RTV:rolls,t=n>=1e7?6:n>=1e6?5:n>=1e5?4:n>=1e4?3:n>=1e3?2:n>=100?1:0,
   hp=tagAt(),x=hp.x,y=hp.y-(eq&&secName()==="Guardian"?24:eq&&(secName()==="★ THE ETHEREAL ★"||secName()==="Bootleg The Ethereal")?62:0)+(eq?(eq.v>=0?-37:-21):0)-(eq&&secName()==="- HYPER -"?10:0)-(eq&&(secName()==="🫩"||secName()==="🤑")?16:0)-(eq&&eq.hc?16:0)-(eq&&secName()==="EGGIS"?80:0),txt="Rolls: "+n.toLocaleString("en-US");
  g.save();g.translate(x,y);g.textAlign="center";g.textBaseline="alphabetic";g.font="bold 11px system-ui";g.lineJoin="round";
  const w=g.measureText(txt).width,ol=(c,lw)=>{g.lineWidth=lw;g.strokeStyle=c;g.strokeText(txt,0,0)};
@@ -8993,11 +8996,11 @@ document.addEventListener("change",e=>{if(e.target&&e.target.matches("input,sele
 // ===== ACHIEVEMENTS: (1) total BASE RNG of every aura obtained (variant multiplier NOT included) -> Luck %; (2) total rolls -> Roll speed %; (3) total variant multiplier gained (Shiny x100 adds 100, no variant adds 0) -> bulk rolls. Only the current goal of each kind is shown. Saved in "rngAch" and in the backup code =====
 {const AR=[[1e4,"10K",100],[1e5,"100K",200],[1e6,"1M",300],[1e7,"10M",500],[1e8,"100M",700],[1e9,"1B",1000],[5e10,"50B",1200],[1e12,"1T",1400],[2e13,"20T",1600],[5e14,"500T",1800],[1e16,"10Qa",2000]],
  RL=[[100,"100",10],[1e3,"1,000",20],[5e3,"5,000",30],[25e3,"25,000",40],[1e5,"100,000",50],[5e5,"500,000",60],[1e6,"1,000,000",70],[25e5,"2,500,000",80],[5e6,"5,000,000",90],[1e7,"10,000,000",100]],
- VR=[[1e3,"1K",1],[5e3,"5K",2],[25e3,"25K",3],[1e5,"100K",4],[5e5,"500K",5],[25e5,"2.5M",6],[1e7,"10M",7],[5e7,"50M",8],[25e7,"250M",9],[1e9,"1B",10],[1e10,"10B",11],[1e11,"100B",12],[1e12,"1T",13]],SR=[[1e4,"10K",10],[5e5,"500K",20],[1e7,"10M",30],[25e7,"250M",40],[5e9,"5B",50],[3e10,"30B",60],[5e11,"500B",70],[3e12,"3T",80],[1e13,"10T",90],[5e13,"50T",100]],ER=[[100,"100",10],[1e3,"1K",25],[1e4,"10K",40],[1e5,"100K",55],[1e6,"1M",70],[1e7,"10M",85],[1e8,"100M",100]],VL=[[1,"1",10],[1e3,"1K",20],[1e4,"10K",30],[1e5,"100K",40],[5e5,"500K",50],[1e6,"1M",60],[5e6,"5M",70],[1e7,"10M",80],[5e7,"50M",90],[1e8,"100M",100]],KEY="rngAch",P=$("ap");
- let T=0,N=0,W=0,X=0,E=0,VM=0;try{const d=JSON.parse(localStorage.getItem(KEY)||"{}");T=Math.min(1e305,Math.max(0,+d.t||0))||0;N=Math.min(1e15,Math.max(0,Math.floor(+d.n||0)))||0;W=Math.min(1e305,Math.max(0,+d.w||0))||0;X=Math.min(1e305,Math.max(0,+d.x||0))||0;E=Math.min(1e305,Math.max(0,+d.e||0))||0;VM=Math.min(1e305,Math.max(0,+d.m||0))||0;if(d.m==null){try{UV.forEach(u=>{u=String(u);const q=V.find(z=>z.n===u.slice(u.lastIndexOf("|")+1));if(q&&q.m>VM)VM=q.m})}catch(e){}}}catch(e){}
- const CT=[{L:AR,g:()=>T,nm:x=>"Obtain "+x+" RNG",u:"% Luck",fm:abbr},{L:RL,g:()=>N,nm:x=>"Roll "+x+" times",u:"% Roll speed",fm:v=>Math.floor(v).toLocaleString("en-US")},{L:VR,g:()=>W,nm:x=>"Gain a total "+x+" variant RNG",u:" bulk rolls",fm:abbr},{L:SR,g:()=>X,nm:x=>"Obtain "+x+" RNG from Secrets",u:"% Secret luck",fm:abbr},{L:ER,g:()=>E,nm:x=>"Roll a 1 in "+x+"+ enchant",u:"% Enchant luck",fm:abbr},{L:VL,g:()=>VM,nm:x=>x==="1"?"Roll a varianted aura":"Roll a "+x+"+ variant",u:"% Variant luck",fm:abbr}],
- sum=(L,v)=>L.reduce((s,a)=>v>=a[0]?a[2]:s,0),pct=()=>sum(AR,T),pctS=()=>sum(RL,N),bulk=()=>sum(VR,W),pctSl=()=>sum(SR,X),pctEl=()=>sum(ER,E),pctV=()=>sum(VL,VM),
- save=()=>{if(window._noSave)return;try{localStorage.setItem(KEY,JSON.stringify({t:T,n:N,w:W,x:X,e:E,m:VM}))}catch(e){}},
+ VR=[[1e3,"1K",1],[5e3,"5K",2],[25e3,"25K",3],[1e5,"100K",4],[5e5,"500K",5],[25e5,"2.5M",6],[1e7,"10M",7],[5e7,"50M",8],[25e7,"250M",9],[1e9,"1B",10],[1e10,"10B",11],[1e11,"100B",12],[1e12,"1T",13]],SR=[[1e4,"10K",10],[5e5,"500K",20],[1e7,"10M",30],[25e7,"250M",40],[5e9,"5B",50],[3e10,"30B",60],[5e11,"500B",70],[3e12,"3T",80],[1e13,"10T",90],[5e13,"50T",100]],ER=[[100,"100",10],[1e3,"1K",25],[1e4,"10K",40],[1e5,"100K",55],[1e6,"1M",70],[1e7,"10M",85],[1e8,"100M",100]],VL=[[1,"1",10],[1e3,"1K",20],[1e4,"10K",30],[1e5,"100K",40],[5e5,"500K",50],[1e6,"1M",60],[5e6,"5M",70],[1e7,"10M",80],[5e7,"50M",90],[1e8,"100M",100]],CYL=[[10,"10",10],[25,"25",30],[50,"50",50],[100,"100",70],[250,"250",90],[500,"500",110],[1e3,"1,000",130],[2e3,"2,000",150],[3e3,"3,000",170],[4e3,"4,000",190],[5e3,"5,000",200]],KEY="rngAch",P=$("ap");
+ let T=0,N=0,W=0,X=0,E=0,VM=0,CYN=0;try{const d=JSON.parse(localStorage.getItem(KEY)||"{}");T=Math.min(1e305,Math.max(0,+d.t||0))||0;N=Math.min(1e15,Math.max(0,Math.floor(+d.n||0)))||0;W=Math.min(1e305,Math.max(0,+d.w||0))||0;X=Math.min(1e305,Math.max(0,+d.x||0))||0;E=Math.min(1e305,Math.max(0,+d.e||0))||0;VM=Math.min(1e305,Math.max(0,+d.m||0))||0;CYN=Math.min(1e15,Math.max(0,Math.floor(+d.c||0)))||0;if(d.m==null){try{UV.forEach(u=>{u=String(u);const q=V.find(z=>z.n===u.slice(u.lastIndexOf("|")+1));if(q&&q.m>VM)VM=q.m})}catch(e){}}}catch(e){}
+ const CT=[{L:AR,g:()=>T,nm:x=>"Obtain "+x+" RNG",u:"% Luck",fm:abbr},{L:RL,g:()=>N,nm:x=>"Roll "+x+" times",u:"% Roll speed",fm:v=>Math.floor(v).toLocaleString("en-US")},{L:VR,g:()=>W,nm:x=>"Gain a total "+x+" variant RNG",u:" bulk rolls",fm:abbr},{L:SR,g:()=>X,nm:x=>"Obtain "+x+" RNG from Secrets",u:"% Secret luck",fm:abbr},{L:ER,g:()=>E,nm:x=>"Roll a 1 in "+x+"+ enchant",u:"% Enchant luck",fm:abbr},{L:VL,g:()=>VM,nm:x=>x==="1"?"Roll a varianted aura":"Roll a "+x+"+ variant",u:"% Variant luck",fm:abbr},{L:CYL,g:()=>CYN,nm:x=>"Destroy "+x+" crystals",u:"% Crystal damage",fm:v=>Math.floor(v).toLocaleString("en-US")}],
+ sum=(L,v)=>L.reduce((s,a)=>v>=a[0]?a[2]:s,0),pct=()=>sum(AR,T),pctS=()=>sum(RL,N),bulk=()=>sum(VR,W),pctSl=()=>sum(SR,X),pctEl=()=>sum(ER,E),pctV=()=>sum(VL,VM),pctC=()=>sum(CYL,CYN),
+ save=()=>{if(window._noSave)return;try{localStorage.setItem(KEY,JSON.stringify({t:T,n:N,w:W,x:X,e:E,m:VM,c:CYN}))}catch(e){}},
  row=c=>{const v=c.g(),a=c.L.find(x=>v<x[0])||c.L[c.L.length-1],ok=v>=a[0],p=Math.min(1,v/a[0]);return '<div class="ach'+(ok?' ok':'')+'"><div class="acht"><span>'+(ok?'✅ ':'🔒 ')+c.nm(a[1])+'</span><b>+'+a[2]+c.u+'</b></div>'+(ok?'':'<div class="achb"><i style="width:'+(p*100).toFixed(2)+'%"></i></div><small>'+c.fm(v)+' / '+a[1]+'</small>')+'</div>'},
  render=()=>{$("ac").textContent=CT.reduce((s,c)=>s+c.L.filter(a=>c.g()>=a[0]).length,0)+"/"+CT.reduce((s,c)=>s+c.L.length,0);$("al").innerHTML=CT.map(row).join("")},
  chk=bf=>{const nw=CT.map((c,i)=>c.L.filter(a=>c.g()>=a[0]&&bf[i]<a[0]));
@@ -9005,7 +9008,7 @@ document.addEventListener("change",e=>{if(e.target&&e.target.matches("input,sele
   if(P.classList.contains("show"))render()},
  add=(b,vm,sr)=>{b=+b;vm=+vm;sr=+sr;const bulk=!!window._afkBulk;let bf;if(bulk){if(!window._afkAchBf)window._afkAchBf=CT.map(c=>c.g())}else bf=CT.map(c=>c.g());N=Math.min(1e15,N+1);if(b>0&&isFinite(b))T=Math.min(1e305,T+b);if(vm>0&&isFinite(vm))W=Math.min(1e305,W+vm);if(sr>0&&isFinite(sr))X=Math.min(1e305,X+sr);if(vm>VM&&isFinite(vm))VM=Math.min(1e305,vm);if(bulk)return;save();chk(bf)},
  en=o=>{o=+o;if(!(o>E)||!isFinite(o))return;const bf=CT.map(c=>c.g());E=Math.min(1e305,o);save();chk(bf)};
- window.achPct=pct;window.achPctS=pctS;window.achBulk=bulk;window.achPctSl=pctSl;window.achAdd=add;window.achFlush=()=>{const bf=window._afkAchBf;window._afkAchBf=null;if(!bf)return;save();chk(bf)};window.achEn=en;window.achPctEl=pctEl;window.achPctV=pctV;
+ window.achPct=pct;window.achPctS=pctS;window.achBulk=bulk;window.achPctSl=pctSl;window.achAdd=add;window.achFlush=()=>{const bf=window._afkAchBf;window._afkAchBf=null;if(!bf)return;save();chk(bf)};window.achEn=en;window.achPctEl=pctEl;window.achPctV=pctV;window.achPctC=pctC;window.achCry=()=>{const bf=CT.map(c=>c.g());CYN=Math.min(1e15,CYN+1);save();chk(bf)};
  $("acb").onclick=()=>{const o=P.classList.toggle("show");if(o){["ip","sp","xp"].forEach(i=>$(i).classList.remove("show"));render()}};
  ["xb","ib","sb"].forEach(i=>$(i).addEventListener("click",()=>P.classList.remove("show")));$("apx").onclick=()=>P.classList.remove("show");
  render()}
@@ -9127,7 +9130,7 @@ if(!MP.name)MP.name="Player"+(100+Math.floor(Math.random()*900));
 // stable id of THIS save: a ghost of an old connection / another tab of the same save must never show up as a clone of you
 const MPU=(()=>{try{let u=localStorage.getItem("rngMPuid");if(!u){u=Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem("rngMPuid",u)}return u}catch(e){return Math.random().toString(36).slice(2)}})();
 const mpLs=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){return null}};
-MP.room=(new URLSearchParams(location.search).get("stanza")||mpLs("rngMPpriv")||"public").slice(0,24);MP.slot=1;MP.fail=0;
+MP.room="public";mpLs("rngMPpriv",null);/* only the public server exists */MP.slot=1;MP.fail=0;
 MP.anon=MP.name;const mpWho=()=>((document.getElementById("dcp")||{}).value||"").trim().slice(0,40)||MP.anon;
 const mpSave=()=>{try{localStorage.setItem("rngMP",JSON.stringify({name:MP.name,room:MP.room,url:MP.url,auto:MP.want}))}catch(e){}};
 const mpDefUrl=()=>/^https?:$/.test(location.protocol)?(location.protocol==="https:"?"wss://":"ws://")+location.host+"/ws":"";
@@ -9159,7 +9162,7 @@ label:has(#mpu),label:has(#mpn){display:none!important}
  p.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:15px">🌐 Multiplayer online</span><span id="mpx" style="cursor:pointer;padding:0 4px">✕</span></div>
 <div id="mps">Not connected</div>
 <label>Your name<input id="mpn" maxlength="16" autocomplete="off"></label>
-<label>Room (same code = same players, no limit)<input id="mpr" maxlength="24" autocomplete="off"></label>
+<label style="display:none">Room<input id="mpr" maxlength="24" autocomplete="off"></label>
 <label>Server<input id="mpu" autocomplete="off" spellcheck="false"></label>
 <button id="mpc">Connect</button>
 <div id="mpl"></div>
@@ -9173,7 +9176,7 @@ label:has(#mpu),label:has(#mpn){display:none!important}
  $q("mph").remove();
  ["mpn","mpr","mpu","mpm"].forEach(id=>["keydown","keyup","keypress"].forEach(ev=>$q(id).addEventListener(ev,e=>e.stopPropagation())));
  b.addEventListener("click",()=>p.classList.toggle("show"));$q("mpx").addEventListener("click",()=>p.classList.remove("show"));
- $q("mpc").addEventListener("click",()=>{if(MP.want||MP.ws){mpLs("rngMPoff","1");mpDisconnect()}else{mpLs("rngMPoff",null);MP.slot=1;MP.fail=0;MP.room=($q("mpr").value.trim()||"public").slice(0,24);mpLs("rngMPpriv",MP.room.toLowerCase()==="public"?null:MP.room);MP.url=$q("mpu").value.trim();mpConnect()}});
+ $q("mpc").addEventListener("click",()=>{if(MP.want||MP.ws){mpLs("rngMPoff","1");mpDisconnect()}else{mpLs("rngMPoff",null);MP.slot=1;MP.fail=0;MP.room="public";mpLs("rngMPpriv",null);MP.url=$q("mpu").value.trim();mpConnect()}});
  const chat=()=>{const i=$q("mpm"),t=i.value.trim();if(t&&MP.id){mpSend({t:"chat",m:t});}i.value=""};
  $q("mpsend").addEventListener("click",chat);$q("mpm").addEventListener("keydown",e=>{if(e.key==="Enter")chat()});
 })();
@@ -9385,7 +9388,7 @@ function mpWsRelay(room){
  ws.close=()=>{if(dead)return;dead=true;ws.readyState=3;clearInterval(hb);clearInterval(pg);try{pub({t:"leave"})}catch(e){}const S=sock;setTimeout(()=>{try{S&&S.close()}catch(_){}},250);setTimeout(()=>ws.onclose&&ws.onclose(),0)};
  setTimeout(connect,0);return ws}
 function mpConnect(){
- if(MP.ws)return;MP.name=mpWho();const url="p2p";if(!url){mpStatus("Type the server address first");return}
+ if(MP.ws)return;MP.room="public";MP.name=mpWho();const url="p2p";if(!url){mpStatus("Type the server address first");return}
  MP.want=true;mpSave();mpStatus("Connecting…");mpUI();let ws;
  try{MP.pub=MP.room.toLowerCase()==="public";ws=((WS_URL&&WS_URL.indexOf("INSERISCI")<0&&_wsBad<2)?mpWsRelay:(window.mqtt&&window.mqtt.connect&&!(_mqBad>=2&&window.Peer))?mpMqtt:mpPeer)(MP.pub?"public":MP.room)}catch(e){MP.want=false;mpStatus("Invalid server address");mpUI();return}
  MP.ws=ws;
@@ -9403,13 +9406,13 @@ function mpApplySt(r,s){if(!s||!isFinite(s.x)||!isFinite(s.y))return;r.tx=s.x;r.
 function mpMsg(m){
  const now=mpNow(),r=m.id!=null?MP.players.get(m.id):null;
  switch(m.t){
-  case"welcome":MP.id=m.id;MP.players.clear();(m.players||[]).forEach(mpAdd);mpUI();if(window.lbSelf)lbSelf(1);break;
+  case"welcome":MP.id=m.id;MP.players.clear();(m.players||[]).forEach(mpAdd);mpUI();if(window.lbSelf)lbSelf(1);try{snResync()}catch(_){}break;
   case"join":if(m.p&&m.p.u&&m.p.u===MPU)break;mpAdd(m.p);mpUI();if(window.lbOnJoin)lbOnJoin(m.p);break;
   case"leave":if(r){MP.players.delete(m.id);mpUI()}break;
   case"st":if(r)mpApplySt(r,m);break;
   case"eq":if(r){r.en=Array.isArray(m.en)?m.en.slice(0,2):[];r.eq=mpOkEq(m.eq)?{...m.eq}:null;r.ut=now}break;
   case"name":if(r){r.name=String(m.name||r.name).slice(0,40);mpUI()}break;
-  case"chat":{if(typeof m.m==="string"&&m.m.startsWith("\u00a7bio")){if(m.id!==MP.id&&window.bioRemote)window.bioRemote(m.m);break}if(typeof m.m==="string"&&m.m.startsWith("\u00a7clv")){if(m.id!==MP.id&&window.clvRemote)window.clvRemote(m.m);break}const who=m.id===MP.id?"You":r?r.name:"?",t=String(m.m||"").slice(0,140);mpFeed(who+": "+t);if(r){r.say=t;r.sayT=now+8}break}
+  case"chat":{if(typeof m.m==="string"&&/^\u00a7lb[br]\|/.test(m.m)){if(m.id!==MP.id&&window.lbRemote)window.lbRemote(m.m);break}if(typeof m.m==="string"&&m.m.startsWith("\u00a7bio")){if(m.id!==MP.id&&window.bioRemote)window.bioRemote(m.m);break}if(typeof m.m==="string"&&m.m.startsWith("\u00a7sprs")){if(m.id!==MP.id&&window.sprsRemote)window.sprsRemote(m.m);break}if(typeof m.m==="string"&&m.m.startsWith("\u00a7trl")){if(m.id!==MP.id&&window.trlRemote)window.trlRemote(m.m);break}if(typeof m.m==="string"&&/^\u00a7si[qns]\|/.test(m.m)){if(m.id!==MP.id&&window.snaRemote)window.snaRemote(m.m,m.id);break}if(typeof m.m==="string"&&m.m.startsWith("\u00a7spr")){if(m.id!==MP.id&&window.sprRemote)window.sprRemote(m.m);break}if(typeof m.m==="string"&&m.m.startsWith("\u00a7clv")){if(m.id!==MP.id&&window.clvRemote)window.clvRemote(m.m);break}if(typeof m.m==="string"&&m.m.startsWith("\u00a7cad")){if(m.id!==MP.id&&window.cadRemote)window.cadRemote(m.m);break}const who=m.id===MP.id?"You":r?r.name:"?",t=String(m.m||"").slice(0,140);mpFeed(who+": "+t);if(r){r.say=t;r.sayT=now+8}break}
   case"roll":if(r&&mpPubChat()&&mpOkEq({k:m.k,v:m.v,b:0,r:m.r,score:m.score})){let l=null;try{l=mpRareLine(r.name,{k:m.k,v:m.v,r:m.r,score:m.score},+m.n||0)}catch(e){}if(l)mpFeed(l,1)}break;
   case"lb":case"lbf":if(window.lbRecv)lbRecv(m,r);break;
   case"trade":if(r&&window.trMsg)window.trMsg(m,r);break;
@@ -9454,8 +9457,8 @@ function mpDrawOne(r,tm){
 }
 function mpName(r,tm){
  const h=tagAt(),x=h.x;let y=h.y;
- if(eq)y-=(eq.v>=0?46:34)+(secName()==="Guardian"?24:(secName()==="★ THE ETHEREAL ★"||secName()==="Bootleg The Ethereal")?62:0)+((eq.v>=0&&AS[eq.k]&&AS[eq.k].pre)?8:0);
- g.save();g.textAlign="center";g.lineJoin="round";g.font="bold 12px system-ui";g.lineWidth=3.5;g.strokeStyle="rgba(0,0,0,.8)";g.fillStyle="#bfe9ff";const nt=r.name+" · "+(r.n||0).toLocaleString("en-US")+" roll";g.strokeText(nt,x,y);g.fillText(nt,x,y);
+ if(!eq)y-=13;if(eq)y-=(eq.v>=0?49:37)+(secName()==="Guardian"?24:(secName()==="★ THE ETHEREAL ★"||secName()==="Bootleg The Ethereal")?62:0)+((eq.v>=0&&AS[eq.k]&&AS[eq.k].pre)?8:0);
+ g.save();g.textAlign="center";g.lineJoin="round";g.font="bold 12px system-ui";g.lineWidth=3.5;g.strokeStyle="rgba(0,0,0,.8)";g.fillStyle="#bfe9ff";const nt=r.name;g.strokeText(nt,x,y);g.fillText(nt,x,y);
  if(r.sayT>tm&&r.say){g.font="600 12px system-ui";const w=Math.min(220,g.measureText(r.say).width)+16,bx=x-w/2,by=y-36;g.fillStyle="rgba(255,255,255,.95)";g.beginPath();if(g.roundRect)g.roundRect(bx,by,w,22,8);else g.rect(bx,by,w,22);g.fill();g.fillStyle="#111";g.fillText(r.say.length>34?r.say.slice(0,33)+"…":r.say,x,by+15)}
  g.restore();
 }
@@ -9463,27 +9466,37 @@ if(/[?&]stanza=/.test(location.search)||!mpLs("rngMPoff"))setTimeout(mpConnect,9
 // ===== SERIALS: your serial = how many of that aura + variant have been rolled globally when you rolled it (server counter while online, local counter offline) =====
 const SN={loc:{},pend:new Map(),q:[],rid:1};
 try{SN.loc=JSON.parse(localStorage.getItem("rngSerials")||"{}")||{}}catch(e){}
-function snLocal(o){const key=o.k+":"+o.v;SN.loc[key]=(SN.loc[key]||0)+1;o.sn=SN.loc[key];try{localStorage.setItem("rngSerials",JSON.stringify(SN.loc))}catch(e){}}
-function snRoll(o,adm){if(o)o.sn=-1;return;
- if(adm){o.sn=0;return}// admin / luck-boosted: serial 0, never counted in the global or local serial counters
- if(MP.id&&MP.ws&&MP.ws.readyState===1){const rid=SN.rid++;SN.pend.set(rid,{o,t:performance.now()});SN.q.push({rid,k:o.k,v:o.v});snFlush()}else snLocal(o)}
+const SNA={by:new Map()};/* admin side: remote inventories received, per player id */
+/* ADMIN SERIALS over the room chat (all messages are <=140 chars): siq = "send me your auras" (offset), sin = a chunk of auras (idx.k.v.sn), sis = "set the serial of this aura" */
+window.snaRemote=(m,sid)=>{try{const p=String(m).split("|"),c=p[0],me=MP.id;if(me==null)return;
+ if(c==="\u00a7siq"){if(+p[1]!==me)return;const to=+p[2],off=Math.max(0,Math.floor(+p[3])||0),L=inv.slice(off,off+120),parts=[];for(let i=0;i<L.length;i+=12)parts.push(L.slice(i,i+12).map((o,j)=>(off+i+j)+"."+o.k+"."+o.v+"."+(snOk(o)?o.sn:-1)).join(","));if(!parts.length)parts.push("");parts.forEach((t,i)=>setTimeout(()=>{try{mpSend({t:"chat",m:"\u00a7sin|"+to+"|"+off+"|"+inv.length+"|"+t})}catch(_){}},i*350))}
+ else if(c==="\u00a7sin"){if(+p[1]!==me)return;let e=SNA.by.get(sid);if(!e){e={rows:new Map(),total:0};SNA.by.set(sid,e)}e.total=+p[3]||0;String(p[4]||"").split(",").forEach(x=>{const a=x.split(".").map(Number);if(a.length===4&&a.every(Number.isFinite))e.rows.set(a[0],{k:a[1],v:a[2],sn:a[3]})});try{window.snaUi&&window.snaUi()}catch(_){}}
+ else if(c==="\u00a7sis"){if(+p[1]!==me)return;const idx=+p[2],k=+p[3],v=+p[4],n=Math.floor(+p[5]);if(!(Number.isInteger(k)&&Number.isInteger(v)&&n>=0&&n<=1e12))return;let o=inv[idx];if(!(o&&o.k===k&&o.v===v))o=inv.find(x=>x.k===k&&x.v===v&&x.sn!==n);if(!o)return;o.sn=n;try{updSoon()}catch(_){}try{saveSoon()}catch(_){}try{toast("Admin set the serial of "+D[k]+" to #"+n)}catch(_){}}
+}catch(e){}};
+const SNV=false;/* false = ONE counter per aura (4th Guardian = #4, whatever the variant); true = one counter per aura+variant */
+function snOk(o){return !!o&&Number.isInteger(o.sn)&&o.sn>=0}
+function snDone(o){try{window.dcFlush&&window.dcFlush(o,1)}catch(_){}}/* serial known: the pending Discord message can go out with it */
+function snLocal(o){const key=o.hc?"h"+o.k:(SNV?o.k+":"+o.v:String(o.k));SN.loc[key]=(SN.loc[key]||0)+1;o.sn=SN.loc[key];try{localStorage.setItem("rngSerials",JSON.stringify(SN.loc))}catch(e){}snDone(o)}
+function snRoll(o,adm){if(!o)return;
+ if(adm||o.adm){o.sn=0;snDone(o);return}o.sn=-1;// admin / luck-boosted: serial 0, never counted in the global or local serial counters
+ if(!o.hc&&MP.id&&MP.ws&&MP.ws.readyState===1){const rid=SN.rid++;SN.pend.set(rid,{o,t:performance.now()});SN.q.push({rid,k:o.k,v:SNV?o.v:-1});snFlush()}else if(o.hc)snLocal(o);else{const rid=SN.rid++;SN.pend.set(rid,{o,t:performance.now()});SN.q.push({rid,k:o.k,v:SNV?o.v:-1})}/* not in the public server: serial stays empty until you (re)join it */}
 function snFlush(){if(!SN.q.length||!MP.ws||MP.ws.readyState!==1)return;mpSend({t:"serial",items:SN.q.splice(0,40)});if(SN.q.length)setTimeout(snFlush,250)}
-function snGot(items){if(!Array.isArray(items))return;for(const it of items){const p=SN.pend.get(it.rid);if(p&&Number.isInteger(it.sn)&&it.sn>0){p.o.sn=it.sn;SN.pend.delete(it.rid)}}try{updSoon()}catch(_){}}
-function snFail(){SN.q.length=0;for(const p of SN.pend.values())snLocal(p.o);SN.pend.clear()}// connection lost: pending rolls get a local serial
-setInterval(()=>{const n=performance.now();for(const [id,p] of SN.pend)if(n-p.t>4000){snLocal(p.o);SN.pend.delete(id)}},1000);
+function snGot(items){if(!Array.isArray(items))return;for(const it of items){const p=SN.pend.get(it.rid);if(p&&Number.isInteger(it.sn)&&it.sn>0){p.o.sn=it.sn;SN.pend.delete(it.rid);snDone(p.o)}}try{updSoon()}catch(_){}}
+function snFail(){SN.q.length=0;for(const [rid,p] of SN.pend)SN.q.push({rid,k:p.o.k,v:SNV?p.o.v:-1})}/* connection lost: keep the rolls waiting, they get their serial when you re-enter the public server */
+function snResync(){/* on (re)join: every aura rolled while out (sn=-1) asks for its serial now; old auras (no sn) stay without */const have=new Set([...SN.pend.values()].map(p=>p.o));for(const o of inv){if(o&&o.sn===-1&&!o.hc&&!o.adm&&!have.has(o)){const rid=SN.rid++;SN.pend.set(rid,{o,t:0});SN.q.push({rid,k:o.k,v:SNV?o.v:-1});have.add(o)}}snFlush()}// connection lost: pending rolls get a local serial
 function snStyle(n){return n<2?{f:"#000000",k:1}:n<10?{f:"#a855f7"}:n<100?{f:"#3b82f6"}:n<1e3?{f:"#ef4444"}:n<1e4?{f:"#f97316"}:n<1e5?{f:"#facc15"}:{f:"#22c55e"}}
 function snBadge(o){// same look as the serial tag of the equipped aura (serialTag): colour by serial, dark outline, gradient fill
  const st=snStyle(o.sn),tx="{#"+o.sn.toLocaleString("en-US")+"}",d=Math.max(2,devicePixelRatio||1),c=document.createElement("canvas"),x=c.getContext("2d"),F="bold 11px system-ui";
  x.font=F;const w=Math.ceil(x.measureText(tx).width)+6,h=16,y=12;c.width=w*d;c.height=h*d;c.style.cssText="position:absolute;inset:auto auto 1px 3px;top:auto;right:auto;left:3px;bottom:1px;z-index:3;pointer-events:none;width:"+w+"px;height:"+h+"px";c.className="snb";
  x.scale(d,d);x.font=F;x.textAlign="center";x.lineJoin="round";x.lineWidth=1.6;
  const dk=(k,f)=>"#"+[1,3,5].map(i=>Math.round(parseInt(k.slice(i,i+2),16)*f).toString(16).padStart(2,"0")).join(""),lt=(k,f)=>"#"+[1,3,5].map(i=>{const q=parseInt(k.slice(i,i+2),16);return Math.round(q+(255-q)*f).toString(16).padStart(2,"0")}).join("");
- x.strokeStyle=dk(st.f,.4);x.strokeText(tx,w/2,y);
+ x.strokeStyle="rgba(0,0,0,.9)";/* every serial: thin black border */x.strokeText(tx,w/2,y);
  const fg=x.createLinearGradient(0,y-9,0,y+2);fg.addColorStop(0,dk(st.f,.62));fg.addColorStop(1,lt(st.f,.35));x.fillStyle=fg;x.fillText(tx,w/2,y);return c}
 function serialTag(x,y,e){
- return;const st=snStyle(e.sn),tx="#"+e.sn.toLocaleString("en-US");
+ if(!snOk(e))return;const st=snStyle(e.sn),tx="#"+e.sn.toLocaleString("en-US");
  const dk=(h,f)=>"#"+[1,3,5].map(i=>Math.round(parseInt(h.slice(i,i+2),16)*f).toString(16).padStart(2,"0")).join("");// border = dark shade of the serial's own colour (black stays black)
  g.save();g.textAlign="center";g.lineJoin="round";g.font="bold 11px system-ui";g.lineWidth=1.6;
- g.strokeStyle=dk(st.f,.4);g.shadowBlur=0;
+ g.shadowBlur=0;g.strokeStyle="rgba(0,0,0,.9)";/* every serial: thin black border */
  g.strokeText(tx,x,y);
  const lt=(h,f)=>"#"+[1,3,5].map(i=>{const c=parseInt(h.slice(i,i+2),16);return Math.round(c+(255-c)*f).toString(16).padStart(2,"0")}).join("");
  const fg=g.createLinearGradient(0,y-9,0,y+2);fg.addColorStop(0,dk(st.f,.62));fg.addColorStop(1,lt(st.f,.35));// text fill: darker at the top, lighter at the bottom
@@ -9568,6 +9581,7 @@ const adm=document.createElement("div");adm.id="adm";adm.innerHTML='<div class="
   '<h4>Fixed roll</h4><div class="adfx"></div><label><input type="checkbox" class="adfc"> Only 1 box of every ROLL gives the aura &amp; variant chosen above (the other boxes roll normally)</label>'+
  '<h4>Count admin items</h4><label><input type="checkbox" class="adcn"> ON: everything I get from this panel COUNTS like a normal roll (Index, achievements, top RNG, chat, clovers) - use it to recover lost progress. OFF: admin items do not count.</label>'+
  '<h4>Add to inventory</h4><div class="adr"><select class="adsa"></select><select class="adsv"></select><input type="number" min="1" max="500" value="1" inputmode="numeric" class="adq"><button type="button" class="adad">Add</button><button type="button" class="g adall">Add all</button></div>'+
+ '<h4>Equip without adding</h4><div class="adr"><span style="font:600 12px system-ui;opacity:.8;flex:1">Uses the aura and variant chosen above. Not added to the inventory and not saved.</span><button type="button" class="adeq">Equip</button><button type="button" class="g adue">Unequip</button></div>'+
  '<h4>Items</h4><div class="adr"><select class="adis"><option value="perlibox">Perlibox</option><option value="lolbox">Lolbox</option><option value="pack">Clover Pack</option><option value="mega">Mega Clover Pack</option></select><input type="number" min="1" max="500" value="1" inputmode="numeric" class="adiq"><button type="button" class="adig">Give</button></div>'+
  '<h4>Enchants</h4><div class="adr"><select class="adens"></select><input type="number" min="1" max="50" value="1" inputmode="numeric" class="adenq"><button type="button" class="adena">Give</button><button type="button" class="g adenall">Add all</button></div>'+
  '<h4>Discord test message</h4><div class="adr"><input type="text" class="addct" placeholder="Custom text to send to the Discord webhook" style="flex:1;min-width:0"><button type="button" class="addcs">Send</button></div><div class="addcm" style="font:12px system-ui;opacity:.85;margin-top:4px"></div>'+
@@ -9618,8 +9632,10 @@ adm.querySelector(".adad").onclick=()=>{if(!isOn())return;const k=+sa.value,v=+s
  const sec=SEC[k-A.length],m=v>=0?V[v].m:1;
  for(let i=0;i<q;i++){const b0=sec?sec.rng:testR(k),r=rp(nm(b0,m)),score=sec?Math.min(nm(sec.srng,m),1.7e308):r;inv.push(admMk(b0,k,v,r,score))}
  inv.sort((a,b)=>b.score-a.score);if(!eq)eq=inv[0];upd();saveSoon();toast("Added "+q+" × "+D[k]+(v>=0?" ("+V[v].n+")":""))};
+adm.querySelector(".adeq").onclick=()=>{if(!isOn())return;const k=+sa.value,v=+sv.value,sec=SEC[k-A.length],m=v>=0?V[v].m:1,b0=sec?sec.rng:testR(k),r=rp(nm(b0,m)),score=sec?Math.min(nm(sec.srng,m),1.7e308):r;eq={b:b0,k,v,r,score,sn:0,adm:1,ghost:1};upd();toast("Equipped "+D[k]+(v>=0?" ("+V[v].n+")":"")+" (not in inventory)")};
+adm.querySelector(".adue").onclick=()=>{if(!isOn())return;eq=null;upd();toast("Unequipped")};
 adm.querySelector(".adall").onclick=()=>{if(!isOn())return;const v=+sv.value,q=Math.max(1,Math.min(50,Math.floor(Number(adm.querySelector(".adq").value)||1))),m=v>=0?V[v].m:1;
- const ks=[];A.forEach((_,i)=>ks.push(i));SEC.forEach((z,i)=>{if(!z.hid&&!z.rm)ks.push(A.length+i)});
+ const ks=[];A.forEach((_,i)=>ks.push(i));SEC.forEach((z,i)=>{if(!z.hid&&!z.rm&&!z.xi)ks.push(A.length+i)});
  ks.forEach(k=>{const sec=SEC[k-A.length];for(let i=0;i<q;i++){const b0=sec?sec.rng:testR(k),r=rp(nm(b0,m)),score=sec?Math.min(nm(sec.srng,m),1.7e308):r;inv.push(admMk(b0,k,v,r,score))}});
  inv.sort((a,b)=>b.score-a.score);if(!eq)eq=inv[0];upd();saveSoon();toast("Added all auras x"+q+(v>=0?" ("+V[v].n+")":""))};
 })();
@@ -9695,10 +9711,10 @@ const D0=[
 ["Error III","Error",{"bk":12,"sp":80,"sl":-1000,"lk":-200},80800],
 ["Fatal Error","Error",{"bk":15,"sp":100,"sl":-1000,"lk":-200},404000],
 ["Glitch","Error",{"bk":20,"sp":200,"sl":-1000,"lk":-200},40400000],
-["No Escape I","No Escape",{"ne":25},66666],
-["No Escape II","No Escape",{"ne":33},333330],
-["No Escape III","No Escape",{"ne":50},1666650],
-["No Mercy","No Escape",{"ne":75},8333250]];// [name, line, stats (percent boosts additive), drop odds "1 in N" per kept aura]
+["No Escape I","No Escape",{"ne":20},66666],
+["No Escape II","No Escape",{"ne":25},333330],
+["No Escape III","No Escape",{"ne":33},1666650],
+["No Mercy","No Escape",{"ne":50},8333250]];// [name, line, stats (percent boosts additive), drop odds "1 in N" per kept aura]
 const LC={"dataminer":"#ef4444","No Escape":"#ef4444","Voidhunter":"#7c3aed","Luck":"#4ade80","Secret Luck":"#c084fc","Variant Luck":"#fb923c","Enchantment Luck":"#fde047","Roll Speed":"#38bdf8","Bulk Roll":"#6b7280","Clover":"#f58ed8","Transmunity":"#ff00ff","Merged":"#e5e7eb","Requiem":"#e879f9","Blessing":"#4ade80","Reaper":"#9ca3af","Grief":"#9b1c31","Ember":"#ff5a1a","Curse":"#ef4444"},SG={"dataminer":["#ef4444","#5c0a0a","dm"],"No Escape I":["#ef4444","#a31a1a","ne",1],"No Escape II":["#d42222","#7a1515","ne",2],"No Escape III":["#a81a1a","#520e0e","ne",3],"No Mercy":["#6e1010","#210303","ne",4],"Voidhunter I":["#3b1175","#17022e","vd"],"Voidhunter II":["#3b1175","#17022e","vd"],"Voidhunter III":["#3b1175","#17022e","vd"],"Void Devourer":["#3b1175","#17022e","vd"],"Void Executioner":["#3b1175","#000000","vd"],"Apocrypha":["#4a2a9a","#d4502a","ap","#d6ac2c","#ffb070"],"Heresy":["#4a1a62","#1c0730","dv","H","#8f26c4","#2a0438"],"Avarice":["#3f9a6a","#b0504a","om","#5cae80","#1c5a40","#0a2a1c","h"],"Overwhelm":["#8a7a48","#a5b43a","om","#5a6a92","#5a1a0c","#2a0600","h"],"Omen":["#d31616","#6e0707","om","#ff7a7a","#4d0404","#1a0000"],"Gluttony":["#7d4560","#2a0e1c","om","#b88098","#14050c","#000"],"Voraciousness":["#703e56","#260d19","om","#a67389","#12040b","#000"],"Greed":["#5d8a42","#8a68c8","om","#78a658","#143018","#06140a","v"],"Reaper":["#e5e7eb","#4b5563","rp"],"Grief":["#5a0a14","#1a0206","gf"],"Ember":["#e01e1e","#8a0a0e","em"],"Marza's Blessing":["#4ade80","#22d3ee","mz"],"Almighty":["#4ade80","#22d3ee","mz","A"],"Requiem":["#f97316","#d916c8","dv","R","#ffb27a","#3a0a30"],"Genesis":["#38bdf8","#c012d6","dv","G","#0a0a0a","#bfe9ff"],"Exodus":["#8a7a12","#8b8b8b","dv","\u0190","#0a0a0a","#fffbd0"],"Unusual I":["#36803b","#9c7b4a"],"Unusual II":["#88e06d","#f2e464"],"Unusual III":["#58e688","#36d17b"],"Bizarre":["#c2d63c","#9248f0","o"],"Unique":["#2ed6c9","#3e1a7c"]},ECO={"dataminer":"#ef4444","No Escape I":"#ef4444","No Escape II":"#ef4444","No Escape III":"#ef4444","No Mercy":"#dc2626","Voidhunter I":"#7c3aed","Voidhunter II":"#7c3aed","Voidhunter III":"#7c3aed","Void Devourer":"#7c3aed","Void Executioner":"#7c3aed","Apocrypha":"#d9622b","Heresy":"#9a2bd0","Avarice":"#4fa077","Overwhelm":"#e0583c","Greed":"#5d8a42","Omen":"#e11d1d","Gluttony":"#8a4a68","Voraciousness":"#7c435e","Requiem":"#f0529c","Reaper":"#9ca3af","Grief":"#9b1c31","Ember":"#ff5a1a","Marza's Blessing":"#4ade80","Almighty":"#4ade80","Genesis":"#8b7cf6","Exodus":"#a39322","Wisdom":"#b026ff","Fortune II":"#14b8a6","Blitz":"#3d8bff","Supernatural":"#ffeb00","Otherworldly":"#ff9a1a","Omniscience":"#c01fe6","Clover I":"#f58ed8","Clover II":"#f67cd4","Clover III":"#f76ad1","Unusual I":"#2f7a3a","Unusual II":"#9ad84a","Unusual III":"#22d36e","Bizarre":"#8a9a38","Unique":"#2fb8b0","Insight I":"#cc80ff","Insight II":"#c066ff","Insight III":"#b44dff","Transmunity I":"#f36eff","Transmunity II":"#f04aff","Transmunity III":"#f228ff","Transfiguration":"#ff2bff","Speed I":"#9fdcfb","Speed II":"#5a9cff","Speed III":"#2f6df2","Overture":"#3d8bff","Magical I":"#fff59d","Magical II":"#fff59d","Magical III":"#fff59d","Sprout":"#f012be","Florescence":"#ff00cc"};
 LC["Error"]="#3b82f6";LC["Star Catcher"]="#ffd83a";ECO["Star Catcher"]="#ffd83a";SG["Star Catcher"]=["#ffe45a","#b07a00","sc"];Object.assign(ECO,{"Error I":"#3b82f6","Error II":"#2563eb","Error III":"#1d4ed8","Fatal Error":"#ef4444","Glitch":"#dc2626"});
 /* Error icons: sad face ":(" in white on a coloured circle: [light, dark, "er", highlight, ring, glitch?] */
@@ -9871,7 +9887,63 @@ window.giftOffer=(m,r)=>{const g=gOk(m);if(!g||GQ.length>=5)return;GQ.push({g,fr
   if(!g.a&&!g.e){toast("Pick an aura or add enchants");return}if(!gOk(g)){toast("Invalid gift");return}
   if(tsel.value==="me"){window.giftApply(g);return}
   const p=[...MP.players.values()].find(x=>String(x.id)===tsel.value);if(!p||!MP.id){toast("Player not connected");return}
-  mpSend({t:"gift",to:p.id,a:g.a,e:g.e,n:g.n});toast("Sent to "+p.name+" (they have to accept)")}}
+  mpSend({t:"gift",to:p.id,a:g.a,e:g.e,n:g.n});toast("Sent to "+p.name+" (they have to accept)")}
+ // ---- ADMIN TROLL ROLL: the target's next roll shows the chosen aura + variant on 1 box or on all boxes, then turns into the real roll when they press ACCEPT/DELETE ----
+ window.trlRemote=str=>{const p=String(str).split("|");if(p[0]!=="\u00a7trl"||!MP.id||+p[1]!==MP.id)return;const k=+p[2],v=+p[3];if(!(Number.isInteger(k)&&k>=0&&k<A.length+SEC.length&&Number.isInteger(v)&&v>=-1&&v<V.length))return;window.trlQ={k,v,all:p[4]==="1"}};
+ C.insertAdjacentHTML("beforeend",'<h4>Troll roll</h4><div class="adr"><select class="trlp"></select></div><div class="adr" style="margin-top:6px"><select class="trla"></select><select class="trlv"></select></div><div class="adr" style="margin-top:6px"><select class="trlq"><option value="1">1 box (random)</option><option value="all">ALL boxes</option></select><button type="button" class="trls">Troll next roll</button><button type="button" class="g trlc">Cancel (me)</button></div><div style="font:12px system-ui;opacity:.85;margin-top:4px">Pick the target player above (you or anyone in the server). Their next roll (with ACCEPT/DELETE on, no auto roll) shows this aura; ACCEPT/DELETE reveals the real one.</div>');
+ {const ta=C.querySelector(".trla"),tv=C.querySelector(".trlv"),tq=C.querySelector(".trlq"),tp=C.querySelector(".trlp");
+  {let tk2="";const fill2=()=>{const ps=[...MP.players.values()],key=ps.map(p=>p.id+":"+p.name).join("|");if(key===tk2&&tp.options.length)return;tk2=key;const cur=tp.value;tp.innerHTML="";const add=(v,t)=>{const o=document.createElement("option");o.value=v;o.textContent=t;tp.appendChild(o)};add("me","Me (this device)");ps.forEach(p=>add(String(p.id),p.name));if([...tp.options].some(o=>o.value===cur))tp.value=cur};fill2();setInterval(fill2,1000)}
+  ta.innerHTML=sa0.innerHTML;tv.innerHTML=sv0.innerHTML;
+  C.querySelector(".trls").onclick=()=>{if(!AM._on||!AM._on())return;const k=+ta.value,v=+tv.value,all=tq.value==="all";if(!Number.isInteger(k)||!Number.isInteger(v)){toast("Pick an aura and a variant");return}
+   if(tp.value==="me"){window.trlQ={k,v,all};toast("Troll set on YOUR next roll (test)");return}
+   const pl=[...MP.players.values()].find(x=>String(x.id)===tp.value);if(!pl||!MP.id){toast("Player not connected");return}
+   mpSend({t:"chat",m:"\u00a7trl|"+pl.id+"|"+k+"|"+v+"|"+(all?1:0)});toast("Troll roll sent to "+pl.name+" ("+(all?"all boxes":"1 box")+")")};
+  C.querySelector(".trlc").onclick=()=>{window.trlQ=null;toast("Your pending troll cancelled")}}}
+
+// admin panel section: Serials (open my inventory or another player's: the ONLY thing you can change there is the serial of an aura)
+{const AM=document.getElementById("adm"),C=AM.querySelector(".adc");
+ C.insertAdjacentHTML("beforeend",'<h4>Serials</h4><div class="adr"><select class="sat"></select><button type="button" class="sao">Open inventory</button></div><div class="sai" style="display:none"><div class="adr" style="margin-top:6px"><input type="search" class="saq" placeholder="Search aura..." autocomplete="off" spellcheck="false"><button type="button" class="g san">Load more</button></div><div class="sas" style="font:12px system-ui;opacity:.85;margin-top:4px"></div><div class="sal" style="max-height:280px;overflow:auto;margin-top:6px"></div></div><div style="font:12px system-ui;opacity:.85;margin-top:4px">Here you can only change serials. #0 = black, not counted. Everything rolled or given from this panel is always #0.</div>');
+ const tsel=C.querySelector(".sat"),box=C.querySelector(".sai"),qin=C.querySelector(".saq"),lst=C.querySelector(".sal"),st=C.querySelector(".sas"),more=C.querySelector(".san");
+ let tk="",open=null;/* open = "me" or the id of the player whose inventory is shown */
+ const fillT=()=>{const ps=[...MP.players.values()],key=ps.map(p=>p.id+":"+p.name).join("|");if(key===tk&&tsel.options.length)return;tk=key;const cur=tsel.value;tsel.innerHTML="";const add=(v,t)=>{const o=document.createElement("option");o.value=v;o.textContent=t;tsel.appendChild(o)};add("me","Me (this device)");ps.forEach(p=>add(String(p.id),p.name));if([...tsel.options].some(o=>o.value===cur))tsel.value=cur};
+ fillT();setInterval(fillT,1000);
+ const nmOf=(k,v)=>(v>=0&&V[v]?String(V[v].n).replace(/[{}]/g,"")+" ":"")+(D[k]||"?");
+ const rows=()=>{if(open==="me")return inv.map((o,i)=>({i,k:o.k,v:o.v,sn:snOk(o)?o.sn:-1,o}));const e=SNA.by.get(+open);return e?[...e.rows.entries()].sort((a,b)=>a[0]-b[0]).map(([i,r])=>({i,k:r.k,v:r.v,sn:r.sn})):[]};
+ const draw=()=>{if(open==null)return;const qs=(qin.value||"").toLowerCase().trim().split(/\s+/).filter(Boolean),all=rows(),L=all.filter(r=>{const t=nmOf(r.k,r.v).toLowerCase();return qs.every(w=>t.includes(w))});
+  const tot=open==="me"?inv.length:(SNA.by.get(+open)||{total:0}).total;st.textContent=(open==="me"?"My inventory":"Inventory of "+(tsel.selectedOptions[0]?tsel.selectedOptions[0].textContent:"player"))+": "+all.length+" loaded"+(open==="me"?"":" of "+tot)+(L.length>150?" (showing 150, use the search)":"");
+  more.style.display=open!=="me"&&all.length<tot?"":"none";lst.innerHTML="";
+  L.slice(0,150).forEach(r=>{const d=document.createElement("div");d.className="adr";d.style.cssText="margin-top:4px;align-items:center;gap:6px";
+   const t=document.createElement("span");t.style.cssText="flex:1;font:12px system-ui;min-width:0;word-break:break-word";t.textContent=nmOf(r.k,r.v)+" \u00b7 "+(r.sn>=0?"#"+r.sn:"no serial");
+   const n=document.createElement("input");n.type="number";n.min="0";n.step="1";n.inputMode="numeric";n.value=r.sn>=0?r.sn:1;n.style.width="78px";
+   const b=document.createElement("button");b.type="button";b.textContent="Set";
+   b.onclick=()=>{if(!AM._on||!AM._on())return;const v=Math.floor(Number(n.value));if(!(v>=0&&v<=1e12)){toast("Serial must be 0 or higher");return}
+    if(open==="me"){const o=r.o;if(!o||inv.indexOf(o)<0)return;o.sn=v;try{updSoon()}catch(_){}try{saveSoon()}catch(_){}toast("Serial of "+nmOf(r.k,r.v)+" set to #"+v);draw()}
+    else{if(!MP.id){toast("Not connected");return}mpSend({t:"chat",m:"\u00a7sis|"+open+"|"+r.i+"|"+r.k+"|"+r.v+"|"+v});const e=SNA.by.get(+open);if(e&&e.rows.get(r.i))e.rows.get(r.i).sn=v;toast("Serial sent: "+nmOf(r.k,r.v)+" #"+v);draw()}};
+   d.appendChild(t);d.appendChild(n);d.appendChild(b);lst.appendChild(d)})};
+ window.snaUi=()=>{if(open!=null&&open!=="me")draw()};
+ const ask=off=>{if(!MP.id){toast("Not connected to the room");return}mpSend({t:"chat",m:"\u00a7siq|"+open+"|"+MP.id+"|"+off})};
+ C.querySelector(".sao").onclick=()=>{if(!AM._on||!AM._on())return;open=tsel.value;box.style.display="";qin.value="";
+  if(open==="me"){draw();return}
+  if(!MP.players.has(+open)){toast("Player not connected");open=null;box.style.display="none";return}
+  SNA.by.delete(+open);st.textContent="Asking for the inventory...";lst.innerHTML="";more.style.display="none";ask(0)};
+ more.onclick=()=>{if(!AM._on||!AM._on()||open==null||open==="me")return;const e=SNA.by.get(+open);ask(e?e.rows.size:0)};
+ qin.oninput=draw;tsel.onchange=()=>{open=null;box.style.display="none"}}
+
+// admin panel section: Leaderboards (reset a board for everybody, ban / unban players). A reset empties the boards; every player's row comes back when he re-enters the public server (or improves his best).
+{const AM=document.getElementById("adm"),C=AM.querySelector(".adc");
+ C.insertAdjacentHTML("beforeend",'<h4>Leaderboards</h4><div class="adr"><button type="button" class="g lbr1">Reset normal</button><button type="button" class="g lbr2">Reset secret</button><button type="button" class="g lbr3">Reset both</button></div><div class="adr" style="margin-top:6px"><input type="search" class="lbq" placeholder="Search player..." autocomplete="off" spellcheck="false"><button type="button" class="g lbrf">Refresh</button></div><div class="lbl" style="max-height:280px;overflow:auto;margin-top:6px"></div><div style="font:12px system-ui;opacity:.85;margin-top:4px">Reset empties the board for everyone online; each player is added back when he re-enters the public server. Ban removes a player from both boards and ignores everything he sends.</div>');
+ const lst=C.querySelector(".lbl"),qin=C.querySelector(".lbq");
+ const nmOf=(k,v)=>(v>=0&&V[v]?String(V[v].n).replace(/[{}]/g,"")+" ":"")+(D[k]||"?");
+ const draw=()=>{const A=window.lbAdm;if(!A)return;lst.innerHTML="";const qs=(qin.value||"").toLowerCase().trim().split(/\s+/).filter(Boolean),ok=t=>qs.every(w=>t.toLowerCase().includes(w));
+  const row=(txt,lab,fn)=>{const d=document.createElement("div");d.className="adr";d.style.cssText="margin-top:4px;align-items:center;gap:6px";const t=document.createElement("span");t.style.cssText="flex:1;font:12px system-ui;min-width:0;word-break:break-word";t.textContent=txt;d.appendChild(t);if(fn){const b=document.createElement("button");b.type="button";b.textContent=lab;b.onclick=()=>{if(!AM._on||!AM._on())return;fn()};d.appendChild(b)}lst.appendChild(d)};
+  A.bans().filter(b=>ok(b.n||b.i)).forEach(b=>row("⛔ banned: "+(b.n||b.i),"Unban",()=>{A.ban(b.i,false,b.n);draw()}));
+  const by=new Map();A.rows().forEach(r=>{const key=r.i||"n:"+r.n;let e=by.get(key);if(!e){e={i:r.i,n:r.n,t:[]};by.set(key,e)}e.t.push((r.side==="s"?"secret: ":"normal: ")+nmOf(r.k,r.v))});
+  [...by.values()].filter(e=>ok(e.n)).slice(0,150).forEach(e=>row(e.n+" · "+e.t.join(" · "),e.i?"Ban":"",e.i?()=>{A.ban(e.i,true,e.n);toast("Banned "+e.n+" from the leaderboards");draw()}:null))};
+ window.lbAdmUi=()=>{try{draw()}catch(_){}};
+ const rs=(sd,nm)=>()=>{if(!AM._on||!AM._on())return;if(!MP.id){toast("Not connected to the public server");return}if(!confirm("Reset "+nm+" for everybody?"))return;window.lbAdm.reset(sd);toast("Leaderboard reset: "+nm);draw()};
+ C.querySelector(".lbr1").onclick=rs("a","the normal board");C.querySelector(".lbr2").onclick=rs("s","the secret board");C.querySelector(".lbr3").onclick=rs("b","both boards");
+ C.querySelector(".lbrf").onclick=draw;qin.oninput=draw;draw()}
+
 const merge=(a,b)=>{const r={};mul.forEach(k=>{if(a[k]||b[k])r[k]=(a[k]||0)+(b[k]||0)});if(a.bk||b.bk)r.bk=(a.bk||0)+(b.bk||0);if(a.skip||b.skip)r.skip=1;if(a.dm||b.dm)r.dm=1;if(a.vh||b.vh)r.vh=Math.min(a.vh||1e9,b.vh||1e9);if(a.ne||b.ne)r.ne=100*(1-(1-(a.ne||0)/100)*(1-(b.ne||0)/100));if(a.al||b.al)r.al=(a.al||0)+(b.al||0);
  if(a.cl||b.cl){r.cl=Math.min(a.cl||1e9,b.cl||1e9);r.cls=[].concat(a.cls||(a.cl?[a.cl]:[]),b.cls||(b.cl?[b.cl]:[]))}if(a.tm||b.tm)r.tm=(a.tm||0)+(b.tm||0);return r};
 window.clL=s=>s?(s.cls&&s.cls.length?s.cls:(s.cl?[s.cl]:[])):[];window.clTxt=l=>l.map(c=>c>=120?c/60+" min":c+"s").join(" + ");const CLF=e=>{try{if(!e||!e.s||!e.s.cl||typeof e.n!=="string"||e.n.indexOf(" + ")<0)return;const l=e.n.split(" + ").map(n=>{const d=D0.find(z=>z[0]===n);return d&&d[2]&&d[2].cl?d[2].cl:0}).filter(Boolean);if(l.length>1&&JSON.stringify(e.s.cls)!==JSON.stringify(l)){e.s.cls=l;e.s.cl=Math.min(...l)}}catch(_){}};/* Clover stacking: a merged enchant keeps EVERY clover interval (old saved ones are fixed from their name) */try{E.inv.forEach(CLF)}catch(_){}
@@ -10037,6 +10109,72 @@ window.clvRemote=str=>{const p=String(str).split("|");if(p[0]!=="\u00a7clv"||p.l
   const c=clvAd(o);let t="Spawned "+c+" clover"+(c===1?"":"s");
   if(cst.value==="all"){if(MP.id){mpSend({t:"chat",m:"\u00a7clv|"+o.mode+"|"+(x?o.m:0)+"|"+(x?o.v:-1)+"|"+(x?1:o.vl)+"|"+(x?1:o.sl)+"|"+o.n+"|"+(x?o.a:"")});t+=" for everyone in the room"}else t+=" (not online: only for you)"}
   toast(t)}}
+// ---- Admin: Clover Rain (whole map) + single clovers (random map / above a player / above a team), shared or individual ----
+{const AM=document.getElementById("adm"),C=AM.querySelector(".adc"),sv1=AM.querySelector(".adsv"),csa1=C.querySelector(".csa");
+const cadTk=new Set(),cadRains=[],CMAX=25900,CAVE=25950,esc=s=>String(s).replace(/[&<>"]/g,k=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[k]);
+const cH=s=>{let h=1779033703^s.length;for(let i=0;i<s.length;i++){h=Math.imul(h^s.charCodeAt(i),3432918353);h=h<<13|h>>>19}h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);return(h^h>>>16)>>>0};
+const cR=a=>()=>{a=(a+1831565813)>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296};
+// one clover. mode "s" (same for everyone): everything comes from a seed built from key, so every player builds the IDENTICAL clover (same spot, luck, variant); mode "i": plain random, different for everyone
+const cMake=(o,key,x0)=>{const sh=o.mode==="s",R0=Math.random;if(sh)Math.random=cR(cH(key));
+ try{let m=o.lk>=1?Math.min(1.7e308,o.lk):clvLuck(false,1).m;if(m<100)m=Math.floor(m);
+  let v=o.v;if(v===-2){if(sh){v=-1;for(let j=V.length-1;j>=0;j--)if(!V[j].nr&&Math.random()<Math.min(1,1/V[j].c)){v=j;break}}else v=rollVar()}
+  const at=o.a==="-"?undefined:(o.a||clvAttr());
+  let x=x0;if(x==null){for(let k=0;k<12;k++){x=400+Math.random()*(CMAX-400);if(!WORLD.inRiver(x))break}}else x+=(Math.random()-.5)*80;
+  x=Math.max(30,Math.min(CMAX,x));const gy=GY+WORLD.h(x);let y=gy-600;const q=WORLD.ceil(x);if(q!==null)y=Math.max(y,q+24);
+  return{m,v,a:at,adm:window.ADMCOUNT?0:1,up:0,t0:performance.now()/1000,ph:Math.random()*6.28,x,y,land:0,y0:y,dur:5,sid:sh?key:void 0}}
+ finally{Math.random=R0}};
+const cAdd=c=>{if(!c||(c.sid&&cadTk.has(c.sid))||cp.length>=800)return 0;cp.push(c);return 1};
+const cSingle=(o,xs,n)=>{let c=0;xs.forEach((x,k)=>{if(x!=null&&x>=CAVE)return;for(let j=0;j<n;j++)c+=cAdd(cMake(o,o.id+":"+k+":"+j,x))});clvUi();return c};
+// rain: every second, "per" clovers fall at random spots over the whole map (cave excluded)
+const cStart=o=>{o.start=Date.now();o.last=-1;cadRains.push(o);cTick();try{toast("Clover Rain started ("+(o.mode==="s"?"same for everyone":"different for everyone")+", "+o.dur+"s)")}catch(_){}};
+const cTick=()=>{const now=Date.now();let any=0;for(let i=cadRains.length-1;i>=0;i--){const o=cadRains[i],s=Math.floor((now-o.start)/1000);if(s>=o.dur){cadRains.splice(i,1);try{toast("Clover Rain ended")}catch(_){}continue}
+ for(let k=Math.max(o.last+1,s-2);k<=s;k++){for(let j=0;j<o.per;j++)cAdd(cMake(o,o.id+":"+k+":"+j,null));o.last=k;any=1}}if(any)clvUi()};
+setInterval(cTick,1000);
+// shared clovers: whoever touches it first gets it, everybody else sees it disappear
+{const t0=window.clvTake;window.clvTake=i=>{const c=cp[i];t0(i);if(c&&c.sid){cadTk.add(c.sid);if(MP.id)try{mpSend({t:"chat",m:"\u00a7cad|t|"+c.sid})}catch(_){}}}}
+const cPar=p=>{const o={id:String(p[2]||"").slice(0,24),mode:p[3]==="s"?"s":"i",lk:+p[4],v:+p[5],a:p[6]||""};if(!o.id||!isFinite(o.lk)||o.lk<0||!Number.isInteger(o.v)||o.v<-2||o.v>=V.length)return null;if(o.a&&o.a!=="-"&&!CAT[o.a])return null;return o};
+window.cadRemote=str=>{const p=String(str).split("|");if(p[0]!=="\u00a7cad")return;
+ if(p[1]==="t"){const s=p[2];if(!s)return;cadTk.add(s);for(let i=cp.length-1;i>=0;i--)if(cp[i].sid===s)cp.splice(i,1);clvUi();return}
+ if(p[1]==="x"){cadRains.length=0;return}
+ const o=cPar(p);if(!o)return;
+ if(p[1]==="r"){o.dur=Math.max(5,Math.min(600,Math.floor(+p[7])||60));o.per=Math.max(1,Math.min(20,Math.floor(+p[8])||3));cStart(o)}
+ else if(p[1]==="s"){const xs=String(p[8]||"").split(",").slice(0,60).map(x=>x==="R"?null:+x).filter(x=>x===null||isFinite(x));cSingle(o,xs,Math.max(1,Math.min(20,Math.floor(+p[7])||1)))}};
+// ---- UI ----
+C.insertAdjacentHTML("beforeend",`<h4>Clover settings (Rain + singles)</h4><div class="adr"><select class="cdm" style="flex:1;min-width:0"><option value="s">Same for everyone: only 1 player collects it, then it disappears</option><option value="i">Different for everyone: each player collects their own</option></select></div>
+<div class="adr" style="margin-top:6px"><select class="cdt"><option value="all">For everyone (online room)</option><option value="me">Only for me</option></select><input type="text" class="cdl" placeholder="Luck (5k, 1e6) - empty = random" inputmode="decimal" style="flex:1;min-width:120px"></div>
+<div class="adr" style="margin-top:6px"><select class="cdv" style="flex:1;min-width:0"></select><select class="cda" style="flex:1;min-width:0"></select></div>
+<h4>Clover Rain (whole map, no cave)</h4><div class="adr"><input type="number" class="crd" min="5" max="600" value="60" inputmode="numeric" style="width:70px" title="Duration in seconds"><span style="font:12px system-ui;opacity:.8">sec</span><input type="number" class="crp" min="1" max="20" value="3" inputmode="numeric" style="width:60px" title="Clovers per second"><span style="font:12px system-ui;opacity:.8">/ sec</span><button type="button" class="crs">Start rain</button><button type="button" class="g crx">Stop</button></div>
+<h4>Single clovers</h4><div class="adr"><select class="csp" style="flex:1;min-width:0"></select><input type="number" class="cpn" min="1" max="20" value="1" inputmode="numeric" style="width:60px" title="Clovers per spot"><button type="button" class="cps">Spawn</button></div>
+<h4>Teams</h4><div class="adr"><input type="text" class="ctn" placeholder="Team name" maxlength="20" style="flex:1;min-width:0"><button type="button" class="g ctc">New team</button></div>
+<div class="adr" style="margin-top:6px"><select class="ctp" style="flex:1;min-width:0"></select><select class="ctm" style="flex:1;min-width:0"></select></div>
+<div class="adr" style="margin-top:6px"><button type="button" class="g cta">Add to team</button><button type="button" class="g ctr">Remove</button><button type="button" class="r ctd">Delete team</button></div><div class="ctl" style="font:12px system-ui;opacity:.85;margin-top:4px;white-space:pre-wrap"></div>`);
+const q=s=>C.querySelector(s),cdm=q(".cdm"),cdt=q(".cdt"),cdl=q(".cdl"),cdv=q(".cdv"),cda=q(".cda"),csp=q(".csp"),ctp=q(".ctp"),ctm=q(".ctm"),ctl=q(".ctl");
+cdv.innerHTML='<option value="-2">Random variant</option>'+sv1.innerHTML;cda.innerHTML='<option value="">Random attribute</option><option value="-">No attribute</option>'+csa1.innerHTML.replace(/^<option[^>]*>[^<]*<\/option>/,"");
+const TM={};// team name -> [player ids]
+const pls=()=>{const a=[[MP.id||"me",(MP.name||"Me")+" (you)"]];MP.players.forEach((r,id)=>a.push([id,r.name]));return a};
+const nameOf=id=>{const r=pls().find(x=>x[0]===id);return r?r[1]:"(left)"};
+const fill=(sel,items)=>{const sig=JSON.stringify(items);if(sel.dataset.sig===sig)return;sel.dataset.sig=sig;const old=sel.value;sel.innerHTML=items.map(([v,t])=>'<option value="'+esc(v)+'">'+esc(t)+'</option>').join("");if(items.some(i=>i[0]===old))sel.value=old};
+const refresh=()=>{const P1=pls(),T1=Object.keys(TM);
+ fill(ctp,P1);fill(ctm,T1.length?T1.map(t=>[t,t]):[["","(no team yet)"]]);
+ fill(csp,[["R","Random on the map (no cave)"],["me","Above me"],...P1.filter(p=>p[1].indexOf("(you)")<0||true).map(p=>["p:"+p[0],"Above player: "+p[1]]),...T1.map(t=>["t:"+t,"Above team: "+t+" ("+TM[t].length+")"])]);
+ ctl.textContent=T1.map(t=>t+": "+(TM[t].map(nameOf).join(", ")||"-")).join("\n")};
+setInterval(refresh,1500);refresh();
+q(".ctc").onclick=()=>{if(!AM._on||!AM._on())return;const n=q(".ctn").value.replace(/[^\w \-]/g,"").trim().slice(0,20);if(!n||TM[n])return;TM[n]=[];q(".ctn").value="";refresh();ctm.value=n};
+q(".cta").onclick=()=>{if(!AM._on||!AM._on())return;const t=ctm.value,p=ctp.value;if(!TM[t]||!p||TM[t].includes(p))return;TM[t].push(p);refresh()};
+q(".ctr").onclick=()=>{if(!AM._on||!AM._on())return;const t=ctm.value,p=ctp.value;if(!TM[t])return;TM[t]=TM[t].filter(x=>x!==p);refresh()};
+q(".ctd").onclick=()=>{if(!AM._on||!AM._on())return;delete TM[ctm.value];refresh()};
+const cOpts=()=>{const t=cdl.value.trim(),lk=t?clvPn(t):0;if(t&&!(lk>=1)){toast("Invalid luck");return null}return{id:Math.random().toString(36).slice(2,10),mode:cdm.value,lk,v:+cdv.value,a:cda.value}};
+const head=(k,o)=>"\u00a7cad|"+k+"|"+o.id+"|"+o.mode+"|"+o.lk+"|"+o.v+"|"+o.a+"|";
+const posOf=id=>{if(id===MP.id||id==="me")return P.x;const r=MP.players.get(id);return r&&isFinite(r.tx)?r.tx:NaN};
+q(".crs").onclick=()=>{if(!AM._on||!AM._on())return;const o=cOpts();if(!o)return;o.dur=Math.max(5,Math.min(600,Math.floor(+q(".crd").value)||60));o.per=Math.max(1,Math.min(20,Math.floor(+q(".crp").value)||3));
+ cStart(o);if(cdt.value==="all"){if(MP.id)mpSend({t:"chat",m:head("r",o)+o.dur+"|"+o.per});else toast("Not online: only for you")}};
+q(".crx").onclick=()=>{if(!AM._on||!AM._on())return;cadRains.length=0;if(MP.id)mpSend({t:"chat",m:"\u00a7cad|x"});toast("Clover Rain stopped")};
+q(".cps").onclick=()=>{if(!AM._on||!AM._on())return;const o=cOpts();if(!o)return;const n1=Math.max(1,Math.min(20,Math.floor(+q(".cpn").value)||1)),s=csp.value;let xs;
+ if(s==="R")xs=[null];else if(s==="me")xs=[P.x];else if(s.startsWith("p:"))xs=[posOf(s.slice(2))];else xs=(TM[s.slice(2)]||[]).map(posOf);
+ xs=xs.filter(x=>x===null||isFinite(x));if(!xs.length){toast("No player found there");return}
+ const c=cSingle(o,xs,n1);let t="Spawned "+c+" clover"+(c===1?"":"s");if(xs.some(x=>x!=null&&x>=CAVE))t+=" (nobody spawns in the cave)";
+ if(cdt.value==="all"){if(MP.id){mpSend({t:"chat",m:head("s",o)+n1+"|"+xs.map(x=>x===null?"R":Math.round(x)).join(",")});t+=" for everyone"}else t+=" (not online: only for you)"}toast(t)};
+}
 // ---- Admin: biome spawner (Radioactive = Nuclear Moon; add new biomes to BIOS) ----
 const BIOS={rainy:{n:"\u{1F327} Rain",start:ms=>window.rainyStart(ms),stop:()=>window.rainyStop(),on:()=>window.rainyOn()},nuke:{n:"\u2622 Radioactive (Nuclear Moon)",start:ms=>window.nuclearStart&&window.nuclearStart(ms),stop:()=>window.nuclearStop&&window.nuclearStop(),on:()=>!!(window.nuclearOn&&window.nuclearOn())},blood:{n:"\u{1FA78} Blood Moon",start:ms=>window.bloodStart&&window.bloodStart(ms),stop:()=>window.bloodStop&&window.bloodStop(),on:()=>!!(window.bloodOn&&window.bloodOn())},glitch:{n:"\u{1F47E} Glitched Moon",start:ms=>window.glitchStart&&window.glitchStart(ms),stop:()=>window.glitchStop&&window.glitchStop(),on:()=>!!(window.glitchOn&&window.glitchOn())},horror:{n:"\u{1F441} 666666666666666",start:ms=>window.horrorStart&&window.horrorStart(ms),stop:()=>window.horrorStop&&window.horrorStop(),on:()=>!!(window.horrorOn&&window.horrorOn())},cosmic:{n:"\u{1F30C} Cosmic Moon",start:ms=>window.cosmicStart&&window.cosmicStart(ms),stop:()=>window.cosmicStop&&window.cosmicStop(),on:()=>!!(window.cosmicOn&&window.cosmicOn())},blossom:{n:"\u{1F338} Blossom Moon",start:ms=>window.blossomStart&&window.blossomStart(ms),stop:()=>window.blossomStop&&window.blossomStop(),on:()=>!!(window.blossomOn&&window.blossomOn())},nul:{n:"\u25CC Null Moon",start:ms=>window.nullStart&&window.nullStart(ms),stop:()=>window.nullStop&&window.nullStop(),on:()=>!!(window.nullOn&&window.nullOn())}};
 window.bioRemote=str=>{const p=String(str).split("|");if(p[0]!=="\u00a7bio"||p.length<3)return;const b=BIOS[p[1]];if(!b)return;if(p[2]==="start")b.start(Math.max(60000,Math.min(360000,+p[3]||360000)));else if(p[2]==="stop")b.stop()};
@@ -10122,12 +10260,14 @@ const SPRUP=V.map((q,i)=>i).filter(i=>!V[i].nr).sort((a,b)=>V[b].c-V[a].c);// ra
 const sprFmt=s=>Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0");
 const sprUpSnd=()=>{try{ac();const t=AC.currentTime;[660,990].forEach((f,i)=>{const o=AC.createOscillator(),gn=AC.createGain();o.type="sine";o.frequency.setValueAtTime(f,t+i*.07);gn.gain.setValueAtTime(.0001,t+i*.07);gn.gain.exponentialRampToValueAtTime(.12,t+i*.07+.01);gn.gain.exponentialRampToValueAtTime(.0001,t+i*.07+.18);o.connect(gn);gn.connect(AC.destination);o.start(t+i*.07);o.stop(t+i*.07+.2)})}catch(e){}};// soft two-note "ding" when a sprout gains luck
 const sprSpawn=()=>{if(typeof P==="undefined"||SPR.some(q=>!q.adm&&!q.gl))return;const mx=Math.min(WW-400,25900);let x=0;for(let k=0;k<30;k++){x=400+Math.random()*(mx-400);if(!WORLD.inRiver(x))break}SPR.push({x,ph:Math.random()*6.28,on:0,m:0,v:-1,born:performance.now()/1000,t0:0,end:0,tk:0,fl:-9});try{toast("A lucky sprout has spawned")}catch(_){}};
-/* LOCAL sprout (this player only): 1 in 600 every second, max 1 at a time; it waits until a roll near it starts it, then lasts SPR_DUR (2 min) */
-setInterval(()=>{if(Math.random()<1/600&&!(MP.id&&MP.pub))sprSpawn()},1000);// in a public room the random local sprout is off: everyone gets the same shared sprouts instead
+/* LOCAL sprout (no longer spawns by itself; planted by a Sprout Seed or admin): max 1 at a time; it waits until a roll near it starts it, then lasts SPR_DUR (2 min) */
+// (random local sprouts removed: only the global ones remain)
 window.sprTp=()=>{if(typeof P==="undefined"||!SPR.length)return null;const now=performance.now()/1000;let best=null,bp=9,bd=1e18;for(const q of SPR){if(!q||typeof q.x!=="number")continue;let pr;if(q.pre)pr=2;else if(q.on){if(now>=q.end)continue;pr=0}else{if(now-q.born<SPR_FALL)continue;pr=1}const d=Math.abs(q.x-P.x);if(pr<bp||(pr===bp&&d<bd)){best=q;bp=pr;bd=d}}return best?best.x:null};/* teleport button: x of the sprout to reach (started first, then waiting, then announced; the nearest one) */
-window.sprSeed=()=>{if(typeof P==="undefined")return false;const now=performance.now()/1000;if(MP.id&&MP.pub&&SPR.some(q=>!q.adm&&!(q.gl&&!q.rs)&&!(q.on&&now>=q.end)))return false;/* public room: max 1 non-global sprout at a time (shared or planted) */if(SPR.some(q=>Math.abs(q.x-P.x)<=SPR_R&&!(q.on&&now>=q.end)))return false;let x=P.x+4*PXM;if(WORLD.inRiver(x))x=P.x-4*PXM;SPR.push({x,ph:Math.random()*6.28,on:0,m:0,v:-1,born:now,t0:0,end:0,tk:0,fl:-9});try{toast("A sprout is growing near you")}catch(_){}return true};
+window.sprSeed=()=>{if(typeof P==="undefined")return false;const now=performance.now()/1000;if(MP.id&&MP.pub&&SPR.some(q=>!q.adm&&!(q.gl&&!q.rs)&&!(q.on&&now>=q.end)))return false;/* public room: max 1 non-global sprout at a time (shared or planted) */if(SPR.some(q=>Math.abs(q.x-P.x)<=SPR_R&&!(q.on&&now>=q.end)))return false;let x=P.x+4*PXM;if(WORLD.inRiver(x))x=P.x-4*PXM;SPR.push({x,ph:Math.random()*6.28,on:0,m:0,v:-1,born:now,t0:0,end:0,tk:0,fl:-9});try{toast("A sprout is growing near you")}catch(_){}try{if(MP.id)mpSend({t:"chat",m:"\u00a7spr|"+Math.round(x)})}catch(_){}return true};/* Sprout Seed: the sprout also appears for everyone in the room (same spot) */
+window.sprRemote=str=>{const p=String(str).split("|");if(p[0]!=="\u00a7spr")return;const x=+p[1];if(!isFinite(x)||x<0||x>WW||typeof P==="undefined")return;const now=performance.now()/1000;if(MP.id&&MP.pub&&SPR.some(q=>!q.adm&&!(q.gl&&!q.rs)&&!(q.on&&now>=q.end)))return;if(SPR.some(q=>Math.abs(q.x-x)<=SPR_R&&!(q.on&&now>=q.end)))return;SPR.push({x,ph:Math.random()*6.28,on:0,m:0,v:-1,born:now,t0:0,end:0,tk:0,fl:-9});try{toast("🌱 A player planted a sprout")}catch(_){}};
 window.sprRoll=()=>{if(typeof P==="undefined"||!SPR.length)return null;const now=performance.now()/1000;let best=null;
  for(const s of SPR){if(s.pre||Math.abs(P.x-s.x)>SPR_R||now-s.born<SPR_FALL)continue;
+  if(!s.on&&s.rs){window.rsStartLocal(s);try{toast("🌱 Lucky Sprout started: x"+s.m+" Luck, "+vdn(s.v)+" (2:00)")}catch(_){}}
   if(!s.on){s.on=1;s.t0=now;s.tk=now;s.tl=now;s.end=now+SPR_DUR;s.m=s.fm||(Math.random()<.05?101+Math.floor(Math.random()*400):1+Math.floor(Math.random()*100));s.v=Math.max(0,V.findIndex(q=>q.n==="Shiny"));s.fl=now;try{toast("🌱 Lucky Sprout started: x"+s.m+" Luck, "+vdn(s.v)+" (2:00)")}catch(_){}}
   if(now<s.end&&(!best||s.m>best.m))best=s}
  return best?{m:best.m,v:best.v,adm:best.adm?1:0}:null};
@@ -10158,7 +10298,7 @@ const gsMake=(S,el)=>{const r=gsRng(S%2147483647+12345),pn=performance.now()/100
  return{x:gsX(),ph:(S%628)/100,on:1,gl:1,slot:S,r,m,v:Math.max(0,V.findIndex(q=>q.n==="Shiny")),born:pn-el-SPR_FALL,t0:pn-el,end:pn-el+GS_DUR,tk:0,tl:0,fl:-9,steps:0}};
 const gsPre=(S,left)=>{const pn=performance.now()/1000;return{x:gsX(),ph:(S%628)/100,on:0,gl:1,pre:1,slot:S,m:0,v:-1,born:pn,t0:pn+left,end:0,tk:0,tl:0,fl:-9,steps:0}};// waiting sprout: visible 10 minutes before the start, t0 = the moment it starts
 // advance the sprout to the current moment: every second a 1 in 20 chance of +10% luck (at least +1), every half second a chance to turn into a rarer variant (same rules as the normal sprout)
-const gsAdv=s=>{const el=Math.min(s.dur||GS_DUR,Date.now()/1000-s.slot),n=Math.floor(el/.5),live=n-s.steps<=4;
+const gsAdv=s=>{const el=Math.min(s.dur||GS_DUR,Date.now()/1000-(s.st||s.slot)),n=Math.floor(el/.5),live=n-s.steps<=4;
  while(s.steps<n){s.steps++;const pn=performance.now()/1000;
   if(s.steps%2===0&&s.r()<.05){s.m=Math.max(s.m+1,Math.round(s.m*1.1));if(live){s.lu=pn;sprUpSnd()}}
   for(const j of SPRUP){if(V[j].c<=V[s.v].c)break;if(s.r()<1/V[j].c){s.v=j;if(live){s.fl=pn;try{toast((s.rs?"🌱 Lucky Sprout became ":"🌍 Global Sprout became ")+vdn(j)+"!")}catch(_){}}break}}}};
@@ -10171,24 +10311,27 @@ setInterval(()=>{if(typeof P==="undefined")return;const n=Date.now()/1000,S=gsSl
  if(!s&&tg){if(act){gsDone=S;s=gsMake(S,el);if(el<60)try{toast("🌍 GLOBAL SPROUT has started! Go to the start of the map")}catch(_){}}else s=gsPre(nx,nx-n);SPR.push(s)}
  if(s&&!s.pre)gsAdv(s);
  if(pre){gsBan.textContent="🌍 GLOBAL SPROUT — STARTING IN "+sprFmt(Math.ceil(nx-n));gsBan.style.display="block"}else gsBan.style.display="none"},500);
-// ===== SHARED LUCKY SPROUTS: besides the global one every 2 hours, every real second (same for every player) there is a 1 in 600 chance (decided by a random generator seeded with that second, so it is identical for everyone) that a sprout spawns. It is visible 30 s before ("STARTING IN"), then starts already started and lasts exactly 2 minutes; same spot, luck and variant upgrades for every player. =====
-const RS_P=1/600,RS_DUR=120,RS_PRE=30,rsRaw=T=>gsRng(T%2147483647+777)()<RS_P,RS_SEG=3600,RS_GAP=RS_PRE+RS_DUR,RS_C={};
+// ===== SHARED LUCKY SPROUTS: besides the global one every 2 hours, every real second (same for every player) there is a 1 in 900 chance (1 in 600 with 2 players in the room, 1 in 400 with 3, 1 in 300 with 4 or more) (decided by a random generator seeded with that second, so it is identical for everyone) that a sprout spawns. It is visible 30 s before ("STARTING IN"), then starts already started and lasts exactly 2 minutes; same spot, luck and variant upgrades for every player. =====
+const RS_DEN=[900,900,600,400,300],rsN=()=>Math.max(1,Math.min(4,(MP.players?MP.players.size:0)+(MP.id?1:0))),RS_DUR=120,RS_WAIT=300,rsRaw=(T,n)=>gsRng(T%2147483647+777)()<1/RS_DEN[n],RS_SEG=3600,RS_GAP=RS_WAIT+RS_DUR,RS_C={},RS_ST={};// chance per second: 1 player 1/900, 2 players 1/600, 3 players 1/400, 4+ players 1/300
 // max 1 shared sprout at a time: inside each fixed 1-hour block (same for everyone) a raw hit is accepted only if the previous accepted one is at least 150 s (30 s wait + 2 min) before; the first 150 s of a block are skipped so nothing can overlap with the previous block
-const rsHit=T=>{const g=Math.floor(T/RS_SEG);let S=RS_C[g];if(!S){S=RS_C[g]=new Set();let last=-1e9;for(let t=g*RS_SEG+RS_GAP;t<(g+1)*RS_SEG;t++){if(t-last>=RS_GAP&&rsRaw(t)){S.add(t);last=t}}}return S.has(T)};
+const rsHit=T=>{const g=Math.floor(T/RS_SEG),n=rsN(),ck=g+"_"+n;let S=RS_C[ck];if(!S){S=RS_C[ck]=new Set();let last=-1e9;for(let t=g*RS_SEG+RS_GAP;t<(g+1)*RS_SEG;t++){if(t-last>=RS_GAP&&rsRaw(t,n)){S.add(t);last=t}}}return S.has(T)};
 const rsSeed=T=>{const r=gsRng(T%2147483647+31337);r();const mx=Math.min(WW-400,25900);let x=400;for(let k=0;k<30;k++){x=400+r()*(mx-400);if(!WORLD.inRiver(x))break}return{r,x}};
-const rsMake=(T,el,pre)=>{const q=rsSeed(T),pn=performance.now()/1000,r=q.r,m=r()<.05?101+Math.floor(r()*400):1+Math.floor(r()*100);
- if(pre)return{x:q.x,ph:(T%628)/100,on:0,gl:1,rs:1,pre:1,slot:T,m:0,v:-1,born:pn,t0:pn-el,end:0,tk:0,tl:0,fl:-9,steps:0};
- return{x:q.x,ph:(T%628)/100,on:1,gl:1,rs:1,slot:T,r,dur:RS_DUR,m,v:Math.max(0,V.findIndex(z=>z.n==="Shiny")),born:pn-el-SPR_FALL,t0:pn-el,end:pn-el+RS_DUR,tk:0,tl:0,fl:-9,steps:0}};
+const rsMake=(T,Ts)=>{const q=rsSeed(T),pn=performance.now()/1000,r=q.r,m=r()<.05?101+Math.floor(r()*400):1+Math.floor(r()*100);
+ const s={x:q.x,ph:(T%628)/100,on:0,gl:1,rs:1,slot:T,r,dur:RS_DUR,m,v:-1,born:pn,t0:0,end:0,tk:0,tl:0,fl:-9,steps:0};if(Ts)rsAct(s,Ts);return s};
+/* a roll near the waiting sprout starts it for everyone: Ts = start second (real clock), sent to the room; luck and variants are then computed from the clock like the old shared sprout */
+const rsAct=(s,Ts)=>{const pn=performance.now()/1000,el=Math.max(0,Date.now()/1000-Ts);s.on=1;s.st=Ts;s.v=Math.max(0,V.findIndex(z=>z.n==="Shiny"));s.t0=pn-el;s.end=pn-el+RS_DUR;s.born=Math.min(s.born,pn-el-SPR_FALL);s.fl=pn};
+window.rsStartLocal=s=>{if(!s||s.on||!s.rs)return;const Ts=Math.floor(Date.now()/1000);RS_ST[s.slot]=Ts;rsAct(s,Ts);try{mpSend({t:"chat",m:"\u00a7sprs|"+s.slot+"|"+Ts})}catch(_){}};
+window.sprsRemote=str=>{const p=String(str).split("|");if(p[0]!=="\u00a7sprs")return;const T=+p[1],Ts=+p[2];if(!isFinite(T)||!isFinite(Ts)||RS_ST[T]||Math.abs(Ts-Date.now()/1000)>30||!rsHit(T))return;RS_ST[T]=Ts};
 setInterval(()=>{if(typeof P==="undefined")return;const n=Date.now()/1000,f=Math.floor(n),want={};
- for(let T=f-RS_DUR;T<=f+RS_PRE;T++){if(!rsHit(T))continue;const el=n-T;if(el>=RS_DUR)continue;want[T]=el<0?"pre":"act"}
+ for(let T=f-RS_WAIT-RS_DUR;T<=f;T++){if(!rsHit(T))continue;const Ts=RS_ST[T];if(Ts){if(n-Ts<RS_DUR)want[T]="act"}else if(n-T<RS_WAIT)want[T]="wait"}
  const pn=performance.now()/1000;
  for(let i=SPR.length-1;i>=0;i--){const s=SPR[i];if(!s.rs)continue;const w=want[s.slot];
-  if(w==="act"&&s.pre){SPR.splice(i,1);continue}
+  if(w==="act"&&!s.on&&RS_ST[s.slot]){rsAct(s,RS_ST[s.slot]);continue}
   if(!w&&!(s.on&&!s.pre&&pn<s.end+SPR_FADE))SPR.splice(i,1)}
  for(const k in want){const T=+k;if(SPR.some(s=>s.rs&&s.slot===T))continue;const el=n-T;
-  SPR.push(rsMake(T,el,want[k]==="pre"?1:0));
-  try{if(want[k]==="pre"&&-el>25)toast("🌱 A lucky sprout will start in 30 seconds!");else if(want[k]==="act"&&el<10)toast("🌱 A lucky sprout has started!")}catch(_){}}
- SPR.forEach(s=>{if(s.rs&&!s.pre)gsAdv(s)})},500);
+  SPR.push(rsMake(T,want[k]==="act"?RS_ST[T]:0));
+  try{if(want[k]==="wait"&&el<15)toast("🌱 A lucky sprout has appeared! Roll next to it to start it");else if(want[k]==="act"&&el<10)toast("🌱 A lucky sprout has started!")}catch(_){}}
+ SPR.forEach(s=>{if(s.rs&&s.on)gsAdv(s)})},500);
 // ===== DISCORD PING 5 MINUTES BEFORE THE GLOBAL SPROUT: posts "@Sprout Ping A sprout is starting in 5 minutes" to the webhook. To really ping the role, put its ID in GS_ROLE_ID (Discord: Settings > Advanced > Developer Mode, then right click the role > Copy Role ID). Every open game would send it, so it is sent ONLY by a browser where the admin panel is unlocked (set GS_PING_ANY=true to let every player send it; the browser remembers the slot it already announced). =====
 {const GS_HOOK="https://discord.com/api/webhooks/1581629433926656020/KpHDmxpMTeQxTRXYFMMGBehQ4Q_mncz95T3fA2dY6_e3WIiia_kSmfvvLjfeU9PfJHGu",GS_ROLE_ID="",GS_PING_ANY=false,GS_PING_LEFT=300;let gsPinged=0;
 setInterval(()=>{try{const n=Date.now()/1000,nx=gsSlot()+GS_EVERY,left=nx-n;if(left>GS_PING_LEFT||left<GS_PING_LEFT-30||gsPinged===nx)return;if(!GS_PING_ANY){const am=document.getElementById("adm");if(!(am&&am._on&&am._on()))return}
@@ -10969,7 +11112,7 @@ function row(k){const w=el("div","border-bottom:1px solid #333;padding:6px 0"),h
   ba.onclick=()=>bulk(k,v,"a");bd.onclick=()=>bulk(k,v,"d");br.append(ba,bd);w.appendChild(br)}
  return w}
 function draw(){refFV();cpBar.style.display=CP>=0?"flex":"none";if(CP>=0)cpTxt.textContent="Copied rules of “"+cpName(CP)+"” — tap Paste on any other aura";const top=list.scrollTop,f=find.value.trim().toLowerCase();list.textContent="";
- const ks=[];for(let k=0;k<A.length+SEC.length;k++){const s=q(k);if(s&&(s.rm||s.hid))continue;if(f&&!((got(k,-1)&&D[k].toLowerCase().includes(f))||lock(k,-1).toLowerCase().includes(f)))continue;ks.push(k)}
+ const ks=[];for(let k=0;k<A.length+SEC.length;k++){const s=q(k);if(s&&(s.rm||s.hid||s.xi))continue;if(f&&!((got(k,-1)&&D[k].toLowerCase().includes(f))||lock(k,-1).toLowerCase().includes(f)))continue;ks.push(k)}
  {const na=ks.filter(k=>k<A.length),se=ks.filter(k=>k>=A.length).sort((x,y)=>(SEC[x-A.length].srng-SEC[y-A.length].srng)||(x-y));ks.length=0;ks.push(...na,...se)}/* secrets: most common (lowest SRNG) to rarest */
  ks.slice(0,max).forEach(k=>list.appendChild(row(k)));
  if(ks.length>max){const m=el("button",BS+";width:100%;margin-top:8px;background:#3a3a46","Show more ("+(ks.length-max)+")");m.onclick=()=>{max+=30;draw()};list.appendChild(m)}
@@ -11016,6 +11159,7 @@ const isWhat=o=>o.v>=0&&!!V[o.v]&&V[o.v].m<0;/* ?What? rarity = negative variant
 const emb=(o,afk)=>{const sec=o.k>=A.length,sc=sec?SEC[o.k-A.length]:null,vn=o.v>=0&&V[o.v]?(V[o.v].d||V[o.v].n).replace(/[{}]/g,""):"",an=(sc&&sc.n&&!/^-?[\d,.]+/.test(sc.n)?sc.n:D[o.k]),val=sec?o.score:o.r,tv=val<0?(sec?sc.srng:(Number.isFinite(+o.b)?+o.b:A[o.k][1])):val,nm=(vn?vn+" ":"")+an;
  let d="**"+who()+"** just rolled **"+nm+"**"+(o.hc?" 🔴 **HARDCORE**":"")+" ("+full(o.hc?val/250:val)+(sec?" SRNG":" RNG")+")";
  try{d+="\n\n🎲 They have **"+Number(rolls).toLocaleString("en-US")+"** rolls"}catch(_){}
+ try{if(o.sn>0){const n=o.sn;d+="\n\n"+(n<2?"⚫":n<10?"🟣":n<100?"🔵":n<1e3?"🔴":n<1e4?"🟠":n<1e5?"🟡":"🟢")+" Serial **#"+n.toLocaleString("en-US")+"**"}}catch(_){}
  const cl=!afk&&window._dcCL;if(cl&&cl.m>0&&(cl.m!==1||cl.an)){const cv=cl.v>=0&&V[cl.v]?(V[cl.v].d||V[cl.v].n).replace(/[{}]/g,""):"",cn=(cl.an?cl.an+" ":"")+(cv?cv+" ":"")+(cl.m!==1?(cl.m>=1e6?idxN(cl.m):String(Math.round(cl.m*100)/100))+"x ":"")+"Clover";d+="\n\n🍀 This roll has been boosted with "+(/^[aeiou]/i.test(cn)?"an":"a")+" **"+cn+"**"}
  return{author:{name:who()},title:(isWhat(o)?"?What?":tierName(tv))+" "+(sec?"Secret":"Aura")+" Rolled",description:d,color:(isWhat(o)?0xa81c1c:tierColor(tv)||(sec?0xa855f7:0x3fb8ff)),timestamp:new Date().toISOString()}};
 const always=o=>{if(o.k<A.length)return false;const n=SEC[o.k-A.length].n;return String(C.a||"").split(",").some(x=>x.trim()!==""&&x.trim()===n)};
@@ -11039,7 +11183,9 @@ window.dcMiss=(items,pset,pick,hi,NC)=>{const lo=pick[0],up=pick[pick.length-1];
 window.dcMissEn=(pset,pick,hi,NC,pre)=>{if(!pre||window.HC)return;const lo=pick[0],up=pick[pick.length-1];for(let i=0;i<=Math.min(NC-1,hi);i++){const ds=pre[i];if(!ds||!ds.length||pset.has(i))continue;const d=i<lo?i-lo:i-up,n=Math.abs(d);/* no box-distance limit: every missed enchant that the Missed enchants list records (any distance) is also posted */
  const odds=ds.reduce((a,x)=>a*x[3],1);if(!(ds.some(x=>x[3]>=1e5)||odds>=1e8))continue;
  push(U10,{author:{name:who()},title:tierName(odds)+" Enchant Missed",description:"**"+who()+"** just **MISSED** an enchant :\n"+ds.map(x=>"**"+x[0]+"** - *1/"+plain(x[3])+"*").join("\n")+"\n\n**Value:** 1/"+plain(odds)+"\n\n📏 Missed by **"+n+"**",color:enColor(odds),timestamp:new Date().toISOString()})}};
-window.dcRoll=(o,afk)=>{if(!o)return;if(o.hc){try{hcSend(o)}catch(_){}return}/* HARDCORE auras only go to the hardcore channel */const sec=o.k>=A.length,neg=o.v>=0&&!!V[o.v]&&V[o.v].m<0;/* NEGATIVE variants make the RNG / SRNG negative, so the BASE value of the aura decides: secret base 100M+ (normal auras 1B+) also goes to the normal channel, base 1T+ also to the 1T channel */if(sec){const th=num(C.s),bs=SEC[o.k-A.length].srng;if(always(o)||th>0&&o.score>=th||neg&&bs>=1e8)push(C.url,emb(o,afk));const th5=num(C.nn5);/* secrets at or above 1T SRNG also go to their own channel, same message */if(th5>0&&o.score>=th5||neg&&bs>=1e12)push(C.url5,emb(o,afk))}else{const th=num(C.nn2),bb=Number.isFinite(+o.b)?+o.b:A[o.k][1];/* normal auras: 10B RNG and above (new key so an older saved 1B limit does not stay) */if(th>0&&o.r>=th||neg&&bb>=1e9)push(C.url2,emb(o,afk));const th4=num(C.nn4);/* normal auras at or above 1T RNG also go to their own channel, same message */if(th4>0&&o.r>=th4||neg&&bb>=1e12)push(C.url4,emb(o,afk))}};
+const DCW=new Map();/* found auras whose Discord message waits for their serial (sent when accepted + serial known, or when declined) */
+window.dcFlush=(ao,has)=>{const e=DCW.get(ao);if(!e)return;DCW.delete(ao);clearTimeout(e.t);const q=Object.assign({},e.o);if(has&&ao.sn>0)q.sn=ao.sn;window.dcRoll(q,e.afk)};
+window.dcRoll=(o,afk,ao)=>{if(!o)return;if(o.hc){try{hcSend(o)}catch(_){}return}if(ao&&!ao.adm&&!DCW.has(ao)){DCW.set(ao,{o,afk,t:setTimeout(()=>{try{window.dcFlush(ao,1)}catch(_){}},120000)});return}/* HARDCORE auras only go to the hardcore channel */const sec=o.k>=A.length,neg=o.v>=0&&!!V[o.v]&&V[o.v].m<0;/* NEGATIVE variants make the RNG / SRNG negative, so the BASE value of the aura decides: secret base 100M+ (normal auras 1B+) also goes to the normal channel, base 1T+ also to the 1T channel */if(sec){const th=num(C.s),bs=SEC[o.k-A.length].srng;if(always(o)||th>0&&o.score>=th||neg&&bs>=1e8)push(C.url,emb(o,afk));const th5=num(C.nn5);/* secrets at or above 1T SRNG also go to their own channel, same message */if(th5>0&&o.score>=th5||neg&&bs>=1e12)push(C.url5,emb(o,afk))}else{const th=num(C.nn2),bb=Number.isFinite(+o.b)?+o.b:A[o.k][1];/* normal auras: 10B RNG and above (new key so an older saved 1B limit does not stay) */if(th>0&&o.r>=th||neg&&bb>=1e9)push(C.url2,emb(o,afk));const th4=num(C.nn4);/* normal auras at or above 1T RNG also go to their own channel, same message */if(th4>0&&o.r>=th4||neg&&bb>=1e12)push(C.url4,emb(o,afk))}};
 {const bt=document.querySelector("#adm .addcs"),tx=document.querySelector("#adm .addct"),m=document.querySelector("#adm .addcm");if(bt)bt.onclick=async()=>{/* test messages can only be sent from the admin panel, and only while it is unlocked */const am=document.getElementById("adm");if(!(am&&am._on&&am._on()))return;const t=(tx.value||"").trim(),say=x=>{m.textContent=x};const L=[["secrets",C.url],["normal auras",C.url2],["enchants",C.url3],["normal auras 1T+",C.url4],["secrets 1T+",C.url5],["enchants 1M+",C.url6],["hardcore 1M+",U7]].filter(x=>OK(x[1]));if(!L.length){say("No valid webhook URL set.");return}say("Sending…");const res=[];for(const[n,u]of L){try{const ok=await post(u,[{title:"Test message",description:t||"The webhook works. Big rolls will appear here.",color:0x5865f2}]);res.push(n+": "+(ok?"sent":"refused by Discord (wrong or deleted webhook?)"))}catch(e){res.push(n+": could not reach Discord ("+(e&&e.message||e)+"). If the page is open inside a preview or app, open the downloaded file in Chrome/Safari instead; also check ad blockers.")}}say(res.join(" | "))}}
 })();
 </script>
@@ -11228,7 +11374,13 @@ const nk=n=>String(n||"").trim().toLowerCase().slice(0,40);
 let MYID="";try{MYID=localStorage.getItem("rngLBid")||"";if(!/^[a-z0-9]{10,24}$/.test(MYID)){MYID=Array.from({length:14},()=>"abcdefghijklmnopqrstuvwxyz0123456789"[Math.floor(Math.random()*36)]).join("");localStorage.setItem("rngLBid",MYID)}}catch(e){MYID=MYID||"x"+Math.random().toString(36).slice(2,14)}
 const okId=i=>typeof i==="string"&&/^[a-z0-9]{10,24}$/.test(i),ek=e=>okId(e.i)?e.i:"n:"+nk(e.n);
 const okE=(side,e)=>!!e&&typeof e.n==="string"&&e.n.trim()!==""&&Number.isInteger(e.k)&&Number.isInteger(e.v)&&e.v>=-1&&e.v<V.length&&(e.v<0||!!V[e.v])&&typeof e.x==="number"&&isFinite(e.x)&&e.x>0&&(side==="a"?e.k>=0&&e.k<A.length:e.k>=A.length&&e.k<A.length+SEC.length);
-function put(side,e){if(!okE(side,e))return false;const m=LB[side],kk=ek(e),o=m.get(kk),nn=String(e.n).slice(0,40);if(o&&o.x>e.x)return false;if(o&&o.x===e.x&&o.n===nn&&o.k===e.k&&o.v===e.v)return false;const i=okId(e.i)?e.i:undefined;m.set(kk,{i,n:nn,k:e.k,v:e.v,x:e.x});if(i)for(const[q,w]of m)if(q!==kk&&q.startsWith("n:")&&q==="n:"+nk(nn)&&!w.i)m.delete(q);dirty=1;return true}
+const AKEY="rngLBadm";let BAN=new Map(),RS={a:0,s:0},held=0;/* admin: ban list (id -> {on,ts,n}) and reset time per board; both are synced to everybody and sent to new players by the room host */
+try{const q=JSON.parse(localStorage.getItem(AKEY)||"{}");(q.b||[]).forEach(x=>{if(Array.isArray(x)&&okId(x[0]))BAN.set(x[0],{on:x[1]?1:0,ts:+x[2]||0,n:String(x[3]||"").slice(0,40)})});RS={a:+(q.r&&q.r.a)||0,s:+(q.r&&q.r.s)||0}}catch(e){}
+const admSave=()=>{try{localStorage.setItem(AKEY,JSON.stringify({b:[...BAN].map(([i,o])=>[i,o.on,o.ts,o.n||""]),r:RS}))}catch(e){}};
+const banned=i=>!!i&&!!(BAN.get(i)||{}).on;
+function applyBan(i,on,ts,n){const o=BAN.get(i);if(o&&o.ts>ts)return;BAN.set(i,{on:on?1:0,ts,n:n||(o&&o.n)||""});if(on)for(const sd of["a","s"])LB[sd].delete(i);dirty=1;admSave();save()}
+function applyReset(side,ts){for(const x of(side==="b"?["a","s"]:[side])){if(!(ts>RS[x]))continue;RS[x]=ts;LB[x].clear();held=1}dirty=1;admSave();save()}
+function put(side,e){if(!okE(side,e))return false;if(banned(e.i))return false;const m=LB[side],kk=ek(e),o=m.get(kk),nn=String(e.n).slice(0,40);if(o&&o.x>e.x)return false;if(o&&o.x===e.x&&o.n===nn&&o.k===e.k&&o.v===e.v)return false;const i=okId(e.i)?e.i:undefined;m.set(kk,{i,n:nn,k:e.k,v:e.v,x:e.x});if(i)for(const[q,w]of m)if(q!==kk&&q.startsWith("n:")&&q==="n:"+nk(nn)&&!w.i)m.delete(q);dirty=1;return true}
 const top=(side,n)=>[...LB[side].values()].sort((a,b)=>b.x-a.x).slice(0,n);
 function save(){if(!dirty)return;dirty=0;try{localStorage.setItem(KEY,JSON.stringify({a:top("a",MAXE),s:top("s",MAXE)}))}catch(e){}}
 try{const q=JSON.parse(localStorage.getItem(KEY)||"{}");(q.a||[]).forEach(e=>put("a",e));(q.s||[]).forEach(e=>put("s",e))}catch(e){}
@@ -11238,17 +11390,25 @@ const myName=()=>{try{return mpWho()}catch(e){return MP.name}};
 function scanMine(){let ba=me.a,bs=me.s,ch=0;try{for(const o of inv){if(!o||!Number.isInteger(o.k))continue;const sec=o.k>=A.length,val=Math.min(sec?o.score:o.r,1.7e308);if(!(val>0)||!isFinite(val))continue;const e={k:o.k,v:Number.isInteger(o.v)?o.v:-1,x:val};if(sec){if(!bs||e.x>bs.x){bs=e;ch=1}}else if(!ba||e.x>ba.x){ba=e;ch=1}}}catch(e){}
  if(ch){me={a:ba,s:bs};try{localStorage.setItem(MEKEY,JSON.stringify(me))}catch(e){}}}
 const pubOn=()=>!!(MP.id&&MP.pub&&MP.ws&&MP.ws.readyState===1);
-function lbSelf(force){scanMine();const n=myName();if(me.a)put("a",{i:MYID,n,...me.a});if(me.s)put("s",{i:MYID,n,...me.s});
+function lbSelf(force){scanMine();const n=myName();{const k0=n+"|"+(me.a?me.a.k+":"+me.a.v+":"+me.a.x:"")+"|"+(me.s?me.s.k+":"+me.s.v+":"+me.s.x:"");if(held&&!force&&k0===lastKey){save();return}held=0}if(me.a)put("a",{i:MYID,n,...me.a});if(me.s)put("s",{i:MYID,n,...me.s});
  for(const side of["a","s"]){const b=me[side],m=LB[side];if(b)for(const[q,w]of m)if(q!==MYID&&!w.i&&w.k===b.k&&w.v===b.v&&w.x===b.x)m.delete(q)}/* clean up the old rows that my earlier names left behind */
  const key=n+"|"+(me.a?me.a.k+":"+me.a.v+":"+me.a.x:"")+"|"+(me.s?me.s.k+":"+me.s.v+":"+me.s.x:"");
  if(pubOn()&&(force||key!==lastKey)){lastKey=key;mpSend({t:"lb",i:MYID,a:me.a,s:me.s})}save()}
 window.lbSelf=lbSelf;
 window.lbRecv=(m,r)=>{if(!MP.pub)return;
  if(m.t==="lb"){if(!r)return;const n=r.name,i=m.i;if(m.a)put("a",{i,n,k:m.a.k,v:m.a.v,x:m.a.x});if(m.s)put("s",{i,n,k:m.s.k,v:m.s.v,x:m.s.x})}
- else if(m.t==="lbf"){(Array.isArray(m.a)?m.a.slice(0,MAXE):[]).forEach(e=>e&&put("a",{i:e.i,n:e.n,k:e.k,v:e.v,x:e.x}));(Array.isArray(m.s)?m.s.slice(0,MAXE):[]).forEach(e=>e&&put("s",{i:e.i,n:e.n,k:e.k,v:e.v,x:e.x}))}
+ else if(m.t==="lbf"){
+  if(m.rs&&typeof m.rs==="object")for(const x of["a","s"]){const t=+m.rs[x]||0;if(t>RS[x]){RS[x]=t;LB[x].clear();held=1;dirty=1}}
+  if(Array.isArray(m.ban)){m.ban.slice(0,300).forEach(z=>{const q=String(z).split(":");if(okId(q[0]))applyBan(q[0],q[1]==="1",+q[2]||0)})}admSave();
+  const fresh=x=>((m.rs&&+m.rs[x])||0)>=RS[x];/* a table older than the last reset is ignored */
+  if(fresh("a"))(Array.isArray(m.a)?m.a.slice(0,MAXE):[]).forEach(e=>e&&put("a",{i:e.i,n:e.n,k:e.k,v:e.v,x:e.x}));if(fresh("s"))(Array.isArray(m.s)?m.s.slice(0,MAXE):[]).forEach(e=>e&&put("s",{i:e.i,n:e.n,k:e.k,v:e.v,x:e.x}))}
  save();if(pnl&&pnl.classList.contains("show"))render()};
 // the room host sends the whole table to each new player
-window.lbOnJoin=p=>{if(!p||!MP.pub||!MP.ws||!MP.ws.host)return;const pk=e=>({i:e.i,n:e.n,k:e.k,v:e.v,x:e.x});mpSend({t:"lbf",to:p.id,a:top("a",MAXE).map(pk),s:top("s",MAXE).map(pk)})};
+window.lbOnJoin=p=>{if(!p||!MP.pub||!MP.ws||!MP.ws.host)return;const pk=e=>({i:e.i,n:e.n,k:e.k,v:e.v,x:e.x});mpSend({t:"lbf",to:p.id,a:top("a",MAXE).map(pk),s:top("s",MAXE).map(pk),rs:RS,ban:[...BAN].map(([i,o])=>i+":"+o.on+":"+o.ts)})};
+window.lbRemote=str=>{const q=String(str).split("|");if(q[0]==="\u00a7lbb"&&okId(q[1]))applyBan(q[1],q[2]==="1",+q[3]||0);else if(q[0]==="\u00a7lbr"&&(q[1]==="a"||q[1]==="s"||q[1]==="b"))applyReset(q[1],+q[2]||0);else return;if(pnl&&pnl.classList.contains("show"))render();try{window.lbAdmUi&&window.lbAdmUi()}catch(_){}};
+window.lbAdm={rows:()=>{const r=[];for(const sd of["a","s"])for(const e of top(sd,MAXE))r.push({side:sd,i:e.i,n:e.n,k:e.k,v:e.v,x:e.x});return r},bans:()=>[...BAN].filter(([i,o])=>o.on).map(([i,o])=>({i,n:o.n})),
+ ban:(i,on,n)=>{if(!okId(i))return;const ts=Date.now();applyBan(i,on,ts,n);if(MP.id)mpSend({t:"chat",m:"\u00a7lbb|"+i+"|"+(on?1:0)+"|"+ts});if(pnl&&pnl.classList.contains("show"))render()},
+ reset:sd=>{const ts=Date.now();applyReset(sd,ts);if(MP.id)mpSend({t:"chat",m:"\u00a7lbr|"+sd+"|"+ts});if(pnl&&pnl.classList.contains("show"))render()}};
 setInterval(()=>{try{lbSelf(0)}catch(e){}},3000);addEventListener("pagehide",()=>{try{save()}catch(e){}});
 // ---- text ----
 const nmOf=e=>{const sec=e.k>=A.length,sc=sec?SEC[e.k-A.length]:null,vn=e.v>=0&&V[e.v]?(V[e.v].d||V[e.v].n).replace(/[{}]/g,""):"",an=(sc&&sc.n&&!/^-?[\d,.]+/.test(sc.n)?sc.n:D[e.k])||"?";return(vn?vn+" ":"")+an};
