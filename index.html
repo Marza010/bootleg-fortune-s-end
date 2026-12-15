@@ -9971,14 +9971,19 @@ var FCAP_T=0,FCAP_A=0;const FCAP_MS=1000/60;
 var YSND=null,YT=0;function youSnd(t){try{const on=!!eq&&secName()==="yourself."&&SFXON&&AUM!=="none"&&!document.hidden;if(on){if(!YSND){YSND=new Audio("https://content-storage.voicemod.net/dd822c35bf1c6a9ac95a7f2820e34b0b603c8f3f760ea9876535feb0efb9e537");YSND.loop=true;YSND.volume=.8;YSND.preload="auto"}if(YSND.paused&&t-YT>600){YT=t;const p=YSND.play();if(p&&p.catch)p.catch(()=>{})}}else if(YSND&&!YSND.paused){YSND.pause();YSND.currentTime=0}}catch(e){}}/* yourself.: "confronting yourself" sound loops while it is equipped (same pattern as Bootleg Lol) */
 var BLSND=null,BLT=0;function bootLolSnd(t){try{const _sf=AURA_SONGS["Bootleg Lol"],_sl=_sf&&SLP[_sf];const on=!(_sf&&!(_sl&&_sl.err))&&!!eq&&secName()==="Bootleg Lol"&&SFXON&&AUM!=="none"&&!document.hidden;if(on){if(!BLSND){BLSND=new Audio("https://content-storage.voicemod.net/34e58cfffe926639dafb4b1c9f881e87e76b91e90e1dee131e4bf99cb7dea537");BLSND.loop=true;BLSND.volume=.7;BLSND.preload="auto"}if(BLSND.paused&&t-BLT>600){BLT=t;const p=BLSND.play();if(p&&p.catch)p.catch(()=>{})}}else if(BLSND&&!BLSND.paused){BLSND.pause();BLSND.currentTime=0}}catch(e){}}
 var SLP={};
+/* variant -> song speed AND pitch multiplier (others = 1). Unorthodox follows the player's size: from 1.5 (biggest) down to 0.3 (smallest) */
+const VSPD={"shiny":.9,"midas":1,"chromatic":1.2,"spectral":1.7,"abyssal":.85,"dark":.65,"invisible":1.1,"bygone":.8,"flame":1.2,"overseer":.9,"tidal":1,"candy":1.8,"mythic":.9,"evil":.65,"divine":.75,"plot armor":1.35};
+function songRateOf(e,zc){try{if(!e||e.v==null||e.v<0||!V[e.v])return 1;const n=vname(e.v);
+ if(n==="unorthodox"){const z=Math.max(.25,Math.min(2,zc||1));return .3+(z-.25)/1.75*1.2}
+ return VSPD[n]||1}catch(_){return 1}}
 function songLoop(t){try{
  const want={};
  if(SFXON&&AUM!=="none"&&!document.hidden){
-  const f=AURA_SONGS[secName()];if(f)want[f]=.8;
-  if(AUM==="all"&&MP.id)for(const r of MP.players.values()){const e=r.eq;if(!e||e.k<A.length||!SEC[e.k-A.length])continue;const f2=AURA_SONGS[SEC[e.k-A.length].n];if(!f2||want[f2]!=null)continue;const sx=r.x-cam.x,sy=r.y-cam.y;if(sx>=0&&sx<=VW&&sy>=0&&sy<=VH)want[f2]=.5}}
+  const f=AURA_SONGS[secName()];if(f)want[f]={v:.8,r:songRateOf(eq,ZC)};
+  if(AUM==="all"&&MP.id)for(const r of MP.players.values()){const e=r.eq;if(!e||e.k<A.length||!SEC[e.k-A.length])continue;const f2=AURA_SONGS[SEC[e.k-A.length].n];if(!f2||want[f2]!=null)continue;const sx=r.x-cam.x,sy=r.y-cam.y;if(sx>=0&&sx<=VW&&sy>=0&&sy<=VH)want[f2]={v:.5,r:songRateOf(e,r.zc)}}}
  for(const f in SLP)if(want[f]==null){const o=SLP[f];if(!o.a.paused){o.a.pause();try{o.a.currentTime=0}catch(_){}}}
  for(const f in want){let o=SLP[f];if(!o){const a=new Audio(f);a.loop=true;a.preload="auto";o=SLP[f]={a,err:false,T:0};a.addEventListener("error",()=>{o.err=true})}
-  if(o.err)continue;o.a.volume=want[f];if(o.a.paused&&t-o.T>600){o.T=t;const p=o.a.play();if(p&&p.catch)p.catch(()=>{})}}
+  if(o.err)continue;o.a.volume=want[f].v;o.a.preservesPitch=false;o.a.mozPreservesPitch=false;o.a.webkitPreservesPitch=false;{const rt=Math.max(.25,Math.min(4,want[f].r));if(Math.abs(o.a.playbackRate-rt)>.005)o.a.playbackRate=rt}if(o.a.paused&&t-o.T>600){o.T=t;const p=o.a.play();if(p&&p.catch)p.catch(()=>{})}}
 }catch(e){}}
 function loop(t){if(FCAP_T){FCAP_A+=t-FCAP_T}FCAP_T=t;if(FCAP_A<FCAP_MS-1.5&&LT){requestAnimationFrame(loop);return}FCAP_A=Math.min(FCAP_A-FCAP_MS,FCAP_MS);if(FCAP_A<0)FCAP_A=0;/* max 60 FPS */step();draw();bootLolSnd(t);youSnd(t);songLoop(t);
  if(LT&&!document.hidden){const d=t-LT;
