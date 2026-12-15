@@ -1041,7 +1041,7 @@ const XPK="rngXmasPts",XPTS={"Snow":100,"Christmas Pudding":500,"GLACIER":50000,
 const xpShow=()=>{const t=XP.toLocaleString("en-US"),a=document.getElementById("xph"),b=document.getElementById("xpp");if(a)a.textContent=t;if(b)b.textContent="\u{1F384} "+t};
 window.xmasPts=()=>XP;window.xmasSpend=n=>{XP=Math.max(0,XP-n);try{if(!window._noSave)localStorage.setItem(XPK,String(XP))}catch(e){}xpShow()};
 window.xmasAdd=(n,why)=>{XP+=n;try{if(!window._noSave)localStorage.setItem(XPK,String(XP))}catch(e){}xpShow();try{toast("\u{1F384} +"+n+" Christmas Points"+(why?" ("+why+")":""))}catch(e){}};
-window.shopGiveAura=nm=>{try{const si=SEC.findIndex(q=>q.n===nm);if(si<0)return null;const q=SEC[si],k=A.length+si,v=rollVar(),m=v>=0&&V[v]?V[v].m:1,o={r:rp(nm(q.rng,m)),k,v,b:q.rng,score:Math.min(nm(q.srng,m),1.7e308)};try{snRoll(o,false)}catch(e){}inv.push(o);try{idxAdd(o)}catch(e){}inv.sort((a,b)=>b.score-a.score);try{updSoon()}catch(e){}try{saveWholeGame()}catch(e){}return{v:v>=0&&V[v]?String(V[v].n).replace(/[{}]/g,""):""}}catch(e){return null}};// shop purchase of a SEC aura: rolls a variant with the normal variant luck, puts it in the inventory (as many as you like)
+window.shopGiveAura=an=>{try{const si=SEC.findIndex(q=>q.n===an);if(si<0)return null;const q=SEC[si],k=A.length+si,v=rollVar(),m=v>=0&&V[v]?V[v].m:1,o={r:rp(nm(q.rng,m)),k,v,b:q.rng,score:Math.min(nm(q.srng,m),1.7e308)};try{snRoll(o,false)}catch(e){}inv.push(o);try{idxAdd(o)}catch(e){}inv.sort((a,b)=>b.score-a.score);try{updSoon()}catch(e){}try{saveWholeGame()}catch(e){}return{v:v>=0&&V[v]?String(V[v].n).replace(/[{}]/g,""):""}}catch(e){return null}};// shop purchase of a SEC aura: rolls a variant with the normal variant luck, puts it in the inventory (as many as you like)
 window.xmasRoll=(o,adm)=>{try{if(adm||!o||!(o.k>=A.length))return;const q=SEC[o.k-A.length],pt=q&&XPTS[q.n];if(pt)window.xmasAdd(pt,q.n)}catch(e){}};
 {const pill=document.createElement("div");pill.id="xpp";pill.title="Christmas Points";pill.style.cssText="position:fixed;right:10px;top:calc(52px + env(safe-area-inset-top,0px));z-index:3;background:var(--pn,#0008);color:#fff;padding:6px 10px;border-radius:10px;font:700 13px system-ui;pointer-events:none";document.body.appendChild(pill);xpShow()}
 // TRNG values shown in the Index for the three Super Secrets (not their SRNG rarity).
@@ -9275,11 +9275,74 @@ function mpPeer(room){
 const MQ_URLS=["wss://mqtt.eclipseprojects.io:443/mqtt","wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt","wss://test.mosquitto.org:8081/mqtt"];
 let _mqBad=0;
 function mpMqtt(room){
+ // Multi-broker: connects to ALL public brokers at once, publishes on every connected one and drops duplicates,
+ // so two players always meet as long as at least ONE broker is reachable by both (no more "split rooms").
  const ws={readyState:0,host:true,linked:0},topic="fortunesend2d/v1/"+room.toLowerCase().replace(/[^a-z0-9]/g,"").slice(0,32),
   myId=Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-5);
- let cl=null,dead=false,ui=0,tries=0,hb=null;const known=new Set(),seen=new Map(),askAt=new Map();
+ let dead=false,hb=null,pg=null,seq=0,down=0,announced=false;const known=new Set(),seen=new Map(),askAt=new Map(),dup=new Map(),cls=[];
  const emit=m=>ws.onmessage&&ws.onmessage({data:JSON.stringify(m)});
- const pub=o=>{try{if(cl&&cl.connected)cl.publish(topic,JSON.stringify({...o,id:myId}),{qos:0})}catch(e){}};
+ const live=()=>cls.filter(x=>x&&x.up);
+ const pub=o=>{const s=JSON.stringify({...o,id:myId,q:++seq});for(const x of cls)if(x&&x.up){try{x.c.publish(topic,s,{qos:0})}catch(e){}}};
+ const mkP=()=>({id:myId,u:MPU,name:MP.name,eq:mpEq(eq),en:window.enMine?window.enMine():[],st:mpSt()});
+ const gone=id=>{seen.delete(id);if(known.delete(id))emit({t:"leave",id})};
+ const meet=(p,id,say)=>{if(!p||typeof p!=="object"||known.has(id))return;p.id=id;known.add(id);emit({t:"join",p});if(say)try{mpFeed("Player joined: "+String(p.name||"?").slice(0,40))}catch(e){}};
+ const onMsg=buf=>{
+  let m;try{const s=String(buf);if(s.length>30000)return;m=JSON.parse(s)}catch(_){return}
+  if(!m||typeof m!=="object"||typeof m.id!=="string"||m.id===myId||m.id.length>40)return;
+  if(m.t==="lwt")return;// broker will message: ignored, a player may still be reachable through another broker (the 25 s timeout handles real disconnects)
+  if(m.to!=null&&m.to!==myId)return;
+  if(m.q!=null){const k=m.id+":"+m.q;if(dup.has(k))return;dup.set(k,Date.now());if(dup.size>3000){const n=Date.now();for(const[a,t]of[...dup])if(n-t>20000)dup.delete(a);if(dup.size>3000)dup.clear()}}
+  const id=m.id,now=Date.now();seen.set(id,now);
+  switch(m.t){
+   case"hello":meet(m.p,id,1);pub({t:"hi",p:mkP(),to:id});return;
+   case"hi":meet(m.p,id,0);return;
+   case"who":pub({t:"hi",p:mkP(),to:id});return;
+   case"leave":gone(id);return;
+  }
+  // a message from somebody I have not met yet (I missed his hello): ask him to introduce himself
+  if(!known.has(id)){if(now-(askAt.get(id)||0)>2500){askAt.set(id,now);pub({t:"who",to:id})}return}
+  emit(m);
+ };
+ const up=()=>{
+  down=0;
+  if(!hb)hb=setInterval(()=>{const n=Date.now();for(const[id,t]of[...seen])if(n-t>25000)gone(id);if(down&&n-down>30000)ws.close()},5000);
+  if(!pg)pg=setInterval(()=>{if(live().length)pub({t:"ping"})},8000);// keep-alive even when the tab is in the background
+  if(!ws.readyState){ws.linked=1;MP.fail=0;_mqBad=0;ws.readyState=1;ws.onopen&&ws.onopen();if(!announced){announced=true;try{mpFeed("Connected to the room!")}catch(e){}}}
+  else pub({t:"hello",p:mkP()});// another broker (or a reconnect) is up: introduce myself again so nobody misses me
+ };
+ const check=()=>{
+  if(live().length)return;
+  if(!ws.readyState){if(cls.every(x=>x&&x.n>=2)){_mqBad++;ws.close()}}
+  else if(!down)down=Date.now();
+ };
+ const open=i=>{
+  const url=MQ_URLS[i],x=cls[i]={c:null,up:false,n:0,t:null};
+  const go=()=>{
+   if(dead)return;let fin=false;
+   const bad=()=>{if(fin)return;fin=true;clearTimeout(x.t);x.up=false;try{x.c&&x.c.end(true)}catch(_){}if(dead)return;x.n++;check();setTimeout(go,Math.min(15000,1000*x.n))};
+   x.t=setTimeout(bad,9000);
+   let c;try{c=x.c=window.mqtt.connect(url,{clientId:"fe"+myId+Math.random().toString(36).slice(2,6),clean:true,keepalive:25,reconnectPeriod:0,connectTimeout:8000,will:{topic,payload:JSON.stringify({t:"lwt",id:myId}),qos:0,retain:false}})}catch(e){bad();return}
+   c.on("connect",()=>{if(fin||dead)return;c.subscribe(topic,{qos:0},err=>{if(fin||dead)return;if(err){bad();return}clearTimeout(x.t);x.up=true;x.n=0;up()})});
+   c.on("message",(t,b)=>{if(!fin&&!dead)onMsg(b)});
+   c.on("error",bad);c.on("close",bad);
+  };go();
+ };
+ const connect=()=>{if(dead)return;for(let i=0;i<MQ_URLS.length;i++)open(i)};
+ ws.send=str=>{let m;try{m=JSON.parse(str)}catch(_){return}
+  if(m.t==="join"){emit({t:"welcome",id:myId,players:[]});pub({t:"hello",p:mkP()});return}
+  pub(m);
+  if(m.t==="chat")emit({...m,id:myId})};
+ ws.close=()=>{if(dead)return;dead=true;ws.readyState=3;clearInterval(hb);clearInterval(pg);try{pub({t:"leave"})}catch(e){}const L=cls.slice();setTimeout(()=>{for(const x of L)try{x&&x.c&&x.c.end(true)}catch(_){}},250);setTimeout(()=>ws.onclose&&ws.onclose(),0)};
+ setTimeout(connect,0);return ws}
+// ---- Own relay transport (Cloudflare Worker): every player talks to ONE WebSocket server, so it works between ANY two networks ----
+const WS_URL="wss://INSERISCI-QUI.workers.dev";// <- put your Worker address here (wss://fe-multiplayer.YOURNAME.workers.dev)
+let _wsBad=0;
+function mpWsRelay(room){
+ const ws={readyState:0,host:true,linked:0,relay:true},rm=room.toLowerCase().replace(/[^a-z0-9]/g,"").slice(0,32)||"public",
+  myId=Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-5);
+ let dead=false,hb=null,pg=null,sock=null,isUp=false,tries=0,down=0,announced=false;const known=new Set(),seen=new Map(),askAt=new Map();
+ const emit=m=>ws.onmessage&&ws.onmessage({data:JSON.stringify(m)});
+ const pub=o=>{if(sock&&isUp){try{sock.send(JSON.stringify({...o,id:myId}))}catch(e){}}};
  const mkP=()=>({id:myId,u:MPU,name:MP.name,eq:mpEq(eq),en:window.enMine?window.enMine():[],st:mpSt()});
  const gone=id=>{seen.delete(id);if(known.delete(id))emit({t:"leave",id})};
  const meet=(p,id,say)=>{if(!p||typeof p!=="object"||known.has(id))return;p.id=id;known.add(id);emit({t:"join",p});if(say)try{mpFeed("Player joined: "+String(p.name||"?").slice(0,40))}catch(e){}};
@@ -9294,33 +9357,37 @@ function mpMqtt(room){
    case"who":pub({t:"hi",p:mkP(),to:id});return;
    case"leave":gone(id);return;
   }
-  // a message from somebody I have not met yet (I missed his hello): ask him to introduce himself
   if(!known.has(id)){if(now-(askAt.get(id)||0)>2500){askAt.set(id,now);pub({t:"who",to:id})}return}
   emit(m);
  };
+ const opened=()=>{
+  down=0;
+  if(!hb)hb=setInterval(()=>{const n=Date.now();for(const[id,t]of[...seen])if(n-t>25000)gone(id);if(down&&n-down>30000)ws.close()},5000);
+  if(!pg)pg=setInterval(()=>{if(isUp)pub({t:"ping"})},8000);// keep-alive even when the tab is in the background
+  if(!ws.readyState){ws.linked=1;MP.fail=0;_wsBad=0;ws.readyState=1;ws.onopen&&ws.onopen();if(!announced){announced=true;try{mpFeed("Connected to the room!")}catch(e){}}}
+  else pub({t:"hello",p:mkP()});// reconnected: introduce myself again
+ };
  const connect=()=>{
-  if(dead)return;
-  const url=MQ_URLS[ui%MQ_URLS.length];let ok=false,fin=false,c=null,to=null;
-  const bad=()=>{if(fin)return;fin=true;clearTimeout(to);try{c&&c.end(true)}catch(_){}if(dead)return;if(ok){ws.close();return}ui++;if(++tries>=MQ_URLS.length*2){_mqBad++;ws.close()}else setTimeout(connect,500)};
+  if(dead)return;let fin=false,s,to=null;
+  const bad=()=>{if(fin)return;fin=true;isUp=false;clearTimeout(to);try{s&&s.close()}catch(_){}if(dead)return;tries++;
+   if(!ws.readyState){if(tries>=3){_wsBad++;ws.close();return}}else if(!down)down=Date.now();
+   setTimeout(connect,Math.min(10000,800*tries))};
   to=setTimeout(bad,9000);
-  try{c=cl=window.mqtt.connect(url,{clientId:"fe"+myId+Math.random().toString(36).slice(2,6),clean:true,keepalive:25,reconnectPeriod:0,connectTimeout:8000,will:{topic,payload:JSON.stringify({t:"leave",id:myId}),qos:0,retain:false}})}catch(e){bad();return}
-  c.on("connect",()=>{if(fin||dead)return;c.subscribe(topic,{qos:0},err=>{if(fin||dead)return;if(err){bad();return}ok=true;clearTimeout(to);ws.linked=1;MP.fail=0;_mqBad=0;
-   hb=hb||setInterval(()=>{const n=Date.now();for(const[id,t]of[...seen])if(n-t>25000)gone(id)},5000);
-   if(!ws.readyState){ws.readyState=1;ws.onopen&&ws.onopen()}
-   try{mpFeed("Connected to the room!")}catch(e){}})});
-  c.on("message",(t,b)=>{if(!fin&&!dead)onMsg(b)});
-  c.on("error",bad);c.on("close",bad);
+  try{s=sock=new WebSocket(WS_URL+(WS_URL.indexOf("?")<0?"?":"&")+"room="+rm)}catch(e){bad();return}
+  s.onopen=()=>{if(fin||dead)return;clearTimeout(to);isUp=true;tries=0;opened()};
+  s.onmessage=e=>{if(!fin&&!dead)onMsg(e.data)};
+  s.onerror=bad;s.onclose=bad;
  };
  ws.send=str=>{let m;try{m=JSON.parse(str)}catch(_){return}
   if(m.t==="join"){emit({t:"welcome",id:myId,players:[]});pub({t:"hello",p:mkP()});return}
   pub(m);
   if(m.t==="chat")emit({...m,id:myId})};
- ws.close=()=>{if(dead)return;dead=true;ws.readyState=3;clearInterval(hb);const c=cl;try{pub({t:"leave"})}catch(e){}setTimeout(()=>{try{c&&c.end(true)}catch(_){}},250);setTimeout(()=>ws.onclose&&ws.onclose(),0)};
+ ws.close=()=>{if(dead)return;dead=true;ws.readyState=3;clearInterval(hb);clearInterval(pg);try{pub({t:"leave"})}catch(e){}const S=sock;setTimeout(()=>{try{S&&S.close()}catch(_){}},250);setTimeout(()=>ws.onclose&&ws.onclose(),0)};
  setTimeout(connect,0);return ws}
 function mpConnect(){
  if(MP.ws)return;MP.name=mpWho();const url="p2p";if(!url){mpStatus("Type the server address first");return}
  MP.want=true;mpSave();mpStatus("Connecting…");mpUI();let ws;
- try{MP.pub=MP.room.toLowerCase()==="public";ws=((window.mqtt&&window.mqtt.connect&&!(_mqBad>=2&&window.Peer))?mpMqtt:mpPeer)(MP.pub?"public":MP.room)}catch(e){MP.want=false;mpStatus("Invalid server address");mpUI();return}
+ try{MP.pub=MP.room.toLowerCase()==="public";ws=((WS_URL&&WS_URL.indexOf("INSERISCI")<0&&_wsBad<2)?mpWsRelay:(window.mqtt&&window.mqtt.connect&&!(_mqBad>=2&&window.Peer))?mpMqtt:mpPeer)(MP.pub?"public":MP.room)}catch(e){MP.want=false;mpStatus("Invalid server address");mpUI();return}
  MP.ws=ws;
  ws.onopen=()=>{MP.tries=0;MP.eqKey="";mpSend({t:"join",room:MP.room,name:MP.name,eq:mpEq(eq),st:mpSt()})};
  ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(_){return}try{mpMsg(m)}catch(x){console.warn("mp",x)}};
@@ -9357,7 +9424,7 @@ function mpNet(){
  if(!MP.ws||MP.ws.readyState!==1||!MP.id)return;
  const nm=mpWho();if(nm!==MP.name){MP.name=nm;mpSend({t:"name",name:nm});mpUI()}
  const en=window.enMine?window.enMine():[],ek=(eq?eq.k+":"+eq.v+":"+eq.score+":"+eq.sn:"")+JSON.stringify(en);if(ek!==MP.eqKey){MP.eqKey=ek;mpSend({t:"eq",eq:mpEq(eq),en})}
- const n=performance.now();if(n-MP.lastSend<66)return;
+ const n=performance.now();if(n-MP.lastSend<(MP.ws&&MP.ws.relay?100:66))return;
  const s=mpSt(),key=s.x+","+s.y+","+s.dir+","+s.air;
  if(key!==MP.lastSt||n-MP.lastBeat>1000){MP.lastSt=key;MP.lastBeat=n;MP.lastSend=n;mpSend({t:"st",...s})}
 }
