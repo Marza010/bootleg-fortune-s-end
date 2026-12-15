@@ -9836,6 +9836,7 @@ function mpMsg(m){
   case"name":if(r){r.name=String(m.name||r.name).slice(0,40);mpUI()}break;
   case"chat":{if(typeof m.m==="string"&&/^\u00a7lb[br]\|/.test(m.m)){if(m.id!==MP.id&&window.lbRemote)window.lbRemote(m.m);break}if(typeof m.m==="string"&&m.m.startsWith("\u00a7bio")){if(m.id!==MP.id&&window.bioRemote)window.bioRemote(m.m);break}if(typeof m.m==="string"&&m.m.startsWith("\u00a7sprs")){if(m.id!==MP.id&&window.sprsRemote)window.sprsRemote(m.m);break}if(typeof m.m==="string"&&m.m.startsWith("\u00a7trl")){if(m.id!==MP.id&&window.trlRemote)window.trlRemote(m.m);break}if(typeof m.m==="string"&&/^\u00a7si[qns]\|/.test(m.m)){if(m.id!==MP.id&&window.snaRemote)window.snaRemote(m.m,m.id);break}if(typeof m.m==="string"&&m.m.startsWith("\u00a7spr")){if(m.id!==MP.id&&window.sprRemote)window.sprRemote(m.m);break}if(typeof m.m==="string"&&m.m.startsWith("\u00a7clv")){if(m.id!==MP.id&&window.clvRemote)window.clvRemote(m.m);break}if(typeof m.m==="string"&&m.m.startsWith("\u00a7cad")){if(m.id!==MP.id&&window.cadRemote)window.cadRemote(m.m);break}const who=m.id===MP.id?"You":r?r.name:"?",t=String(m.m||"").slice(0,140);mpFeed(who+": "+t);if(r){r.say=t;r.sayT=now+8}break}
   case"asfx":mpHearAura(m,r);break;
+  case"sng":if(m.id!==MP.id)sngRecv(m);break;
   case"roll":if(r&&mpPubChat()&&mpOkEq({k:m.k,v:m.v,b:0,r:m.r,score:m.score})){let l=null;try{l=mpRareLine(r.name,{k:m.k,v:m.v,r:m.r,score:m.score},+m.n||0)}catch(e){}if(l)mpFeed(l,1)}break;
   case"lb":case"lbf":if(window.lbRecv)lbRecv(m,r);break;
   case"trade":if(r&&window.trMsg)window.trMsg(m,r);break;
@@ -10013,18 +10014,29 @@ function songRateOf(e,zc){try{if(!e||e.v==null||e.v<0||!V[e.v])return 1;const n=
  return VSPD[n]||1}catch(_){return 1}}
 /* Songs are ONE continuous stream per aura, locked to the clock (position = time x speed mod length), so every player hears the same moment of the song and nothing ever restarts.
    Players of the room keep their song running MUTED while they are off my screen; it becomes audible only while they are in view (and the aura-music setting allows it). */
-function songSync(o,a,rt,force,t){const d=a.duration;if(!(d>0)||!isFinite(d))return;if(!force&&t-(o.S||0)<1000)return;o.S=t;const tg=((Date.now()/1000)*rt)%d;let df=Math.abs(a.currentTime-tg);df=Math.min(df,d-df);if(force||df>.4){try{a.currentTime=tg}catch(_){}}}
+function songSync(o,a,rt,force,t){const d=a.duration;if(!(d>0)||!isFinite(d))return;if(!force&&t-(o.S||0)<1000)return;o.S=t;const tg=(((Date.now()-(o.t0||0))/1000)*rt)%d;let df=Math.abs(a.currentTime-tg);df=Math.min(df,d-df);if(force||df>.4){try{a.currentTime=tg}catch(_){}}}
+/* every player has HIS OWN song start: MYT = when I equipped mine, SNGP[id] = when that player equipped his (on MY clock; only the AGE is sent, so wrong device clocks do not matter).
+   Everybody hears a player's song from the same point. Each player is a separate stream (mine at my volume, each other player's at the others' volume), so nobody can restart or move mine. */
+var SNGP={},MYT=0,EQS_REF,SNG_SEND=0,SNG_N=0;
+function sngSend(){const n=eq?auraNm(eq.k):"";if(AURA_SONGS[n]&&MP.id)mpSend({t:"sng",n,age:Date.now()-MYT})}
+function sngRecv(m){const f=typeof m.n==="string"&&Object.prototype.hasOwnProperty.call(AURA_SONGS,m.n)?AURA_SONGS[m.n]:null,age=+m.age;if(!f||typeof m.id!=="string"||!(age>=0&&age<6048e5))return;const t0=Date.now()-age,c=SNGP[m.id];if(!c||c.f!==f||Math.abs(t0-c.t0)>1500)SNGP[m.id]={f,t0}}/* +-1.5 s: network delay must not move it */
+function sngTick(){
+ if(eq!==EQS_REF){const boot=EQS_REF===undefined;EQS_REF=eq;MYT=Date.now();sngSend();if(!boot&&eq&&AURA_SONGS[auraNm(eq.k)]&&songCur){try{songCur.pause()}catch(_){}}}
+ /* repeat it for players who just joined or missed a message */
+ if(MP.id&&(Date.now()-SNG_SEND>5000||MP.players.size!==SNG_N)){SNG_SEND=Date.now();SNG_N=MP.players.size;sngSend()}}
 function songLoop(t){try{
+ sngTick();
  const want={},IX=!!window._idxSongOn;
  if(SFXON&&AUM!=="none"&&!document.hidden){
-  const f=AURA_SONGS[eq?auraNm(eq.k):""];if(f)want[f]={v:IX?0:SONG_VOL*VMY,r:songRateOf(eq,ZC)};
-  if(AUM==="all"&&MP.id)for(const r of MP.players.values()){const e=r.eq;if(!e)continue;const f2=AURA_SONGS[auraNm(e.k)];if(!f2)continue;const sx=r.x-cam.x,sy=r.y-cam.y,vis=sx>=0&&sx<=VW&&sy>=0&&sy<=VH,v=(IX||!vis)?0:SONG_VOL*VOT,w=want[f2];if(w==null)want[f2]={v,r:songRateOf(e,r.zc)};else if(v>w.v)w.v=v}}
- for(const f in SLP)if(want[f]==null){const o=SLP[f];if(o.a&&!o.a.paused){o.a._on=false;o.a.pause()}}
+  const f=AURA_SONGS[eq?auraNm(eq.k):""];if(f)want[f]={v:IX?0:SONG_VOL*VMY,r:songRateOf(eq,ZC),t0:MYT,f};
+  if(AUM==="all"&&MP.id)for(const r of MP.players.values()){const e=r.eq;if(!e)continue;const f2=AURA_SONGS[auraNm(e.k)];if(!f2)continue;const sx=r.x-cam.x,sy=r.y-cam.y,vis=sx>=0&&sx<=VW&&sy>=0&&sy<=VH,v=(IX||!vis)?0:SONG_VOL*VOT,c=SNGP[r.id];want[f2+"|"+r.id]={v,r:songRateOf(e,r.zc),t0:c&&c.f===f2?c.t0:undefined,f:f2}}}
+ for(const k in SLP)if(want[k]==null){const o=SLP[k];if(o.a&&!o.a.paused){o.a._on=false;o.a.pause()}const i=k.indexOf("|");if(i>=0&&!MP.players.has(k.slice(i+1))){o.a._on=false;o.a.pause();delete SLP[k]}}/* that player left: drop his stream */
  if(IX&&typeof ACT!=="undefined")ACT.forEach(k=>{try{if(typeof HTMLMediaElement!=="undefined"&&k instanceof HTMLMediaElement)k.muted=true}catch(_){}});/* link sounds that started meanwhile */
- for(const f in want){if(SOK[f]===0&&Date.now()-(SOKT[f]||0)<20000)continue;let o=SLP[f];if(o&&o.err){if(Date.now()-(SOKT[f]||0)>20000){try{o.a.pause()}catch(_){}delete SLP[f];o=null}else continue}
-  if(!o){o=SLP[f]={a:null,err:false,T:0};o.a=songMk(f,o)}
-  const a=o.a,rt=Math.max(.25,Math.min(4,want[f].r));
-  a._on=true;a.volume=want[f].v;a.muted=want[f].v===0;a.preservesPitch=false;a.mozPreservesPitch=false;a.webkitPreservesPitch=false;if(Math.abs(a.playbackRate-rt)>.005)a.playbackRate=rt;
+ for(const k in want){const f=want[k].f;if(SOK[f]===0&&Date.now()-(SOKT[f]||0)<20000)continue;let o=SLP[k];if(o&&o.err){if(Date.now()-(SOKT[f]||0)>20000){try{o.a.pause()}catch(_){}delete SLP[k];o=null}else continue}
+  if(!o){o=SLP[k]={a:null,err:false,T:0};o.a=songMk(f,o)}
+  const a=o.a,rt=Math.max(.25,Math.min(4,want[k].r));
+  a._on=true;a.volume=want[k].v;a.muted=want[k].v===0;a.preservesPitch=false;a.mozPreservesPitch=false;a.webkitPreservesPitch=false;if(Math.abs(a.playbackRate-rt)>.005)a.playbackRate=rt;
+  if(o.t0!==want[k].t0){o.t0=want[k].t0;o.T=0;if(!a.paused)songSync(o,a,rt,true,t)}/* equipped again (or another player to follow) */
   if(a.paused){if(t-o.T>600){o.T=t;songSync(o,a,rt,true,t);const p=a.play();if(p&&p.catch)p.catch(()=>{})}}else songSync(o,a,rt,false,t)}
 }catch(e){}}
 function loop(t){if(FCAP_T){FCAP_A+=t-FCAP_T}FCAP_T=t;if(FCAP_A<FCAP_MS-1.5&&LT){requestAnimationFrame(loop);return}FCAP_A=Math.min(FCAP_A-FCAP_MS,FCAP_MS);if(FCAP_A<0)FCAP_A=0;/* max 60 FPS */step();draw();bootLolSnd(t);youSnd(t);songLoop(t);
