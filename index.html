@@ -480,7 +480,8 @@ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:gr
 <label><input type="checkbox" id="smu" checked> Music</label>
 <label><input type="checkbox" id="ssf" checked> SFX</label>
 <label><input type="checkbox" id="sst" checked> Scroll sound (tick while the roll scrolls)</label>
-<label><input type="checkbox" id="smps" checked> Multiplayer aura sounds: share the sound of your auras with the other players and hear theirs</label>
+<label><input type="checkbox" id="smps" checked> Multiplayer aura sounds: share the sound of your auras with the other players</label>
+<div class="sd sk"><span>Aura sounds I hear</span><select id="saum"><option value="all" selected>All (mine + other players')</option><option value="mine">Only my aura</option><option value="none">None</option></select></div>
 <label><input type="checkbox" id="seq" checked> Equipped enchants first (they stay at the top of the enchant inventory, easier to unequip)</label>
 <label><input type="checkbox" id="scd"> Disable crystal spawn (Crystal Cavern). Turning it on also despawns all the crystals that are there now</label>
 <label><input type="checkbox" id="sho" checked> Show enchants in the game (the orbs around the character). Turn off to hide only those: rolling and inventory still show them, and their effects stay active</label>
@@ -1498,7 +1499,26 @@ const SFK=[1,2.4,1.77,.85,.95,.75,.68,.66,.6,.68,.62],SFK102=.38;let SFK103=.25;
 let sfxQ=[],sfxQT=0,sfxRecent=[];const SFX_BATCH=3,SFX_WIN=8;
 function sfxFlush(){sfxQT=0;const q=sfxQ;sfxQ=[];if(!q.length)return;const now=performance.now();sfxRecent=sfxRecent.filter(t=>now-t<1500);q.sort((a,b)=>b[0]-a[0]);const seen=new Set();let n=0;
  for(const [r,sec] of q){if(n>=SFX_BATCH||sfxRecent.length>=SFX_WIN)break;const key=(sec?"s":"n")+Math.floor(Math.log10(Math.max(1,r)));if(seen.has(key))continue;seen.add(key);n++;sfxRecent.push(now);try{auraSfxNow(r,sec)}catch(e){}}}
-function auraSfx(r,sec,rem){if(!rem)try{mpAuraSfx(r,sec)}catch(_){}if(!AC||!SG)return;if(r<(sec?MUTESFX.secret:MUTESFX.normal))return;sfxQ.push([r,sec]);if(!sfxQT)sfxQT=setTimeout(sfxFlush,0)}
+/* ---- AURA SONGS: they LOOP while the aura is equipped (you, and other players seen on your screen). MP3 files in the Songs/ folder, next to index.html. To give another aura its own song add a line here: "Aura name":"Songs/file.mp3" ---- */
+const AURA_SONGS={"Bootleg Lol":"bootleg-lol.mp3","P E R L I C A":"perlica.mp3"};
+const SONG_VOL=.8,songCache={};let songCur=null;
+const songRate=o=>1;/* LATER: pitch by variant (o.v) goes here: return a number, 1 = normal, 1.5 = higher, .75 = lower */
+function auraSong(o){// songs now loop while the aura is EQUIPPED (see songLoop); a roll no longer triggers a song
+ return false;
+ try{
+  if(!o||o.k==null||o.k<A.length||!SFXON)return false;
+  const f=AURA_SONGS[SEC[o.k-A.length].n];if(!f)return false;
+  if(AUM==="none"){try{mpAuraSfx(o.score/hcR(o),true,SEC[o.k-A.length].n)}catch(_){}return true}
+  let a=songCache[f];if(a===0)return false;// file missing: normal sound
+  if(songCur){try{songCur.pause()}catch(_){}}
+  if(!a){a=songCache[f]=new Audio(f);a.preload="auto";a.addEventListener("error",()=>{songCache[f]=0;try{auraSfx(o.score/hcR(o),true)}catch(_){}},{once:true})}
+  a.preservesPitch=false;a.mozPreservesPitch=false;a.webkitPreservesPitch=false;a.playbackRate=songRate(o);a.volume=SONG_VOL;
+  try{a.currentTime=0}catch(_){}
+  const pr=a.play();if(pr&&pr.catch)pr.catch(()=>{});
+  songCur=a;try{mpAuraSfx(o.score/hcR(o),true,SEC[o.k-A.length].n)}catch(_){}
+  return true
+ }catch(e){return false}}
+function auraSfx(r,sec,rem){if(!rem)try{mpAuraSfx(r,sec)}catch(_){}if(AUM==="none")return;if(!AC||!SG)return;if(r<(sec?MUTESFX.secret:MUTESFX.normal))return;sfxQ.push([r,sec]);if(!sfxQT)sfxQT=setTimeout(sfxFlush,0)}
 function auraSfxNow(r,sec){if(!AC||!SG)return;if(r<(sec?MUTESFX.secret:MUTESFX.normal))return;if(sec&&r>=1e12){starWav();return}if(sec&&r>=404e6){midWav();return}if(sec&&r<404e6){wavPlay(r,sec);return}if(sec&&starPlay(r,sec))return;auraSfxProc(r,sec);if(!sec)qdSfx(r)}
 function auraSfxProc(r,sec){
  if(!AC||!SG)return;if(r<(sec?MUTESFX.secret:MUTESFX.normal))return;// SFX mute settings: auras below the chosen RNG (secrets: SRNG) stay silent
@@ -1713,7 +1733,7 @@ function roll(f){
  setTimeout(()=>{try{
   if(!ADM){let best=null,big=null;for(let i=0;i<=Math.min(NC-1,pick[pick.length-1]+Math.ceil(w/2/GAP)+1);i++){const it=items[i];if(!pset.has(i)&&it.sec&&it.sec.n!=="Troll"&&it.sec.n!=="COLD"&&(!big||it.score>big.score))big=it;if(!pset.has(i)&&it.sec&&it.sec.n!=="Troll"&&it.sec.n!=="COLD"&&it.sec.srng>=1e9&&(!best||it.score>best.score))best=it}try{if(best)localStorage.setItem("rngLastMiss1b",JSON.stringify({n:best.sec.n}));const old=JSON.parse(localStorage.getItem("rngBigMiss")||"null");if(big&&(!old||big.score>old.s))localStorage.setItem("rngBigMiss",JSON.stringify({n:big.sec.n,s:big.score}))}catch(_){}}
   try{window.missAdd(items,pset,pick[pick.length-1]+Math.ceil(w/2/GAP)+1,NC,pick,ADM,pre)}catch(_){}S.setTx(end);S.done=true;S.vis(Math.floor((sv.clientWidth/2-end)/GAP),1e9);pick.forEach(ensure);pick.forEach(ci=>{const it=items[ci],c0=st.children[ci],m0=it.k>=A.length?it.score:it.r;if(!ADM&&pre[ci])try{window.achEn(window.enOddsD(pre[ci]))}catch(_){}if(c0&&pre[ci]&&(m0>=1e6||pre[ci].forced)){if(!pre[ci].del){try{window.enGiveAll(pre[ci])}catch(_){}}}});{const sk=ci=>{const it=items[ci],lim=it.k>=A.length?CUTSKIP.secret:CUTSKIP.normal,mv=(it.k>=A.length?it.score:it.r)/hcR(it);return lim>0&&mv<lim};const act=pick.filter(ci=>!sk(ci)),mx=act.length?Math.max(...act.map(ci=>items[ci].score/hcR(items[ci]))):0,gl=ci=>{if(sk(ci))return false;const it=items[ci],mv=(it.k>=A.length?it.score:it.r)/hcR(it),av=window.exactHit&&window.exactHit(it.k,it.r/hcR(it))?"a":(AR||!AD.ask)&&window.advRule&&window.advRule(it.k,it.v);if(av)return av==="a";if(AR&&f==null)return mv>=AE.min&&!(it.k>=A.length?(AD.s>0&&mv<AD.s):(AD.n>0&&mv<AD.n));return !((AR||!AD.ask)&&(it.k>=A.length?(AD.s>0&&mv<AD.s):(AD.n>0&&mv<AD.n)))},glw=pick.filter(gl),mxg=glw.length?Math.max(...glw.map(ci=>items[ci].score/hcR(items[ci]))):0;// the glow at the screen edges (and the shake) only plays for an aura that is not skipped and not auto-deleted
-pick.forEach(ci=>{const e=st.children[ci],sf=()=>{try{ac();auraSfx(items[ci].score/hcR(items[ci]),!!items[ci].sec)}catch(_){}};if(e&&e._reveal){e._sfx=null;(S.snd=S.snd||[]).push(sf);e._beamLater=!sk(ci);landFx(e,ci===glw[0],S,mxg,sk(ci))}else sf()});{const q=S.snd||[];S.snd=[];const go=()=>q.forEach(f=>f());act.length?setTimeout(go,1300):go()}}
+pick.forEach(ci=>{const e=st.children[ci],sf=()=>{try{ac();if(!auraSong(items[ci]))auraSfx(items[ci].score/hcR(items[ci]),!!items[ci].sec)}catch(_){}};if(e&&e._reveal){e._sfx=null;(S.snd=S.snd||[]).push(sf);e._beamLater=!sk(ci);landFx(e,ci===glw[0],S,mxg,sk(ci))}else sf()});{const q=S.snd||[];S.snd=[];const go=()=>q.forEach(f=>f());act.length?setTimeout(go,1300):go()}}
   pick.forEach((ci,q)=>{
    const it=items[ci],{r,k,v,b,score,sec}=it,cd=st.children[ci];if(it.nf){rolls++;release(0);return}const trr=tk[ci]||(ci===trI?trl:null),q0=trr||it,o=trr?{r:trr.r,k:trr.k,v:trr.v,b:trr.b,score:trr.score,...(trr.hc?{hc:1}:{})}:{r,k,v,b,score,...(it.hc?{hc:1}:{})};if(ADM)o.adm=1;
    if(n>1)cd.classList.add("pk");
@@ -1896,7 +1916,7 @@ try{["aeon","aev"].forEach(id=>{$(id).addEventListener("input",syncAE);$(id).add
 }catch(__e){console.error("[init-guard]",__e)}
 
 // ---------- Settings: music / sfx / auto delete toggles ----------
-let MUS=true,SFXON=true,MG=null,SG=null,MB=null,musTimer=null,chN=0,arN=0,chI=0;var PM={p:null,ready:false,loading:false,on:false,vol:0,last:-1},PX={p:null,ready:false,loading:false,on:false,vol:0},SD={on:false,cur:null};
+var AUM="all";let MUS=true,SFXON=true,MG=null,SG=null,MB=null,musTimer=null,chN=0,arN=0,chI=0;var PM={p:null,ready:false,loading:false,on:false,vol:0,last:-1},PX={p:null,ready:false,loading:false,on:false,vol:0},SD={on:false,cur:null};
 let CUTSKIP={normal:0,secret:0};
 // ---------- Exact RNG accept: a list of RNG values that are always accepted ----------
 try{{let L=[];try{L=(JSON.parse(localStorage.getItem("rngExact")||"[]")||[]).filter(n=>typeof n==="number"&&isFinite(n))}catch(e){}
@@ -1907,7 +1927,7 @@ try{{let L=[];try{L=(JSON.parse(localStorage.getItem("rngExact")||"[]")||[]).fil
  $("sxb").onclick=add;["keydown","keyup"].forEach(ev=>inp.addEventListener(ev,e=>{e.stopPropagation();if(ev==="keydown"&&e.key==="Enter")add()}));
  window.exactHit=(k,r)=>k<A.length&&L.some(x=>cen(x)===cen(r));draw()}
 }catch(__e){console.error("[init-guard]",__e)}const waitSecs=(isSecret,value)=>isSecret?(value>=1e303?16:value>=1e12?12:value>=404e6?6:4):(value>=1e18?16:value>=1e15?12:value>=1e12?8:value>=1e5?4:0);
-try{const q=JSON.parse(localStorage.getItem("rngSet")||"{}");if(q.mu===false)MUS=false;if(q.sf===false)SFXON=false;if(q.dn!=null)$("sdn").value=q.dn;if(q.ds!=null)$("sds").value=q.ds;if(q.de!=null)$("sde").value=q.de;if(q.dnh!=null)$("sdnh").value=q.dnh;if(q.dsh!=null)$("sdsh").value=q.dsh;if(q.cn!=null)$("scn").value=q.cn;if(q.cs!=null)$("scs").value=q.cs;if(q.st===false)$("sst").checked=false;if(q.mps===false)$("smps").checked=false;if(q.sq===false)$("seq").checked=false;if(q.ho===false)$("sho").checked=false;if(q.cd){$("scd").checked=true;window.NOCRY=true}if(q.ar===false)window.AUREP=false;if(q.mn!=null)$("smn").value=q.mn;if(q.ms!=null)$("sms").value=q.ms}catch(e){}try{syncAD();
+try{const q=JSON.parse(localStorage.getItem("rngSet")||"{}");if(q.mu===false)MUS=false;if(q.sf===false)SFXON=false;if(q.dn!=null)$("sdn").value=q.dn;if(q.ds!=null)$("sds").value=q.ds;if(q.de!=null)$("sde").value=q.de;if(q.dnh!=null)$("sdnh").value=q.dnh;if(q.dsh!=null)$("sdsh").value=q.dsh;if(q.cn!=null)$("scn").value=q.cn;if(q.cs!=null)$("scs").value=q.cs;if(q.st===false)$("sst").checked=false;if(q.mps===false)$("smps").checked=false;if(q.am==="mine"||q.am==="none"){AUM=q.am;$("saum").value=q.am}if(q.sq===false)$("seq").checked=false;if(q.ho===false)$("sho").checked=false;if(q.cd){$("scd").checked=true;window.NOCRY=true}if(q.ar===false)window.AUREP=false;if(q.mn!=null)$("smn").value=q.mn;if(q.ms!=null)$("sms").value=q.ms}catch(e){}try{syncAD();
 }catch(__e){console.error("[init-guard]",__e)}try{document.body.classList.toggle("noen",!$("sho").checked)}catch(e){}
 const syncCutSkip=()=>{for(const [id,key] of [["scn","normal"],["scs","secret"]]){const n=parseRng($(id).value.trim()||"0");$(id).classList.toggle("bad",!Number.isFinite(n));if(Number.isFinite(n))CUTSKIP[key]=n}};
 try{["scn","scs"].forEach(id=>{["input","change"].forEach(ev=>$(id).addEventListener(ev,()=>{syncCutSkip();saveSet()}));["keydown","keyup"].forEach(ev=>$(id).addEventListener(ev,e=>e.stopPropagation()))});
@@ -1930,7 +1950,7 @@ function musicTick(){if(!AC||!MG||!MUS||AC.state!=="running")return;const now=AC
  while(chN<now+3){const t=chN,ch=CH[chI++%CH.length];ch.forEach((n,i)=>pad(mf(n),t+i*.2,8));chN+=8}
  while(arN<now+3){if(Math.random()<.75)pluck(mf(PE[Math.random()*PE.length|0]),arN);arN+=.9+Math.random()*.7}}
 function musicStart(){ac();if(!musTimer)musTimer=setInterval(musicTick,400);musicTick()}
-let HIDR=false;const saveSet=()=>{if(window._noSave)return;try{localStorage.setItem("rngSet",JSON.stringify({mu:MUS,sf:SFXON,dn:$("sdn").value,ds:$("sds").value,de:$("sde").value,dnh:$("sdnh").value,dsh:$("sdsh").value,ho:$("sho").checked,cn:$("scn").value,cs:$("scs").value,st:$("sst").checked,mps:$("smps").checked,sq:$("seq").checked,cd:$("scd").checked,ar:window.AUREP!==false,mn:$("smn").value,ms:$("sms").value,sh:SHKSET,hr:HIDR}))}catch(e){}};
+let HIDR=false;const saveSet=()=>{if(window._noSave)return;try{localStorage.setItem("rngSet",JSON.stringify({mu:MUS,sf:SFXON,dn:$("sdn").value,ds:$("sds").value,de:$("sde").value,dnh:$("sdnh").value,dsh:$("sdsh").value,ho:$("sho").checked,cn:$("scn").value,cs:$("scs").value,st:$("sst").checked,mps:$("smps").checked,am:AUM,sq:$("seq").checked,cd:$("scd").checked,ar:window.AUREP!==false,mn:$("smn").value,ms:$("sms").value,sh:SHKSET,hr:HIDR}))}catch(e){}};
 const setHR=on=>{HIDR=on;$("svs").classList.toggle("hid",on);$("shr").value=on?"1":"0";saveSet()};try{$("shr").addEventListener("change",()=>setHR($("shr").value==="1"));
 }catch(__e){console.error("[init-guard]",__e)}try{["keydown","keyup"].forEach(ev=>$("shr").addEventListener(ev,e=>e.stopPropagation()));
 }catch(__e){console.error("[init-guard]",__e)}
@@ -1942,7 +1962,7 @@ try{$("smu").checked=MUS;
 }catch(__e){console.error("[init-guard]",__e)}
 try{$("smu").addEventListener("change",()=>{MUS=$("smu").checked;saveSet();if(MUS)musicStart();else if(MG)MG.gain.setTargetAtTime(0,AC.currentTime,.15)});
 }catch(__e){console.error("[init-guard]",__e)}
-try{$("smps").addEventListener("change",()=>saveSet())}catch(e){}try{$("sst").addEventListener("change",()=>saveSet());
+try{$("smps").addEventListener("change",()=>saveSet())}catch(e){}try{$("saum").addEventListener("change",()=>{AUM=$("saum").value;saveSet();if(AUM==="none"){try{if(songCur)songCur.pause()}catch(_){}}})}catch(e){}try{$("sst").addEventListener("change",()=>saveSet());
 }catch(__e){console.error("[init-guard]",__e)}try{$("scd").addEventListener("change",()=>{window.NOCRY=$("scd").checked;saveSet()});
 }catch(__e){console.error("[init-guard]",__e)}try{window.AUREP=window.AUREP!==false;
 }catch(__e){console.error("[init-guard]",__e)}try{$("arpb").checked=window.AUREP;
@@ -3516,7 +3536,7 @@ function aura(t,x,y,k,w,S0,sc=1,vv=-1){
 // ---------- Secret aura effects on the stickman ----------
 function secName(){return eq&&eq.k>=A.length?SEC[eq.k-A.length].n:""}
 /* DOND equipped: a sound plays in a loop from the aura for as long as it stays equipped (stops when unequipped or when the tab is hidden) */
-const DONDSND=(()=>{try{const a=new Audio("https://content-storage.voicemod.net/7e7fa6da35377776999cecf516cab07fa78404c32ad5619dbb70936cc932e54d");a.loop=true;a.preload="auto";a.volume=.6;return a}catch(_){return null}})();
+const DONDSND=null;/* DOND Voicemod sound removed */
 try{setInterval(()=>{if(!DONDSND)return;let on=false;try{on=secName()==="DOND"&&!document.hidden}catch(_){}
  if(on){if(DONDSND.paused){const p=DONDSND.play();if(p&&p.catch)p.catch(()=>{})}}/* the browser may need one tap first: it retries by itself */
  else if(!DONDSND.paused){DONDSND.pause();try{DONDSND.currentTime=0}catch(_){}}},400);
@@ -5509,7 +5529,7 @@ function fx4Leaf(tm,fr){
 // ---------- Sunken: water arches orbiting, watery aura, crest of water, ripples and bubbles; variants recolour ----------
 // ---------- SERENDIPITY: floating, angelic glow, leafy bush behind; every colour follows the variant ----------
 const ZONK_SND="https://content-storage.voicemod.net/1f3f07b7652d2eaee4622242e8c74f64600023c075174fd74ebe4ff4d2ed3ac9";let ZNK=null,ZNKT=0;
-function zonkSnd(on){/* ZONK equipped: its Voicemod sound plays on repeat; stops when unequipped, SFX off or the tab is hidden */
+function zonkSnd(on){return;/* ZONK Voicemod sound removed */ /* ZONK equipped: its Voicemod sound plays on repeat; stops when unequipped, SFX off or the tab is hidden */
  try{const want=on&&SFXON&&!document.hidden;
   if(!want){if(ZNK&&!ZNK.paused)ZNK.pause();if(ZNK)actDel(ZNK);return}
   if(!ZNK){ZNK=new Audio(ZONK_SND);ZNK.loop=true;ZNK.volume=1;ZNK.preload="auto"}
@@ -9452,7 +9472,7 @@ try{{window.trollSfx=()=>{try{ac();if(!AC||!SG)return;const x=AC,t0=x.currentTim
    o.connect(fl);fl.connect(g);g.connect(out);o.start(t0+at);o.stop(t0+at+d+.05)})}catch(e){}};
  window.trollReveal=(cd,real)=>{try{if(cd)cd._trollRevealed=true;const n2=card(real.k,real.r,real.v,real.score,true,real.hc);n2.dataset.l=1;if(cd.classList.contains("pk"))n2.classList.add("pk");if(cd.parentNode){cd.parentNode.replaceChild(n2,cd);freeCv(cd)};
   // the real aura is a mystery star: it must be opened here, otherwise the star stays closed and the aura is never shown
-  const sfx=()=>{try{ac();auraSfx(real.score/hcR(real),!!real.sec)}catch(_){}};
+  const sfx=()=>{try{ac();if(!auraSong(real))auraSfx(real.score/hcR(real),!!real.sec)}catch(_){}};
   if(n2._reveal){try{landFx(n2,false,null,real.score/hcR(real),false)}catch(_){try{n2._reveal()}catch(__){}}
    setTimeout(()=>{try{n2._reveal()}catch(_){}},1700);setTimeout(sfx,1300)}else sfx()}catch(e){try{const n3=card(real.k,real.r,real.v,real.score,false,real.hc);if(cd.parentNode)cd.parentNode.replaceChild(n3,cd)}catch(_){}}}}
 }catch(__e){console.error("[init-guard]",__e)}
@@ -9820,15 +9840,23 @@ function mpMsg(m){
 // ---- multiplayer aura sounds (Settings > "Multiplayer aura sounds"): the same switch controls sending MY aura sounds and hearing THEIRS ----
 const mpSfxOn=()=>{const c=document.getElementById("smps");return !c||c.checked};
 let mpSfxQ=[],mpSfxT=0,mpSfxLast=0,mpHearT=0;
-function mpAuraSfx(r,sec){// called by auraSfx for my own sounds; a bulk roll sends only its best sound, at most one message per 1.5 s
+function mpAuraSfx(r,sec,song){// called by auraSfx for my own sounds; a bulk roll sends only its best sound, at most one message per 1.5 s
  if(!MP.id||!mpSfxOn()||typeof r!=="number"||isNaN(r))return;
- mpSfxQ.push([r,sec?1:0]);
+ mpSfxQ.push([r,sec?1:0,song||""]);
  if(mpSfxT)return;
- mpSfxT=setTimeout(()=>{mpSfxT=0;const q=mpSfxQ;mpSfxQ=[];const n=Date.now();if(!q.length||n-mpSfxLast<1500||!MP.id||!mpSfxOn())return;mpSfxLast=n;let b=null;for(const x of q)if(!b||x[1]>b[1]||(x[1]===b[1]&&x[0]>b[0]))b=x;mpSend({t:"asfx",r:mpFin(b[0]),s:b[1]})},0)}
+ mpSfxT=setTimeout(()=>{mpSfxT=0;const q=mpSfxQ;mpSfxQ=[];const n=Date.now();if(!q.length||n-mpSfxLast<1500||!MP.id||!mpSfxOn())return;mpSfxLast=n;let b=null;for(const x of q)if(!b||x[1]>b[1]||(x[1]===b[1]&&x[0]>b[0]))b=x;mpSend({t:"asfx",r:mpFin(b[0]),s:b[1],a:b[2]||undefined})},0)}
 function mpHearAura(m,r){// a player in the room rolled an aura: play its sound here (my own SFX mute thresholds still apply)
- if(!r||!m||m.id===MP.id||!mpSfxOn()||typeof m.r!=="number"||isNaN(m.r))return;
+ if(!r||!m||m.id===MP.id||AUM!=="all"||typeof m.r!=="number"||isNaN(m.r))return;
  const n=Date.now();if(n-(r.asT||0)<1200||n-mpHearT<400)return;r.asT=mpHearT=n;
- try{ac();auraSfx(m.r,m.s===1,true)}catch(e){}}
+ try{ac();
+  /* aura with its own song: others hear it only while the player who rolled it is on MY screen */
+  if(typeof m.a==="string"&&AURA_SONGS[m.a]){
+   if(!SFXON||document.hidden)return;
+   const sx=r.x-cam.x,sy=r.y-cam.y;if(sx<0||sx>VW||sy<0||sy>(typeof VH==="number"?VH:1e9))return;
+   const f=AURA_SONGS[m.a];let a=songCache["mp:"+f];if(a===0)return;
+   if(!a){a=songCache["mp:"+f]=new Audio(f);a.preload="auto";a.addEventListener("error",()=>{songCache["mp:"+f]=0},{once:true})}
+   a.volume=SONG_VOL*.7;try{a.currentTime=0}catch(_){}const pr=a.play();if(pr&&pr.catch)pr.catch(()=>{});return}
+  auraSfx(m.r,m.s===1,true)}catch(e){}}
 function mpRoll(o){if(!o||!MP.id)return;try{const l=mpRareLine(MP.name,o,rolls);if(!l)return;mpSend({t:"roll",k:o.k,v:o.v,r:mpFin(o.r),score:mpFin(o.score),n:rolls});if(mpPubChat())mpFeed(l,1)}catch(e){}}
 // ---- per-frame: send my state, move / draw the others ----
 function mpNet(){
@@ -9940,9 +9968,19 @@ try{applyPerf();
 // Slow frames during a roll (and for 4 s after it) are ignored so a rare-roll spike can never lower the quality.
 var FCAP_T=0,FCAP_A=0;const FCAP_MS=1000/60;
 // Bootleg Lol: while this aura is equipped, a sound loops (follows the SFX switch)
-var YSND=null,YT=0;function youSnd(t){try{const on=!!eq&&secName()==="yourself."&&SFXON&&!document.hidden;if(on){if(!YSND){YSND=new Audio("https://content-storage.voicemod.net/dd822c35bf1c6a9ac95a7f2820e34b0b603c8f3f760ea9876535feb0efb9e537");YSND.loop=true;YSND.volume=.8;YSND.preload="auto"}if(YSND.paused&&t-YT>600){YT=t;const p=YSND.play();if(p&&p.catch)p.catch(()=>{})}}else if(YSND&&!YSND.paused){YSND.pause();YSND.currentTime=0}}catch(e){}}/* yourself.: "confronting yourself" sound loops while it is equipped (same pattern as Bootleg Lol) */
-var BLSND=null,BLT=0;function bootLolSnd(t){try{const on=!!eq&&secName()==="Bootleg Lol"&&SFXON&&!document.hidden;if(on){if(!BLSND){BLSND=new Audio("https://content-storage.voicemod.net/34e58cfffe926639dafb4b1c9f881e87e76b91e90e1dee131e4bf99cb7dea537");BLSND.loop=true;BLSND.volume=.7;BLSND.preload="auto"}if(BLSND.paused&&t-BLT>600){BLT=t;const p=BLSND.play();if(p&&p.catch)p.catch(()=>{})}}else if(BLSND&&!BLSND.paused){BLSND.pause();BLSND.currentTime=0}}catch(e){}}
-function loop(t){if(FCAP_T){FCAP_A+=t-FCAP_T}FCAP_T=t;if(FCAP_A<FCAP_MS-1.5&&LT){requestAnimationFrame(loop);return}FCAP_A=Math.min(FCAP_A-FCAP_MS,FCAP_MS);if(FCAP_A<0)FCAP_A=0;/* max 60 FPS */step();draw();bootLolSnd(t);youSnd(t);
+var YSND=null,YT=0;function youSnd(t){try{const on=!!eq&&secName()==="yourself."&&SFXON&&AUM!=="none"&&!document.hidden;if(on){if(!YSND){YSND=new Audio("https://content-storage.voicemod.net/dd822c35bf1c6a9ac95a7f2820e34b0b603c8f3f760ea9876535feb0efb9e537");YSND.loop=true;YSND.volume=.8;YSND.preload="auto"}if(YSND.paused&&t-YT>600){YT=t;const p=YSND.play();if(p&&p.catch)p.catch(()=>{})}}else if(YSND&&!YSND.paused){YSND.pause();YSND.currentTime=0}}catch(e){}}/* yourself.: "confronting yourself" sound loops while it is equipped (same pattern as Bootleg Lol) */
+var BLSND=null,BLT=0;function bootLolSnd(t){try{const _sf=AURA_SONGS["Bootleg Lol"],_sl=_sf&&SLP[_sf];const on=!(_sf&&!(_sl&&_sl.err))&&!!eq&&secName()==="Bootleg Lol"&&SFXON&&AUM!=="none"&&!document.hidden;if(on){if(!BLSND){BLSND=new Audio("https://content-storage.voicemod.net/34e58cfffe926639dafb4b1c9f881e87e76b91e90e1dee131e4bf99cb7dea537");BLSND.loop=true;BLSND.volume=.7;BLSND.preload="auto"}if(BLSND.paused&&t-BLT>600){BLT=t;const p=BLSND.play();if(p&&p.catch)p.catch(()=>{})}}else if(BLSND&&!BLSND.paused){BLSND.pause();BLSND.currentTime=0}}catch(e){}}
+var SLP={};
+function songLoop(t){try{
+ const want={};
+ if(SFXON&&AUM!=="none"&&!document.hidden){
+  const f=AURA_SONGS[secName()];if(f)want[f]=.8;
+  if(AUM==="all"&&MP.id)for(const r of MP.players.values()){const e=r.eq;if(!e||e.k<A.length||!SEC[e.k-A.length])continue;const f2=AURA_SONGS[SEC[e.k-A.length].n];if(!f2||want[f2]!=null)continue;const sx=r.x-cam.x,sy=r.y-cam.y;if(sx>=0&&sx<=VW&&sy>=0&&sy<=VH)want[f2]=.5}}
+ for(const f in SLP)if(want[f]==null){const o=SLP[f];if(!o.a.paused){o.a.pause();try{o.a.currentTime=0}catch(_){}}}
+ for(const f in want){let o=SLP[f];if(!o){const a=new Audio(f);a.loop=true;a.preload="auto";o=SLP[f]={a,err:false,T:0};a.addEventListener("error",()=>{o.err=true})}
+  if(o.err)continue;o.a.volume=want[f];if(o.a.paused&&t-o.T>600){o.T=t;const p=o.a.play();if(p&&p.catch)p.catch(()=>{})}}
+}catch(e){}}
+function loop(t){if(FCAP_T){FCAP_A+=t-FCAP_T}FCAP_T=t;if(FCAP_A<FCAP_MS-1.5&&LT){requestAnimationFrame(loop);return}FCAP_A=Math.min(FCAP_A-FCAP_MS,FCAP_MS);if(FCAP_A<0)FCAP_A=0;/* max 60 FPS */step();draw();bootLolSnd(t);youSnd(t);songLoop(t);
  if(LT&&!document.hidden){const d=t-LT;
   if(typeof busy!=="undefined"&&busy)GRACE=t+4000;
   if(d<250&&t>GRACE){LE+=(Math.min(d,100)-LE)*.06;LS++;
