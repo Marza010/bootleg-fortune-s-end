@@ -9993,11 +9993,11 @@ function songRateOf(e,zc){try{if(!e||e.v==null||e.v<0||!V[e.v])return 1;const n=
 function songLoop(t){try{
  const want={};
  if(SFXON&&AUM!=="none"&&!document.hidden){
-  const f=AURA_SONGS[eq?auraNm(eq.k):""];if(f&&!window._idxSongOn)want[f]={v:.8,r:songRateOf(eq,ZC)};
+  const f=AURA_SONGS[eq?auraNm(eq.k):""];if(f)want[f]={v:window._idxSongOn?0:.8,r:songRateOf(eq,ZC)};/* while an Index preview plays, MY equipped song keeps running (never stops, never restarts) but is muted for me */
   if(AUM==="all"&&MP.id)for(const r of MP.players.values()){const e=r.eq;if(!e)continue;const f2=AURA_SONGS[auraNm(e.k)];if(!f2||want[f2]!=null)continue;const sx=r.x-cam.x,sy=r.y-cam.y;if(sx>=0&&sx<=VW&&sy>=0&&sy<=VH)want[f2]={v:.5,r:songRateOf(e,r.zc)}}}
  for(const f in SLP)if(want[f]==null){const o=SLP[f];if(!o.a.paused){o.a.pause();try{o.a.currentTime=0}catch(_){}}}
  for(const f in want){if(songOk(f)!==1)continue;let o=SLP[f];if(!o){const a=new Audio(f);a.loop=true;a.preload="auto";o=SLP[f]={a,err:false,T:0};a.addEventListener("error",()=>{o.err=true})}
-  if(o.err)continue;o.a.volume=want[f].v;o.a.preservesPitch=false;o.a.mozPreservesPitch=false;o.a.webkitPreservesPitch=false;{const rt=Math.max(.25,Math.min(4,want[f].r));if(Math.abs(o.a.playbackRate-rt)>.005)o.a.playbackRate=rt}if(o.a.paused&&t-o.T>600){o.T=t;const p=o.a.play();if(p&&p.catch)p.catch(()=>{})}}
+  if(o.err)continue;o.a.volume=want[f].v;o.a.muted=want[f].v===0;o.a.preservesPitch=false;o.a.mozPreservesPitch=false;o.a.webkitPreservesPitch=false;{const rt=Math.max(.25,Math.min(4,want[f].r));if(Math.abs(o.a.playbackRate-rt)>.005)o.a.playbackRate=rt}if(o.a.paused&&t-o.T>600){o.T=t;const p=o.a.play();if(p&&p.catch)p.catch(()=>{})}}
 }catch(e){}}
 function loop(t){if(FCAP_T){FCAP_A+=t-FCAP_T}FCAP_T=t;if(FCAP_A<FCAP_MS-1.5&&LT){requestAnimationFrame(loop);return}FCAP_A=Math.min(FCAP_A-FCAP_MS,FCAP_MS);if(FCAP_A<0)FCAP_A=0;/* max 60 FPS */step();draw();bootLolSnd(t);youSnd(t);songLoop(t);
  if(LT&&!document.hidden){const d=t-LT;
