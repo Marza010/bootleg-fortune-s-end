@@ -448,6 +448,8 @@ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:gr
 <style>.pn.show{z-index:90!important}#dt{z-index:95!important}#toast{z-index:99!important}</style>
 <link rel="stylesheet" media="print" href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@1,900&display=swap" onload="this.media='all';document.fonts.load('italic bold 20px Merriweather').then(()=>window.updFont&&updFont())">
 <link rel="stylesheet" media="print" href="https://fonts.googleapis.com/css2?family=Metamorphous&display=swap" onload="this.media='all';document.fonts.load('20px Metamorphous').then(()=>window.updFont&&updFont())">
+
+<style>.serials-disabled .snb{display:none!important}</style>
 </head>
 <body>
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
@@ -9480,6 +9482,7 @@ function mpName(r,tm){
 }
 if(/[?&]stanza=/.test(location.search)||!mpLs("rngMPoff"))setTimeout(mpConnect,900);// silent connection for global features
 // ===== SERIALS: your serial = how many of that aura + variant have been rolled globally when you rolled it (server counter while online, local counter offline) =====
+const SN_ENABLED=false;try{document.documentElement.classList.add("serials-disabled")}catch(_){}/* Temporarily disabled: serial system is preserved but hidden and cannot grant serials. */
 const SN={loc:{},pend:new Map(),q:[],rid:1};
 try{SN.loc=JSON.parse(localStorage.getItem("rngSerials")||"{}")||{}}catch(e){}
 const SNA={by:new Map()};/* admin side: remote inventories received, per player id */
@@ -9490,16 +9493,16 @@ window.snaRemote=(m,sid)=>{try{const p=String(m).split("|"),c=p[0],me=MP.id;if(m
  else if(c==="\u00a7sis"){if(+p[1]!==me)return;const idx=+p[2],k=+p[3],v=+p[4],n=Math.floor(+p[5]);if(!(Number.isInteger(k)&&Number.isInteger(v)&&n>=0&&n<=1e12))return;let o=inv[idx];if(!(o&&o.k===k&&o.v===v))o=inv.find(x=>x.k===k&&x.v===v&&x.sn!==n);if(!o)return;o.sn=n;try{updSoon()}catch(_){}try{saveSoon()}catch(_){}try{toast("Admin set the serial of "+D[k]+" to #"+n)}catch(_){}}
 }catch(e){}};
 const SNV=false;/* false = ONE counter per aura (4th Guardian = #4, whatever the variant); true = one counter per aura+variant */
-function snOk(o){return !!o&&Number.isInteger(o.sn)&&o.sn>=0}
+function snOk(o){return !!SN_ENABLED&&!!o&&Number.isInteger(o.sn)&&o.sn>=0}
 function snDone(o){try{window.dcFlush&&window.dcFlush(o,1)}catch(_){}}/* serial known: the pending Discord message can go out with it */
 function snLocal(o){const key=o.hc?"h"+o.k:(SNV?o.k+":"+o.v:String(o.k));SN.loc[key]=(SN.loc[key]||0)+1;o.sn=SN.loc[key];try{localStorage.setItem("rngSerials",JSON.stringify(SN.loc))}catch(e){}snDone(o)}
-function snRoll(o,adm){if(!o)return;
+function snRoll(o,adm){if(!o)return;if(!SN_ENABLED){o.sn=undefined;snDone(o);return}
  if(adm||o.adm){o.sn=0;snDone(o);return}o.sn=-1;// admin / luck-boosted: serial 0, never counted in the global or local serial counters
  if(!o.hc&&MP.id&&MP.ws&&MP.ws.readyState===1){const rid=SN.rid++;SN.pend.set(rid,{o,t:performance.now()});SN.q.push({rid,k:o.k,v:SNV?o.v:-1});snFlush()}else if(o.hc)snLocal(o);else{const rid=SN.rid++;SN.pend.set(rid,{o,t:performance.now()});SN.q.push({rid,k:o.k,v:SNV?o.v:-1})}/* not in the public server: serial stays empty until you (re)join it */}
-function snFlush(){if(!SN.q.length||!MP.ws||MP.ws.readyState!==1)return;mpSend({t:"serial",items:SN.q.splice(0,40)});if(SN.q.length)setTimeout(snFlush,250)}
-function snGot(items){if(!Array.isArray(items))return;for(const it of items){const p=SN.pend.get(it.rid);if(p&&Number.isInteger(it.sn)&&it.sn>0){p.o.sn=it.sn;SN.pend.delete(it.rid);snDone(p.o)}}try{updSoon()}catch(_){}}
+function snFlush(){if(!SN_ENABLED||!SN.q.length||!MP.ws||MP.ws.readyState!==1)return;mpSend({t:"serial",items:SN.q.splice(0,40)});if(SN.q.length)setTimeout(snFlush,250)}
+function snGot(items){if(!SN_ENABLED||!Array.isArray(items))return;for(const it of items){const p=SN.pend.get(it.rid);if(p&&Number.isInteger(it.sn)&&it.sn>0){p.o.sn=it.sn;SN.pend.delete(it.rid);snDone(p.o)}}try{updSoon()}catch(_){}}
 function snFail(){SN.q.length=0;for(const [rid,p] of SN.pend)SN.q.push({rid,k:p.o.k,v:SNV?p.o.v:-1})}/* connection lost: keep the rolls waiting, they get their serial when you re-enter the public server */
-function snResync(){/* on (re)join: every aura rolled while out (sn=-1) asks for its serial now; old auras (no sn) stay without */const have=new Set([...SN.pend.values()].map(p=>p.o));for(const o of inv){if(o&&o.sn===-1&&!o.hc&&!o.adm&&!have.has(o)){const rid=SN.rid++;SN.pend.set(rid,{o,t:0});SN.q.push({rid,k:o.k,v:SNV?o.v:-1});have.add(o)}}snFlush()}// connection lost: pending rolls get a local serial
+function snResync(){if(!SN_ENABLED)return;/* on (re)join: every aura rolled while out (sn=-1) asks for its serial now; old auras (no sn) stay without */const have=new Set([...SN.pend.values()].map(p=>p.o));for(const o of inv){if(o&&o.sn===-1&&!o.hc&&!o.adm&&!have.has(o)){const rid=SN.rid++;SN.pend.set(rid,{o,t:0});SN.q.push({rid,k:o.k,v:SNV?o.v:-1});have.add(o)}}snFlush()}// connection lost: pending rolls get a local serial
 function snStyle(n){return n<2?{f:"#000000",k:1}:n<10?{f:"#a855f7"}:n<100?{f:"#3b82f6"}:n<1e3?{f:"#ef4444"}:n<1e4?{f:"#f97316"}:n<1e5?{f:"#facc15"}:{f:"#22c55e"}}
 function snBadge(o){// same look as the serial tag of the equipped aura (serialTag): colour by serial, dark outline, gradient fill
  const st=snStyle(o.sn),tx="{#"+o.sn.toLocaleString("en-US")+"}",d=Math.max(2,devicePixelRatio||1),c=document.createElement("canvas"),x=c.getContext("2d"),F="bold 11px system-ui";
@@ -9926,7 +9929,7 @@ window.giftOffer=(m,r)=>{const g=gOk(m);if(!g||GQ.length>=5)return;GQ.push({g,fr
 
 // admin panel section: Serials (open my inventory or another player's: the ONLY thing you can change there is the serial of an aura)
 {const AM=document.getElementById("adm"),C=AM.querySelector(".adc");
- C.insertAdjacentHTML("beforeend",'<h4>Serials</h4><div class="adr"><select class="sat"></select><button type="button" class="sao">Open inventory</button></div><div class="sai" style="display:none"><div class="adr" style="margin-top:6px"><input type="search" class="saq" placeholder="Search aura..." autocomplete="off" spellcheck="false"><button type="button" class="g san">Load more</button></div><div class="sas" style="font:12px system-ui;opacity:.85;margin-top:4px"></div><div class="sal" style="max-height:280px;overflow:auto;margin-top:6px"></div></div><div style="font:12px system-ui;opacity:.85;margin-top:4px">Here you can only change serials. #0 = black, not counted. Everything rolled or given from this panel is always #0.</div>');
+ if(!SN_ENABLED){/* serial admin UI temporarily hidden; implementation retained below */}else C.insertAdjacentHTML("beforeend",'<h4>Serials</h4><div class="adr"><select class="sat"></select><button type="button" class="sao">Open inventory</button></div><div class="sai" style="display:none"><div class="adr" style="margin-top:6px"><input type="search" class="saq" placeholder="Search aura..." autocomplete="off" spellcheck="false"><button type="button" class="g san">Load more</button></div><div class="sas" style="font:12px system-ui;opacity:.85;margin-top:4px"></div><div class="sal" style="max-height:280px;overflow:auto;margin-top:6px"></div></div><div style="font:12px system-ui;opacity:.85;margin-top:4px">Here you can only change serials. #0 = black, not counted. Everything rolled or given from this panel is always #0.</div>');
  const tsel=C.querySelector(".sat"),box=C.querySelector(".sai"),qin=C.querySelector(".saq"),lst=C.querySelector(".sal"),st=C.querySelector(".sas"),more=C.querySelector(".san");
  let tk="",open=null;/* open = "me" or the id of the player whose inventory is shown */
  const fillT=()=>{const ps=[...MP.players.values()],key=ps.map(p=>p.id+":"+p.name).join("|");if(key===tk&&tsel.options.length)return;tk=key;const cur=tsel.value;tsel.innerHTML="";const add=(v,t)=>{const o=document.createElement("option");o.value=v;o.textContent=t;tsel.appendChild(o)};add("me","Me (this device)");ps.forEach(p=>add(String(p.id),p.name));if([...tsel.options].some(o=>o.value===cur))tsel.value=cur};
