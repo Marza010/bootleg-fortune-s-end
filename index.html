@@ -1518,8 +1518,8 @@ function auraSong(o){// songs now loop while the aura is EQUIPPED (see songLoop)
   songCur=a;try{mpAuraSfx(o.score/hcR(o),true,SEC[o.k-A.length].n)}catch(_){}
   return true
  }catch(e){return false}}
-function auraSfx(r,sec,rem){if(!rem)try{mpAuraSfx(r,sec)}catch(_){}if(AUM==="none")return;if(!AC||!SG)return;if(r<(sec?MUTESFX.secret:MUTESFX.normal))return;sfxQ.push([r,sec]);if(!sfxQT)sfxQT=setTimeout(sfxFlush,0)}
-function auraSfxNow(r,sec){if(!AC||!SG)return;if(r<(sec?MUTESFX.secret:MUTESFX.normal))return;if(sec&&r>=1e12){starWav();return}if(sec&&r>=404e6){midWav();return}if(sec&&r<404e6){wavPlay(r,sec);return}if(sec&&starPlay(r,sec))return;auraSfxProc(r,sec);if(!sec)qdSfx(r)}
+function auraSfx(r,sec,rem){if(!rem)try{mpAuraSfx(r,sec)}catch(_){}if(window._idxSongOn)return;if(AUM==="none")return;if(!AC||!SG)return;if(r<(sec?MUTESFX.secret:MUTESFX.normal))return;sfxQ.push([r,sec]);if(!sfxQT)sfxQT=setTimeout(sfxFlush,0)}
+function auraSfxNow(r,sec){if(window._idxSongOn)return;if(!AC||!SG)return;if(r<(sec?MUTESFX.secret:MUTESFX.normal))return;if(sec&&r>=1e12){starWav();return}if(sec&&r>=404e6){midWav();return}if(sec&&r<404e6){wavPlay(r,sec);return}if(sec&&starPlay(r,sec))return;auraSfxProc(r,sec);if(!sec)qdSfx(r)}
 function auraSfxProc(r,sec){
  if(!AC||!SG)return;if(r<(sec?MUTESFX.secret:MUTESFX.normal))return;// SFX mute settings: auras below the chosen RNG (secrets: SRNG) stay silent
  let n=-1,lv;
@@ -1937,11 +1937,11 @@ let MUTESFX={normal:0,secret:0};const syncMuteSfx=()=>{for(const [id,key] of [["
 try{["smn","sms"].forEach(id=>{["input","change"].forEach(ev=>$(id).addEventListener(ev,()=>{syncMuteSfx();saveSet()}));["keydown","keyup"].forEach(ev=>$(id).addEventListener(ev,e=>e.stopPropagation()))});
 }catch(__e){console.error("[init-guard]",__e)}try{syncMuteSfx();
 }catch(__e){console.error("[init-guard]",__e)}
-function audioInit(){if(!AC||MG){if(MG){MG.gain.value=MUS&&!PM.on&&!PX.on&&!SD.on?.55:0;SG.gain.value=SFXON?1:0}return}
+function audioInit(){if(!AC||MG){if(MG){MG.gain.value=MUS&&!PM.on&&!PX.on&&!SD.on&&!window._idxSongOn?.55:0;SG.gain.value=SFXON&&!window._idxSongOn?1:0}return}
  MG=AC.createGain();SG=AC.createGain();MB=AC.createGain();MG.connect(AC.destination);SG.connect(AC.destination);
  const dl=AC.createDelay(1),fb=AC.createGain(),lp=AC.createBiquadFilter();dl.delayTime.value=.45;fb.gain.value=.4;lp.type="lowpass";lp.frequency.value=1600;
  MB.connect(MG);MB.connect(dl);dl.connect(lp);lp.connect(fb);fb.connect(dl);lp.connect(MG);
- MG.gain.value=MUS&&!PM.on&&!PX.on&&!SD.on?.55:0;SG.gain.value=SFXON?1:0}
+ MG.gain.value=MUS&&!PM.on&&!PX.on&&!SD.on&&!window._idxSongOn?.55:0;SG.gain.value=SFXON&&!window._idxSongOn?1:0}
 const mf=n=>440*Math.pow(2,(n-69)/12);
 const CH=[[48,55,59,64],[45,52,55,60],[41,53,57,64],[43,55,59,62]],PE=[72,74,76,79,81,84,76,79];
 function pad(f,t,d){[0,6].forEach(dt=>{const o=AC.createOscillator(),g=AC.createGain();o.type="sine";o.frequency.value=f;o.detune.value=dt;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.03,t+2.6);g.gain.linearRampToValueAtTime(.03,t+d-.5);g.gain.linearRampToValueAtTime(0,t+d+1.8);o.connect(g);g.connect(MB);o.start(t);o.stop(t+d+1.9)})}
@@ -9496,7 +9496,7 @@ function starPrep(){wavPrep();scPrep();SFXT.forEach(o=>{if(o.loading||o.err||loc
 // several sounds can play at the same time: ACT holds every active source (YouTube/SoundCloud tracks and Voicemod clones); the music stays ducked until all of them are done
 const ACT=new Set();
 function actAdd(k){ACT.add(k);SD.on=true;if(MG&&AC)MG.gain.setTargetAtTime(0,AC.currentTime,.1)}
-function actDel(k,fast){ACT.delete(k);if(!ACT.size){SD.on=false;if(MG&&AC)MG.gain.setTargetAtTime(MUS&&!PM.on&&!PX.on?.55:0,AC.currentTime,fast?.2:.4)}}
+function actDel(k,fast){ACT.delete(k);if(!ACT.size){SD.on=false;if(MG&&AC)MG.gain.setTargetAtTime(MUS&&!PM.on&&!PX.on&&!window._idxSongOn?.55:0,AC.currentTime,fast?.2:.4)}}
 function starStop(now,o){
  if(!o){[...ACT].forEach(k=>{if(k.p)starStop(now,k);else{try{k.pause()}catch(e){}actDel(k)}});if(!ACT.size)SD.on=false;return}
  if(!o.act)return;clearTimeout(o.tm);clearInterval(o.iv);
@@ -9521,14 +9521,14 @@ const SFX_WAV="secret.mp3",SW={a:null,ready:false,err:false};
 function wavPrep(){if(SW.a||navigator.onLine===false)return;try{const a=new Audio();a.preload="auto";a.addEventListener("canplaythrough",()=>{SW.ready=true});a.addEventListener("error",()=>{SW.ready=false;SW.a=null});a.src=SFX_WAV;a.load();SW.a=a}catch(e){SW.a=null}}
 function wavPlay(r,sec){// secrets below 404M: ONLY the link sound; each secret gets its own Audio, so several can overlap (silent if the link can't play)
  if(!SW.a)wavPrep();
- if(!SFXON||!SW.a)return true;
+ if(!SFXON||!SW.a||window._idxSongOn)return true;
  try{const a=new Audio(SFX_WAV),rm=()=>actDel(a);a.volume=1;a.addEventListener("ended",rm);a.addEventListener("error",rm);actAdd(a);const p=a.play();if(p&&p.catch)p.catch(rm);return true}catch(e){return true}}
 // Secrets 404M - 999,999,999,999 SRNG: embedded "Call of We Many" SFX (credits to Arc and the devs for the sound); each find gets its own Audio so several can overlap
 const MID_WAV="cowm.mp3";
-function midWav(){if(!SFXON)return;try{const a=new Audio(MID_WAV),rm=()=>actDel(a);a.volume=1;a.addEventListener("ended",rm);a.addEventListener("error",rm);actAdd(a);const p=a.play();if(p&&p.catch)p.catch(rm)}catch(e){}}
+function midWav(){if(!SFXON||window._idxSongOn)return;try{const a=new Audio(MID_WAV),rm=()=>actDel(a);a.volume=1;a.addEventListener("ended",rm);a.addEventListener("error",rm);actAdd(a);const p=a.play();if(p&&p.catch)p.catch(rm)}catch(e){}}
 // 1T+ secrets: Voicemod "Undertale Unused OST Star" clip (silent if the link can't play)
 const STAR_WAV="cotv.mp3";
-function starWav(){if(!SFXON)return;try{const a=new Audio(STAR_WAV),rm=()=>actDel(a);a.volume=1;a.addEventListener("ended",rm);a.addEventListener("error",rm);actAdd(a);const p=a.play();if(p&&p.catch)p.catch(rm)}catch(e){}}
+function starWav(){if(!SFXON||window._idxSongOn)return;try{const a=new Audio(STAR_WAV),rm=()=>actDel(a);a.volume=1;a.addEventListener("ended",rm);a.addEventListener("error",rm);actAdd(a);const p=a.play();if(p&&p.catch)p.catch(rm)}catch(e){}}
 // ===== ONLINE MULTIPLAYER (needs mp server: node server.js). Other players are drawn with their equipped aura, name and chat bubbles. =====
 const MP={ws:null,id:null,want:false,tries:0,room:"lobby",name:"",url:"",auto:false,players:new Map(),lastSend:0,lastBeat:0,eqKey:"",lastSt:"",rt:0};
 try{const q=JSON.parse(localStorage.getItem("rngMP")||"{}");MP.name=q.name||"";MP.room=q.room||"lobby";MP.url=q.url||"";MP.auto=!!q.auto}catch(e){}
@@ -9968,36 +9968,52 @@ try{applyPerf();
 // Slow frames during a roll (and for 4 s after it) are ignored so a rare-roll spike can never lower the quality.
 var FCAP_T=0,FCAP_A=0;const FCAP_MS=1000/60;
 // Bootleg Lol: while this aura is equipped, a sound loops (follows the SFX switch)
-var YSND=null,YT=0;function youSnd(t){try{const on=!!eq&&secName()==="yourself."&&SFXON&&AUM!=="none"&&!document.hidden;if(on){if(!YSND){YSND=new Audio("https://content-storage.voicemod.net/dd822c35bf1c6a9ac95a7f2820e34b0b603c8f3f760ea9876535feb0efb9e537");YSND.loop=true;YSND.volume=.8;YSND.preload="auto"}if(YSND.paused&&t-YT>600){YT=t;const p=YSND.play();if(p&&p.catch)p.catch(()=>{})}}else if(YSND&&!YSND.paused){YSND.pause();YSND.currentTime=0}}catch(e){}}/* yourself.: "confronting yourself" sound loops while it is equipped (same pattern as Bootleg Lol) */
-var BLSND=null,BLT=0;function bootLolSnd(t){try{const _sf=AURA_SONGS["Bootleg Lol"],_sl=_sf&&SLP[_sf];const on=!(_sf&&SOK[_sf]!==0&&!(_sl&&_sl.err))&&!!eq&&secName()==="Bootleg Lol"&&SFXON&&AUM!=="none"&&!document.hidden;if(on){if(!BLSND){BLSND=new Audio("https://content-storage.voicemod.net/34e58cfffe926639dafb4b1c9f881e87e76b91e90e1dee131e4bf99cb7dea537");BLSND.loop=true;BLSND.volume=.7;BLSND.preload="auto"}if(BLSND.paused&&t-BLT>600){BLT=t;const p=BLSND.play();if(p&&p.catch)p.catch(()=>{})}}else if(BLSND&&!BLSND.paused){BLSND.pause();BLSND.currentTime=0}}catch(e){}}
+var YSND=null,YT=0;function youSnd(t){try{const on=!!eq&&secName()==="yourself."&&SFXON&&AUM!=="none"&&!document.hidden&&!window._idxSongOn;if(on){if(!YSND){YSND=new Audio("https://content-storage.voicemod.net/dd822c35bf1c6a9ac95a7f2820e34b0b603c8f3f760ea9876535feb0efb9e537");YSND.loop=true;YSND.volume=.8;YSND.preload="auto"}if(YSND.paused&&t-YT>600){YT=t;const p=YSND.play();if(p&&p.catch)p.catch(()=>{})}}else if(YSND&&!YSND.paused){YSND.pause();YSND.currentTime=0}}catch(e){}}/* yourself.: "confronting yourself" sound loops while it is equipped (same pattern as Bootleg Lol) */
+var BLSND=null,BLT=0;function bootLolSnd(t){try{const _sf=AURA_SONGS["Bootleg Lol"],_sl=_sf&&SLP[_sf];const on=!(_sf&&SOK[_sf]!==0&&!(_sl&&_sl.err))&&!!eq&&secName()==="Bootleg Lol"&&SFXON&&AUM!=="none"&&!document.hidden&&!window._idxSongOn;if(on){if(!BLSND){BLSND=new Audio("https://content-storage.voicemod.net/34e58cfffe926639dafb4b1c9f881e87e76b91e90e1dee131e4bf99cb7dea537");BLSND.loop=true;BLSND.volume=.7;BLSND.preload="auto"}if(BLSND.paused&&t-BLT>600){BLT=t;const p=BLSND.play();if(p&&p.catch)p.catch(()=>{})}}else if(BLSND&&!BLSND.paused){BLSND.pause();BLSND.currentTime=0}}catch(e){}}
 const auraNm=k=>k==null||k<0?"":(k<A.length?(A[k]&&A[k][0])||"":(SEC[k-A.length]&&SEC[k-A.length].n)||"");
 var SOK={};/* song file check: 1 = exists and is audio, 0 = missing (aura stays silent everywhere), undefined = still checking */
 function songOk(f){if(SOK[f]!==undefined)return SOK[f];SOK[f]=undefined;if(!songOk._p)songOk._p={};if(songOk._p[f])return undefined;songOk._p[f]=1;
  try{fetch(f,{method:"GET",headers:{Range:"bytes=0-0"},cache:"force-cache"}).then(r=>{const ct=(r.headers.get("content-type")||"").toLowerCase();SOK[f]=(r.ok||r.status===206)&&!/text\/html/.test(ct)?1:0;try{r.body&&r.body.cancel()}catch(_){}}).catch(()=>{SOK[f]=1})}catch(_){SOK[f]=1}
  return undefined}
-var SLP={},IDXS={a:null,f:"",iv:0};
+var SLP={},IDXS={a:null,f:"",iv:0,o:null},SURL={},SOKT={};
+/* where a song file is looked for: as written, then Songs/ and songs/ folders, then with a capital first letter (a wrong name/folder was the reason some songs never played) */
+function songCands(f){const b=String(f).replace(/^\.?\//,""),cap=b.charAt(0).toUpperCase()+b.slice(1),c=[f];[ "Songs/"+b,"songs/"+b,cap,"Songs/"+cap,"songs/"+cap].forEach(x=>{if(c.indexOf(x)<0)c.push(x)});return c}
+/* looping Audio of a song. No pre-check any more (it could fail and silence the song): the Audio itself tries the next place if the file isn't found; o.err is set only when ALL places failed */
+function songMk(f,o){const c=songCands(f);let i=Math.max(0,c.indexOf(SURL[f]));const a=new Audio();a.loop=true;a.preload="auto";
+ a.addEventListener("error",()=>{if(i+1<c.length){i++;a.src=c[i];if(a._on!==false){try{const p=a.play();if(p&&p.catch)p.catch(()=>{})}catch(_){}}return}SOK[f]=0;SOKT[f]=Date.now();if(o){o.err=true;if(o.idx){try{toast("Song not found: "+f+" (also tried Songs/"+f+")")}catch(_){}}}});
+ a.addEventListener("loadeddata",()=>{SURL[f]=c[i];SOK[f]=1;if(o)o.err=false});
+ a.src=c[i];return a}
+/* Index: while a song of the Index plays EVERYTHING else is silent (synth sfx, roll sounds, link sounds, the other songs, loops, music) */
+function idxMute(on){try{
+ if(AC&&MG&&SG){const t=AC.currentTime;if(on){MG.gain.cancelScheduledValues(t);SG.gain.cancelScheduledValues(t);MG.gain.setValueAtTime(0,t);SG.gain.setValueAtTime(0,t)}else audioInit()}
+ if(typeof ACT!=="undefined")ACT.forEach(k=>{try{if(typeof HTMLMediaElement!=="undefined"&&k instanceof HTMLMediaElement)k.muted=!!on;else if(k&&k.p&&k.p.setVolume&&on)k.p.setVolume(0)}catch(_){}});
+ if(on){try{if(typeof YSND!=="undefined"&&YSND&&!YSND.paused){YSND.pause();YSND.currentTime=0}}catch(_){}try{if(typeof BLSND!=="undefined"&&BLSND&&!BLSND.paused){BLSND.pause();BLSND.currentTime=0}}catch(_){}}
+}catch(_){}}
 /* Index: opening the info of an aura that has a song (even locked) plays it, with the speed/pitch of the variant selected in the Index (Unorthodox sweeps 0.3-1.5 on its own) */
-function idxSongStop(){try{clearInterval(IDXS.iv);IDXS.iv=0;if(IDXS.a){IDXS.a.pause();try{IDXS.a.currentTime=0}catch(_){}}}catch(_){}window._idxSongOn=false}
-function idxSong(name,vs){idxSongStop();try{const f=AURA_SONGS[name];if(!f||!SFXON||AUM==="none")return;if(songOk(f)===0)return;if(songOk(f)===undefined){setTimeout(()=>{if(window._xdOpen&&songOk(f)===1)idxSong(name,vs)},400);return}
- if(!IDXS.a||IDXS.f!==f){if(IDXS.a)try{IDXS.a.pause()}catch(_){}IDXS.a=new Audio(f);IDXS.a.loop=true;IDXS.a.preload="auto";IDXS.f=f}
- const a=IDXS.a,vn=vs>=0&&V[vs]?vname(vs):"";
+function idxSongStop(){const was=window._idxSongOn;try{clearInterval(IDXS.iv);IDXS.iv=0;if(IDXS.a){IDXS.a._on=false;IDXS.a.pause();try{IDXS.a.currentTime=0}catch(_){}}}catch(_){}window._idxSongOn=false;if(was)idxMute(false)}
+function idxSong(name,vs){idxSongStop();try{const f=AURA_SONGS[name];if(!f||!SFXON||AUM==="none")return;
+ if(SOK[f]===0&&Date.now()-(SOKT[f]||0)<20000){try{toast("Song not found: "+f)}catch(_){}return}
+ if(!IDXS.a||IDXS.f!==f||(IDXS.o&&IDXS.o.err)){if(IDXS.a)try{IDXS.a._on=false;IDXS.a.pause()}catch(_){}const o={err:false,idx:1};IDXS.o=o;IDXS.a=songMk(f,o);IDXS.f=f}
+ const a=IDXS.a,vn=vs>=0&&V[vs]?vname(vs):"";a._on=true;
  const rate=()=>{if(vn==="unorthodox"){const z=Math.pow(2,-.5+1.5*Math.cos(performance.now()/1000/30*Math.PI*2));return songRateOf({v:vs},z)}return vs>=0?songRateOf({v:vs},1):1};
- a.preservesPitch=false;a.mozPreservesPitch=false;a.webkitPreservesPitch=false;a.volume=.8;a.playbackRate=Math.max(.25,Math.min(4,rate()));try{a.currentTime=0}catch(_){}
- const p=a.play();if(p&&p.catch)p.catch(()=>{});window._idxSongOn=true;
- IDXS.iv=setInterval(()=>{const m=document.getElementById("dt");if(!window._xdOpen||!m||m.style.display==="none"||!SFXON||AUM==="none"){idxSongStop();return}a.playbackRate=Math.max(.25,Math.min(4,rate()))},200)}catch(_){}}
+ a.muted=false;a.preservesPitch=false;a.mozPreservesPitch=false;a.webkitPreservesPitch=false;a.volume=.8;a.playbackRate=Math.max(.25,Math.min(4,rate()));try{a.currentTime=0}catch(_){}
+ const p=a.play();if(p&&p.catch)p.catch(()=>{});window._idxSongOn=true;idxMute(true);
+ IDXS.iv=setInterval(()=>{const m=document.getElementById("dt");if(!window._xdOpen||!m||m.style.display==="none"||!SFXON||AUM==="none"){idxSongStop();return}a.playbackRate=Math.max(.25,Math.min(4,rate()));idxMute(true)},200)}catch(_){}}
 /* variant -> song speed AND pitch multiplier (others = 1). Unorthodox follows the player's size: from 1.5 (biggest) down to 0.3 (smallest) */
 const VSPD={"bubblegum":2,"mint":1.4,"candycane":1.7,"rusty":0.75,"toxic":1.1,"sunset":0.9,"sakura":0.85,"mythril":0.95,"epic":1.9,"stormal":0.6,"ocean":1.2,"broken":0.8,"autumn":0.875,"jungle":0.925,"burger":0.8,"magma":1.05,"neon":1.15,"pixel":1.3,"banana":1.5,"aurora":0.825,"vampire":0.85,"lava":0.7,"plasma":1.25,"cyber":1.175,"error":0.925,"sheep":1.67,"phantom":0.5,"shit":0.9,"royal":0.85,"no":0.4,"nebula":1.15,"eclipse":0.775,"bronze":.95,"silver":.95,"amethyst":.95,"sapphire":.95,"emerald":.95,"ruby":.95,"shiny":.9,"midas":1,"chromatic":1.2,"spectral":1.7,"abyssal":.85,"dark":.65,"invisible":1.1,"bygone":.8,"flame":1.2,"overseer":.9,"tidal":1,"candy":1.8,"mythic":.9,"evil":.65,"divine":.75,"plot armor":1.35};
 function songRateOf(e,zc){try{if(!e||e.v==null||e.v<0||!V[e.v])return 1;const n=vname(e.v);
  if(n==="unorthodox"){const z=Math.max(.25,Math.min(2,zc||1));return .3+(z-.25)/1.75*1.2}
  return VSPD[n]||1}catch(_){return 1}}
 function songLoop(t){try{
- const want={};
+ const want={},IX=!!window._idxSongOn;
  if(SFXON&&AUM!=="none"&&!document.hidden){
-  const f=AURA_SONGS[eq?auraNm(eq.k):""];if(f)want[f]={v:window._idxSongOn?0:.8,r:songRateOf(eq,ZC)};/* while an Index preview plays, MY equipped song keeps running (never stops, never restarts) but is muted for me */
-  if(AUM==="all"&&MP.id)for(const r of MP.players.values()){const e=r.eq;if(!e)continue;const f2=AURA_SONGS[auraNm(e.k)];if(!f2||want[f2]!=null)continue;const sx=r.x-cam.x,sy=r.y-cam.y;if(sx>=0&&sx<=VW&&sy>=0&&sy<=VH)want[f2]={v:.5,r:songRateOf(e,r.zc)}}}
- for(const f in SLP)if(want[f]==null){const o=SLP[f];if(!o.a.paused){o.a.pause();try{o.a.currentTime=0}catch(_){}}}
- for(const f in want){if(songOk(f)!==1)continue;let o=SLP[f];if(!o){const a=new Audio(f);a.loop=true;a.preload="auto";o=SLP[f]={a,err:false,T:0};a.addEventListener("error",()=>{o.err=true})}
-  if(o.err)continue;o.a.volume=want[f].v;o.a.muted=want[f].v===0;o.a.preservesPitch=false;o.a.mozPreservesPitch=false;o.a.webkitPreservesPitch=false;{const rt=Math.max(.25,Math.min(4,want[f].r));if(Math.abs(o.a.playbackRate-rt)>.005)o.a.playbackRate=rt}if(o.a.paused&&t-o.T>600){o.T=t;const p=o.a.play();if(p&&p.catch)p.catch(()=>{})}}
+  const f=AURA_SONGS[eq?auraNm(eq.k):""];if(f)want[f]={v:IX?0:.8,r:songRateOf(eq,ZC)};/* while an Index preview plays, MY equipped song keeps running (never stops, never restarts) but is muted for me */
+  if(AUM==="all"&&MP.id)for(const r of MP.players.values()){const e=r.eq;if(!e)continue;const f2=AURA_SONGS[auraNm(e.k)];if(!f2||want[f2]!=null)continue;const sx=r.x-cam.x,sy=r.y-cam.y;if(sx>=0&&sx<=VW&&sy>=0&&sy<=VH)want[f2]={v:IX?0:.5,r:songRateOf(e,r.zc)}}}
+ for(const f in SLP)if(want[f]==null){const o=SLP[f];if(o.a&&!o.a.paused){o.a._on=false;o.a.pause();try{o.a.currentTime=0}catch(_){}}}
+ if(IX&&typeof ACT!=="undefined")ACT.forEach(k=>{try{if(typeof HTMLMediaElement!=="undefined"&&k instanceof HTMLMediaElement)k.muted=true}catch(_){}});/* link sounds that started meanwhile */
+ for(const f in want){if(SOK[f]===0&&Date.now()-(SOKT[f]||0)<20000)continue;let o=SLP[f];if(o&&o.err){if(Date.now()-(SOKT[f]||0)>20000){try{o.a.pause()}catch(_){}delete SLP[f];o=null}else continue}
+  if(!o){o=SLP[f]={a:null,err:false,T:0};o.a=songMk(f,o)}
+  o.a._on=true;o.a.volume=want[f].v;o.a.muted=want[f].v===0;o.a.preservesPitch=false;o.a.mozPreservesPitch=false;o.a.webkitPreservesPitch=false;{const rt=Math.max(.25,Math.min(4,want[f].r));if(Math.abs(o.a.playbackRate-rt)>.005)o.a.playbackRate=rt}if(o.a.paused&&t-o.T>600){o.T=t;const p=o.a.play();if(p&&p.catch)p.catch(()=>{})}}
 }catch(e){}}
 function loop(t){if(FCAP_T){FCAP_A+=t-FCAP_T}FCAP_T=t;if(FCAP_A<FCAP_MS-1.5&&LT){requestAnimationFrame(loop);return}FCAP_A=Math.min(FCAP_A-FCAP_MS,FCAP_MS);if(FCAP_A<0)FCAP_A=0;/* max 60 FPS */step();draw();bootLolSnd(t);youSnd(t);songLoop(t);
  if(LT&&!document.hidden){const d=t-LT;
@@ -10745,7 +10761,7 @@ window.clvDraw=()=>{CH.length=0;if(!cp.length||typeof P==="undefined")return;
 const SPR=[],SPR_R=10*PXM,SPR_DUR=120,SPR_FALL=4,SPR_FADE=1.6;// SPR_FADE: when a sprout ends it shrinks smoothly to nothing in this many seconds
 const SPRUP=V.map((q,i)=>i).filter(i=>!V[i].nr).sort((a,b)=>V[b].c-V[a].c);// rarest first
 const sprFmt=s=>Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0");
-const sprUpSnd=()=>{try{ac();const t=AC.currentTime;[660,990].forEach((f,i)=>{const o=AC.createOscillator(),gn=AC.createGain();o.type="sine";o.frequency.setValueAtTime(f,t+i*.07);gn.gain.setValueAtTime(.0001,t+i*.07);gn.gain.exponentialRampToValueAtTime(.12,t+i*.07+.01);gn.gain.exponentialRampToValueAtTime(.0001,t+i*.07+.18);o.connect(gn);gn.connect(AC.destination);o.start(t+i*.07);o.stop(t+i*.07+.2)})}catch(e){}};// soft two-note "ding" when a sprout gains luck
+const sprUpSnd=()=>{try{if(window._idxSongOn)return;ac();const t=AC.currentTime;[660,990].forEach((f,i)=>{const o=AC.createOscillator(),gn=AC.createGain();o.type="sine";o.frequency.setValueAtTime(f,t+i*.07);gn.gain.setValueAtTime(.0001,t+i*.07);gn.gain.exponentialRampToValueAtTime(.12,t+i*.07+.01);gn.gain.exponentialRampToValueAtTime(.0001,t+i*.07+.18);o.connect(gn);gn.connect(AC.destination);o.start(t+i*.07);o.stop(t+i*.07+.2)})}catch(e){}};// soft two-note "ding" when a sprout gains luck
 const sprSpawn=()=>{if(typeof P==="undefined"||SPR.some(q=>!q.adm&&!q.gl))return;const mx=Math.min(WW-400,25900);let x=0;for(let k=0;k<30;k++){x=400+Math.random()*(mx-400);if(!WORLD.inRiver(x))break}SPR.push({x,ph:Math.random()*6.28,on:0,m:0,v:-1,born:performance.now()/1000,t0:0,end:0,tk:0,fl:-9});try{toast("A lucky sprout has spawned")}catch(_){}};
 /* LOCAL sprout (no longer spawns by itself; planted by a Sprout Seed or admin): max 1 at a time; it waits until a roll near it starts it, then lasts SPR_DUR (2 min) */
 // (random local sprouts removed: only the global ones remain)
