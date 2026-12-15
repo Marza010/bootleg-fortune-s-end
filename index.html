@@ -9335,7 +9335,7 @@ function mpMqtt(room){
  ws.close=()=>{if(dead)return;dead=true;ws.readyState=3;clearInterval(hb);clearInterval(pg);try{pub({t:"leave"})}catch(e){}const L=cls.slice();setTimeout(()=>{for(const x of L)try{x&&x.c&&x.c.end(true)}catch(_){}},250);setTimeout(()=>ws.onclose&&ws.onclose(),0)};
  setTimeout(connect,0);return ws}
 // ---- Own relay transport (Cloudflare Worker): every player talks to ONE WebSocket server, so it works between ANY two networks ----
-const WS_URL="wss://INSERISCI-QUI.workers.dev";// <- put your Worker address here (wss://fe-multiplayer.YOURNAME.workers.dev)
+const WS_URL="wss://fe-multiplayer.bootlegfortunesend.workers.dev";// <- put your Worker address here (wss://fe-multiplayer.YOURNAME.workers.dev)
 let _wsBad=0;
 function mpWsRelay(room){
  const ws={readyState:0,host:true,linked:0,relay:true},rm=room.toLowerCase().replace(/[^a-z0-9]/g,"").slice(0,32)||"public",
