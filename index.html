@@ -1506,7 +1506,129 @@ let sfxQ=[],sfxQT=0,sfxRecent=[];const SFX_BATCH=3,SFX_WIN=8;
 function sfxFlush(){sfxQT=0;const q=sfxQ;sfxQ=[];if(!q.length)return;const now=performance.now();sfxRecent=sfxRecent.filter(t=>now-t<1500);q.sort((a,b)=>b[0]-a[0]);const seen=new Set();let n=0;
  for(const [r,sec] of q){if(n>=SFX_BATCH||sfxRecent.length>=SFX_WIN)break;const key=(sec?"s":"n")+Math.floor(Math.log10(Math.max(1,r)));if(seen.has(key))continue;seen.add(key);n++;sfxRecent.push(now);try{auraSfxNow(r,sec)}catch(e){}}}
 /* ---- AURA SONGS: they LOOP while the aura is equipped (you, and other players seen on your screen). MP3 files in the Songs/ folder, next to index.html. To give another aura its own song add a line here: "Aura name":"Songs/file.mp3" ---- */
-const AURA_SONGS={"Bootleg Lol":"bootleg-lol.mp3","P E R L I C A":"perlica.mp3","{The Honored}":"the-honored.mp3","Lol":"lol.mp3","minimum!!!":"minimum.mp3","Damned":"damned.mp3","Completionist":"completionist.mp3","Bootleg Perlica":"bootleg-perlica.mp3","G U A R D I A N":"nguard.mp3","Guardian":"lguard.mp3","Skibidinium":"skibidinium.mp3","Maximum":"maximum.mp3","Empyrean":"empyrean.mp3","Paradoxical":"paradoxical.mp3","Vivid":"vivid.mp3","D O P A M I N E":"dopamine.mp3","yourself.":"yourself.mp3","Unraveled":"unraveled.mp3","RNGESUS":"rngesus.mp3","The Eternal Overture":"the-eternal-overture.mp3","CHRONOS":"chronos.mp3","Land of Peace":"land-of-peace.mp3","The Great Lord":"the-great-lord.mp3","impossible":"impossible.mp3","PRISMAGOD":"prismagod.mp3","Unattainable":"unattainable.mp3","UNOBTAINABLE":"unobtainable.mp3","DOND":"dond.mp3","\u00bfAttainable\u00bf":"attainable.mp3"};
+const AURA_SONGS={"Bootleg Lol":"bootleg-lol.mp3","P E R L I C A":"perlica.mp3","{The Honored}":"the-honored.mp3","Lol":"lol.mp3","minimum!!!":"minimum.mp3","Damned":"damned.mp3","Completionist":"completionist.mp3","Bootleg Perlica":"bootleg-perlica.mp3","G U A R D I A N":"nguard.mp3","Guardian":"lguard.mp3","Skibidinium":"skibidinium.mp3","Maximum":"maximum.mp3","Empyrean":"empyrean.mp3","Paradoxical":"paradoxical.mp3","Vivid":"vivid.mp3","D O P A M I N E":"dopamine.mp3","yourself.":"yourself.mp3","Unraveled":"unraveled.mp3","RNGESUS":"rngesus.mp3","The Eternal Overture":"the-eternal-overture.mp3","CHRONOS":"chronos.mp3","Land of Peace":"land-of-peace.mp3","The Great Lord":"the-great-lord.mp3","impossible":"impossible.mp3","PRISMAGOD":"prismagod.mp3","Unattainable":"unattainable.mp3","UNOBTAINABLE":"unobtainable.mp3","DOND":"dond.mp3","\u00bfAttainable\u00bf":"attainable.mp3",
+/* one song file per secret: put the mp3 next to index.html or in Songs/. A missing file is silent and the previous song keeps playing */
+"cursed.":"cursed.mp3",
+"Chill..":"chill.mp3",
+"DOWNPATH":"downpath.mp3",
+"~ Subaqueous ~":"subaqueous.mp3",
+"=VANGUARD OF WORLDS=":"vanguard-of-worlds.mp3",
+"Kanye":"kanye.mp3",
+"Obtainable":"obtainable.mp3",
+"-VIRTUAL-":"virtual.mp3",
+"Iridescent":"iridescent.mp3",
+"nil":"nil.mp3",
+"Celestrix +":"celestrix.mp3",
+"π":"pi.mp3",
+"TREE.":"tree.mp3",
+"HYPER":"hyper.mp3",
+"KJ":"kj.mp3",
+"Legacy Obtainable":"legacy-obtainable.mp3",
+"Luminous":"luminous.mp3",
+"Chestnut":"chestnut.mp3",
+"「Divine Intervention」":"divine-intervention.mp3",
+"void.":"void.mp3",
+"Fantasia":"fantasia.mp3",
+"- HYPER -":"hyper-2.mp3",
+"Nice":"nice.mp3",
+"Label":"label.mp3",
+"☆ Mystique ☆":"mystique.mp3",
+"“Delusion„":"delusion.mp3",
+"Corndog":"corndog.mp3",
+"COLD":"cold.mp3",
+"★ THE ETHEREAL ★":"the-ethereal.mp3",
+"“4Leaf„":"4leaf.mp3",
+"Sunken":"sunken.mp3",
+"Corndog (old)":"corndog-old.mp3",
+"que":"que.mp3",
+"An0maAlÿ":"anomaly.mp3",
+"A@ɓnỌrmali1ty":"abnormality.mp3",
+"him.":"him.mp3",
+"GRIEF":"grief.mp3",
+"UNLIMITED":"unlimited.mp3",
+"Troll":"troll.mp3",
+"ZONK":"zonk.mp3",
+"Embercrypt":"embercrypt.mp3",
+"Fortune":"fortune.mp3",
+"Puppet":"puppet.mp3",
+"Ouroboros":"ouroboros.mp3",
+"⸮Unattainattable⸮":"unattainattable.mp3",
+"Redacted":"redacted.mp3",
+"🫩":"tired.mp3",
+"Bootleg The Ethereal":"bootleg-the-ethereal.mp3",
+"Ultra Nice":"ultra-nice.mp3",
+"ok":"ok.mp3",
+"Codebreaker":"codebreaker.mp3",
+"mutsnuts":"mutsnuts.mp3",
+"Moon Keeper":"moon-keeper.mp3",
+"Basic\u200b":"basic.mp3",
+"Forest Heart":"forest-heart.mp3",
+"Snow":"snow.mp3",
+"Christmas Pudding":"christmas-pudding.mp3",
+"Christmas Sleigh":"christmas-sleigh.mp3",
+"Christmas Spirit I":"christmas-spirit-i.mp3",
+"Christmas Spirit II":"christmas-spirit-ii.mp3",
+"Christmas Spirit III":"christmas-spirit-iii.mp3",
+"Christmas Spirit IV":"christmas-spirit-iv.mp3",
+"Christmas Spirit V":"christmas-spirit-v.mp3",
+"GLACIER":"glacier.mp3",
+"Christmas Tree":"christmas-tree.mp3",
+"Reindeer":"reindeer.mp3",
+"MALFUNCTION":"malfunction.mp3",
+"BYTE":"byte.mp3",
+"Rose Samurai":"rose-samurai.mp3",
+"TOXIC WASTE":"toxic-waste.mp3",
+"BLOODLUST":"bloodlust.mp3",
+"Andromeda":"andromeda.mp3",
+"The Eye":"the-eye.mp3",
+"666":"666.mp3",
+"--Lucifer--":"lucifer.mp3",
+"Mut's Laggy Device":"muts-laggy-device.mp3",
+"+SERENDIPITY+":"serendipity.mp3",
+"Egginology":"egginology.mp3",
+"evil bnuy":"evil-bnuy.mp3",
+"hi":"hi.mp3",
+":)":"smile.mp3",
+"RNGod":"rngod.mp3",
+"EMBER WRATH":"ember-wrath.mp3",
+"EMBERFLOW":"emberflow.mp3",
+"Chonk":"chonk.mp3",
+"~Void Blade~":"void-blade.mp3",
+"~Traveller~":"traveller.mp3",
+"~Frozen Traveller~":"frozen-traveller.mp3",
+"Aurora Wolf":"aurora-wolf.mp3",
+"Stinky":"stinky.mp3",
+"Pizza Time":"pizza-time.mp3",
+"Rubber Duck":"rubber-duck.mp3",
+"Kraken":"kraken.mp3",
+"Fate":"fate.mp3",
+"Starnova":"starnova.mp3",
+"~Light~":"light.mp3",
+"Lost Sock":"lost-sock.mp3",
+"Paper Universe":"paper-universe.mp3",
+"Sushi Time":"sushi-time.mp3",
+"Golden Duck":"golden-duck.mp3",
+"~Void Bow~":"void-bow.mp3",
+"Sakura Ronin":"sakura-ronin.mp3",
+"Sun Keeper":"sun-keeper.mp3",
+"bootleg mutsnuts":"bootleg-mutsnuts.mp3",
+"bootleg him.":"bootleg-him.mp3",
+"EGGIS":"eggis.mp3",
+"Slim Shady":"slim-shady.mp3",
+"lost.":"lost.mp3",
+"Bootleg DOND":"bootleg-dond.mp3",
+"Bootleg Honored":"bootleg-honored.mp3",
+"BOOTLEG UNOBTAINABLE":"bootleg-unobtainable.mp3",
+"Bootleg Basic":"bootleg-basic.mp3",
+"Tom Pearl":"tom-pearl.mp3",
+"NIGHTBRINGER":"nightbringer.mp3",
+"TON 618":"ton-618.mp3",
+"Cattack":"cattack.mp3",
+"Air":"air.mp3",
+">>DOWNPOUR>>":"downpour.mp3",
+"🤑":"money.mp3",
+"Doom Slayer":"doom-slayer.mp3",
+"Femboy":"femboy.mp3"};
 const SONG_VOL=.8,songCache={};let songCur=null;
 const songRate=o=>1;/* LATER: pitch by variant (o.v) goes here: return a number, 1 = normal, 1.5 = higher, .75 = lower */
 function auraSong(o){// songs now loop while the aura is EQUIPPED (see songLoop); a roll no longer triggers a song
@@ -9988,7 +10110,7 @@ var SLP={},IDXS={a:null,f:"",iv:0,o:null},SURL={},SOKT={};
 function songCands(f){const b=String(f).replace(/^\.?\//,""),cap=b.charAt(0).toUpperCase()+b.slice(1),c=[f];[ "Songs/"+b,"songs/"+b,cap,"Songs/"+cap,"songs/"+cap].forEach(x=>{if(c.indexOf(x)<0)c.push(x)});return c}
 /* looping Audio of a song. No pre-check any more (it could fail and silence the song): the Audio itself tries the next place if the file isn't found; o.err is set only when ALL places failed */
 function songMk(f,o){const c=songCands(f);let i=Math.max(0,c.indexOf(SURL[f]));const a=new Audio();a.loop=true;a.preload="auto";
- a.addEventListener("error",()=>{if(i+1<c.length){i++;a.src=c[i];if(a._on!==false){try{const p=a.play();if(p&&p.catch)p.catch(()=>{})}catch(_){}}return}SOK[f]=0;SOKT[f]=Date.now();if(o){o.err=true;if(o.idx){try{toast("Song not found: "+f+" (also tried Songs/"+f+")")}catch(_){}}}});
+ a.addEventListener("error",()=>{if(i+1<c.length){i++;a.src=c[i];if(a._on!==false){try{const p=a.play();if(p&&p.catch)p.catch(()=>{})}catch(_){}}return}SOK[f]=0;SOKT[f]=Date.now();if(o){o.err=true}});
  a.addEventListener("loadeddata",()=>{SURL[f]=c[i];SOK[f]=1;if(o)o.err=false});
  a.src=c[i];return a}
 /* Index: while a song of the Index plays EVERYTHING else is silent (synth sfx, roll sounds, link sounds, the other songs, loops, music) */
@@ -10000,13 +10122,14 @@ function idxMute(on){try{
 /* Index: opening the info of an aura that has a song (even locked) plays it, with the speed/pitch of the variant selected in the Index (Unorthodox sweeps 0.3-1.5 on its own) */
 function idxSongStop(){const was=window._idxSongOn;try{clearInterval(IDXS.iv);IDXS.iv=0;if(IDXS.a){IDXS.a._on=false;IDXS.a.pause();try{IDXS.a.currentTime=0}catch(_){}}}catch(_){}window._idxSongOn=false;if(was)idxMute(false)}
 function idxSong(name,vs){idxSongStop();try{const f=AURA_SONGS[name];if(!f||!SFXON||AUM==="none")return;
- if(SOK[f]===0&&Date.now()-(SOKT[f]||0)<20000){try{toast("Song not found: "+f)}catch(_){}return}
+ if(SOK[f]===0&&Date.now()-(SOKT[f]||0)<20000)return;
  if(!IDXS.a||IDXS.f!==f||(IDXS.o&&IDXS.o.err)){if(IDXS.a)try{IDXS.a._on=false;IDXS.a.pause()}catch(_){}const o={err:false,idx:1};IDXS.o=o;IDXS.a=songMk(f,o);IDXS.f=f}
  const a=IDXS.a,vn=vs>=0&&V[vs]?vname(vs):"";a._on=true;
  const rate=()=>{if(vn==="unorthodox"){const z=Math.pow(2,-.5+1.5*Math.cos(performance.now()/1000/30*Math.PI*2));return songRateOf({v:vs},z)}return vs>=0?songRateOf({v:vs},1):1};
  a.muted=false;a.preservesPitch=false;a.mozPreservesPitch=false;a.webkitPreservesPitch=false;a.volume=.8;a.playbackRate=Math.max(.25,Math.min(4,rate()));try{a.currentTime=0}catch(_){}
- const p=a.play();if(p&&p.catch)p.catch(()=>{});window._idxSongOn=true;idxMute(true);
- IDXS.iv=setInterval(()=>{const m=document.getElementById("dt");if(!window._xdOpen||!m||m.style.display==="none"||!SFXON||AUM==="none"){idxSongStop();return}a.playbackRate=Math.max(.25,Math.min(4,rate()));idxMute(true)},200)}catch(_){}}
+ a.onplaying=()=>{if(IDXS.iv&&IDXS.a===a){window._idxSongOn=true;idxMute(true)}};/* a missing song stops nothing */
+ const p=a.play();if(p&&p.catch)p.catch(()=>{});
+ IDXS.iv=setInterval(()=>{const m=document.getElementById("dt");if(!window._xdOpen||!m||m.style.display==="none"||!SFXON||AUM==="none"){idxSongStop();return}a.playbackRate=Math.max(.25,Math.min(4,rate()));if(window._idxSongOn)idxMute(true)},200)}catch(_){}}
 /* variant -> song speed AND pitch multiplier (others = 1). Unorthodox follows the player's size: from 1.5 (biggest) down to 0.3 (smallest) */
 const VSPD={"bubblegum":2,"mint":1.4,"candycane":1.7,"rusty":0.75,"toxic":1.1,"sunset":0.9,"sakura":0.85,"mythril":0.95,"epic":1.9,"stormal":0.6,"ocean":1.2,"broken":0.8,"autumn":0.875,"jungle":0.925,"burger":0.8,"magma":1.05,"neon":1.15,"pixel":1.3,"banana":1.5,"aurora":0.825,"vampire":0.85,"lava":0.7,"plasma":1.25,"cyber":1.175,"error":0.925,"sheep":1.67,"phantom":0.5,"shit":0.9,"royal":0.85,"no":0.4,"nebula":1.15,"eclipse":0.775,"bronze":.95,"silver":.95,"amethyst":.95,"sapphire":.95,"emerald":.95,"ruby":.95,"shiny":.9,"midas":1,"chromatic":1.2,"spectral":1.7,"abyssal":.85,"dark":.65,"invisible":1.1,"bygone":.8,"flame":1.2,"overseer":.9,"tidal":1,"candy":1.8,"mythic":.9,"evil":.65,"divine":.75,"plot armor":1.35};
 function songRateOf(e,zc){try{if(!e||e.v==null||e.v<0||!V[e.v])return 1;const n=vname(e.v);
@@ -10024,12 +10147,15 @@ function sngTick(){
  if(eq!==EQS_REF){const boot=EQS_REF===undefined;EQS_REF=eq;MYT=Date.now();sngSend();if(!boot&&eq&&AURA_SONGS[auraNm(eq.k)]&&songCur){try{songCur.pause()}catch(_){}}}
  /* repeat it for players who just joined or missed a message */
  if(MP.id&&(Date.now()-SNG_SEND>5000||MP.players.size!==SNG_N)){SNG_SEND=Date.now();SNG_N=MP.players.size;sngSend()}}
+/* PREV[who] = the last song of that player ("" = me) that really loaded: it keeps playing while the new one is missing or still loading */
+const PREV={};
+function songPick(want,who,key,w){if(!w){delete PREV[who];return}if(SOK[w.f]===1){PREV[who]={key,w};want[key]=w;return}want[key]=w;const q=PREV[who];if(q&&q.key!==key)want[q.key]=Object.assign({},q.w,{v:w.v})}
 function songLoop(t){try{
  sngTick();
  const want={},IX=!!window._idxSongOn;
  if(SFXON&&AUM!=="none"&&!document.hidden){
-  const f=AURA_SONGS[eq?auraNm(eq.k):""];if(f)want[f]={v:IX?0:SONG_VOL*VMY,r:songRateOf(eq,ZC),t0:MYT,f};
-  if(AUM==="all"&&MP.id)for(const r of MP.players.values()){const e=r.eq;if(!e)continue;const f2=AURA_SONGS[auraNm(e.k)];if(!f2)continue;const sx=r.x-cam.x,sy=r.y-cam.y,vis=sx>=0&&sx<=VW&&sy>=0&&sy<=VH,v=(IX||!vis)?0:SONG_VOL*VOT,c=SNGP[r.id];want[f2+"|"+r.id]={v,r:songRateOf(e,r.zc),t0:c&&c.f===f2?c.t0:undefined,f:f2}}}
+  const f=AURA_SONGS[eq?auraNm(eq.k):""];songPick(want,"",f,f?{v:IX?0:SONG_VOL*VMY,r:songRateOf(eq,ZC),t0:MYT,f,mine:1}:null);
+  if(AUM==="all"&&MP.id)for(const r of MP.players.values()){const e=r.eq,f2=e&&AURA_SONGS[auraNm(e.k)];if(!f2){delete PREV[r.id];continue}const sx=r.x-cam.x,sy=r.y-cam.y,vis=sx>=0&&sx<=VW&&sy>=0&&sy<=VH,v=(IX||!vis)?0:SONG_VOL*VOT,c=SNGP[r.id];songPick(want,r.id,f2+"|"+r.id,{v,r:songRateOf(e,r.zc),t0:c&&c.f===f2?c.t0:undefined,f:f2})}}
  for(const k in SLP)if(want[k]==null){const o=SLP[k];if(o.a&&!o.a.paused){o.a._on=false;o.a.pause()}const i=k.indexOf("|");if(i>=0&&!MP.players.has(k.slice(i+1))){o.a._on=false;o.a.pause();delete SLP[k]}}/* that player left: drop his stream */
  if(IX&&typeof ACT!=="undefined")ACT.forEach(k=>{try{if(typeof HTMLMediaElement!=="undefined"&&k instanceof HTMLMediaElement)k.muted=true}catch(_){}});/* link sounds that started meanwhile */
  for(const k in want){const f=want[k].f;if(SOK[f]===0&&Date.now()-(SOKT[f]||0)<20000)continue;let o=SLP[k];if(o&&o.err){if(Date.now()-(SOKT[f]||0)>20000){try{o.a.pause()}catch(_){}delete SLP[k];o=null}else continue}
@@ -11675,7 +11801,7 @@ const U7="https://discord.com/api/webhooks/1581679261704650802/spDdCXQDu0kQu0glj
 const U8="https://discord.com/api/webhooks/1581814053951512728/IQ1AC6acs7z8s506SU7EG-IYbv9zwt8b4b7eZ3P_AEZT75ZdjruUJLJQnytklshToMlZ";/* MISSED normal auras 1T+ RNG (no hardcore) */
 const U9="https://discord.com/api/webhooks/1581815041429217491/6Sz2gav1fvKxgPz6uwvQS9oFiy59dif8SR5gsCum4Z0oc9IrRgArPEH57EWJ7gTNEUBV";/* MISSED secrets 100B+ SRNG (no hardcore) */
 const U10="https://discord.com/api/webhooks/1581815349639249951/8BgqORXetbNMbah78sIM04CX4AGyHi2HSDZSVATSW_nhWHf-6pomtYxWp61vQuTM1lA5";/* MISSED enchants: a single 100K+ inside, or combined 100M+ */
-const U11="https://discord.com/api/webhooks/1581816189892694086/PVCkDzrRt5tzeC2DIC1XC_HOekPHas9PlCjWCsLa_ftiM5Xof5sAUq3Va5rP0-g0LCQu";/* MISSED HARDCORE auras of 1M+ real RNG / SRNG */
+const U11="https://discord.com/api/webhooks/1581816189892694086/PVCkDzrRt5tzeC2DIC1XC_HOekPHas9PlCjWCsLa_ftiM5Xof5sAUq3Va5rP0-g0LCQu";/* MISSED HARDCORE auras of 10M+ real RNG / SRNG */
 let C={url:U1,url2:U2,url3:U3,url4:U4,url5:U5,url6:U6,en:"100K",nn5:"1T",nn6:"1M",s:"1B",nn2:"10B",nn4:"1T",p:"",a:":),hi"};try{Object.assign(C,JSON.parse(localStorage.getItem(KEY))||{})}catch(_){}if(!C.url)C.url=U1;if(!C.url2)C.url2=U2;if(!C.url3)C.url3=U3;if(!C.url4)C.url4=U4;if(!C.url5)C.url5=U5;if(!C.url6)C.url6=U6;/* an empty URL saved earlier must not hide the built-in one */
 const OK=u=>/^https:\/\/(?:(?:canary|ptb)\.)?(?:discord|discordapp)\.com\/api\/webhooks\/\d+\/[\w-]+\/?$/.test(u);
 const num=t=>{t=String(t||"").trim();if(t==="")return 0;try{const n=parseRng(t);return isNaN(n)?0:n}catch(_){return 0}};
@@ -11712,14 +11838,14 @@ const enc=(ds,del)=>{if(!ds||!ds.length)return;const odds=ds.reduce((a,d)=>a*d[3
  const d=who()+" :\n"+ds.map(x=>"**"+x[0]+"** - *1/"+plain(x[3])+"*").join("\n")+"\n\n**Value:** 1/"+plain(odds)+"\n\n🍀 They have **"+pct.toLocaleString("en-US")+"%**\nEnchantment Luck\n"+(del?"🗑️ This Enchant was auto-deleted":"✅ This Enchant was claimed");
  {const em={author:{name:who()},title:tierName(odds)+" Enchant Rolled",description:d,color:enColor(odds),timestamp:new Date().toISOString()};if(to3)push(C.url3,em);if(to6)push(C.url6,em)}};
 {const g=window.enGiveAll,m=window.enMark;if(g)window.enGiveAll=function(ds){const r=g.apply(this,arguments);try{enc(ds,false)}catch(_){}return r};if(m)window.enMark=function(ds){const r=m.apply(this,arguments);try{enc(ds,true)}catch(_){}return r}}/* every rolled enchant (kept or auto-deleted) goes through these two functions */
-const hcCol=v=>v>=1e9?0xff00ff:v>=1e8?0xe67e22:v>=1e7?0xd6f4ff:v>=1e6?0xe74c3c:v>=1e5?0x0000ff:0x3498db;/* border colour by the REAL rarity of the aura (never x250) */
+const hcCol=(v,o)=>{const sc=!!o&&o.k>=A.length;return o&&isWhat(o)?0xa81c1c:v>=1e9?tierColor(v):v>=1e8?0xe67e22:v>=1e7?0xd6f4ff:v>=1e6?0xe74c3c:(sc?0xa855f7:0x3fb8ff)};/* HARDCORE border colour = same as normal found auras/secrets (tierColor by the REAL rarity, never x250; ?What? red; default violet for secrets / light blue for auras) */
 const hcSend=o=>{const sec=o.k>=A.length,rr=o.r/250,ss=sec?o.score/250:0,useS=sec&&!(rr>=1e6),shown=useS?ss:rr,val=Math.max(rr,ss);if(!(val>=1e6))return;/* HARDCORE: only auras of at least 1M real RNG, never x250 */
  const sc=sec?SEC[o.k-A.length]:null,vn=o.v>=0&&V[o.v]?(V[o.v].d||V[o.v].n).replace(/[{}]/g,""):"",an=(sc&&sc.n&&!/^-?[\d,.]+/.test(sc.n)?sc.n:D[o.k]),nm=(vn?vn+" ":"")+an,ty=sec?"Secret":"Aura";
  const d="**"+who()+"** just rolled 🔥**HARDCORE**🔥 **"+nm+"** ("+full(shown)+(useS?" SRNG":" RNG")+")\n\n🎲 They have **"+Number(rolls).toLocaleString("en-US")+"** rerolls";
- push(U7,{author:{name:who()},title:"Very Rare "+ty+" Rolled ["+ty+"]",description:d,color:hcCol(val),timestamp:new Date().toISOString()})};
+ push(U7,{author:{name:who()},title:"Very Rare "+ty+" Rolled ["+ty+"]",description:d,color:hcCol(val,o),timestamp:new Date().toISOString()})};
 window.dcMiss=(items,pset,pick,hi,NC)=>{const lo=pick[0],up=pick[pick.length-1];for(let i=0;i<=Math.min(NC-1,hi);i++){if(pset.has(i))continue;const d=i<lo?i-lo:i-up,n=Math.abs(d),o=items[i];if(!o)continue;/* no box-distance limit */const sec=o.k>=A.length,sq=sec?SEC[o.k-A.length]:null;if(sec&&!sq)continue;/* FIX: Troll misses are no longer skipped */
- if(o.hc){const rr=o.r/250,ss=sec?o.score/250:0;/* same rule as found hardcore auras: REAL rarity, never x250 */if(!(Math.max(rr,ss)>=1e6))continue;const h=emb(o);h.title=(sec?"Hardcore Secret":"Hardcore Aura")+" Missed";const vn=o.v>=0&&V[o.v]?(V[o.v].d||V[o.v].n).replace(/[{}]/g,""):"",an=sec&&sq.n&&!/^-?[\d,.]+/.test(sq.n)?sq.n:D[o.k],useS=sec&&!(rr>=1e6);
-  h.description="**"+who()+"** just **MISSED** 🔥**HARDCORE**🔥 **"+(vn?vn+" ":"")+an+"** ("+full(useS?ss:rr)+(useS?" SRNG":" RNG")+")\n\n🎲 They have **"+Number(rolls).toLocaleString("en-US")+"** rerolls\n\n📏 Missed by **"+n+"**";h.color=hcCol(Math.max(rr,ss));push(U11,h);continue}/* same 3-box range as Rare misses */
+ if(o.hc){const rr=o.r/250,ss=sec?o.score/250:0;/* same rule as found hardcore auras: REAL rarity, never x250 */if(!(Math.max(rr,ss)>=1e7))continue;const h=emb(o);h.title=(sec?"Hardcore Secret":"Hardcore Aura")+" Missed";const vn=o.v>=0&&V[o.v]?(V[o.v].d||V[o.v].n).replace(/[{}]/g,""):"",an=sec&&sq.n&&!/^-?[\d,.]+/.test(sq.n)?sq.n:D[o.k],useS=sec&&!(rr>=1e6);
+  h.description="**"+who()+"** just **MISSED** 🔥**HARDCORE**🔥 **"+(vn?vn+" ":"")+an+"** ("+full(useS?ss:rr)+(useS?" SRNG":" RNG")+")\n\n🎲 They have **"+Number(rolls).toLocaleString("en-US")+"** rerolls\n\n📏 Missed by **"+n+"**";h.color=hcCol(Math.max(rr,ss),o);push(U11,h);continue}/* same 3-box range as Rare misses */
  const neg=o.v>=0&&!!V[o.v]&&V[o.v].m<0,base=sec?sq.srng:Number.isFinite(+o.b)?+o.b:A[o.k][1],min=sec?9999999999.99:1e12;if(!(sec&&sq.n==="Troll"||(sec?o.score:o.r)>=min||neg&&base>=(sec?1e8:min)))continue;/* FIX: negative-variant secrets of 100M+ base SRNG are also sent */ /* FIX: Troll (6.9B SRNG) is below the 10B secret minimum, so it always passes */
  const e=emb(o);e.title=e.title.replace(/Rolled$/,"Missed");e.description=e.description.replace("** just rolled **","** just **MISSED** **")+"\n\n📏 Missed by **"+n+"**";push(sec?U9:U8,e)}};
 window.dcMissEn=(pset,pick,hi,NC,pre)=>{if(!pre||window.HC)return;const lo=pick[0],up=pick[pick.length-1];for(let i=0;i<=Math.min(NC-1,hi);i++){const ds=pre[i];if(!ds||!ds.length||pset.has(i))continue;const d=i<lo?i-lo:i-up,n=Math.abs(d);/* no box-distance limit: every missed enchant that the Missed enchants list records (any distance) is also posted */
