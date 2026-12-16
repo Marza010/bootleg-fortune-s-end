@@ -11684,7 +11684,7 @@ const push=(url,e)=>{if(!OK(url))return;const q=Q[url]||(Q[url]=[]);if(q.length>
 const TIERS=[[1e27,0x9dffb0],[1e24,0x26a352],[1e21,0x3498db],[1e18,0xff7b7b],[1e15,0x8b0000],[1e14,0x1e7b34],[1e12,0xfff3a3],[1e11,0x4f545c],[1e10,0x9b59b6],[1e9,0x2ecc71]];
 const UR_COL=0x0000ff,AS_COL=0xd6f4ff;/* Ultra Rare (100K-<1M): solid strong blue; Ascended (10M-<100M): very pale blue */
 const tierColor=v=>{for(const[t,c]of TIERS)if(v>=t)return c;return v>=1e8?0:v>=1e7?AS_COL:v>=1e6?0:v>=1e5?UR_COL:0};
-const TN=[[1e303,"Lol"],[1e27,"Ok"],[1e24,"Hacked"],[1e21,"Get Out Of My Head"],[1e18,"Stop"],[1e15,"no"],[1e14,"yes"],[1e12,"Skibidi"],[1e11,"WHY"],[1e10,"Ultimate"],[1e9,"Transcendent"],[1e8,"Fabled"],[1e7,"Ascended"],[1e6,"Miracle"],[1e5,"Ultra Rare"]];/* rarity word in the title (auras by RNG, secrets by SRNG, enchants by odds); below 100K = Rare */
+const TN=[[1e303,"Lol"],[1e27,"Ok"],[1e24,"Hacked"],[1e21,"Get Out Of My Head"],[1e18,"Stop"],[1e15,"no"],[1e14,"yes"],[1e12,"skibidi"],[1e11,"WHY"],[1e10,"Ultimate"],[1e9,"Transcendent"],[1e8,"Fabled"],[1e7,"Ascended"],[1e6,"Miracle"],[1e5,"Ultra Rare"]];/* rarity word in the title (auras by RNG, secrets by SRNG, enchants by odds); below 100K = Rare */
 const tierName=v=>{for(const[t,n]of TN)if(v>=t)return n;return"Rare"};
 const full=x=>x<0?"-"+full(-x):x<1e21?Math.floor(x+1e-9).toLocaleString("en-US"):idxN(x);/* negative values (negative variants) keep their minus sign: -1,000,000,000,000 *//* FIX: Discord shows the aura value ROUNDED DOWN (floor), never up; the tiny 1e-9 only protects numbers like 12.999999999 that are really 13 *//* 75,000,000,000 style */
 const plain=x=>x<1e21?String(Math.round(x*1e4)/1e4):idxN(x);/* 195312500000 style (enchant odds) */
