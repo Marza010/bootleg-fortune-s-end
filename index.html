@@ -5074,9 +5074,8 @@ function fxDamned(tm,fr){const x=P.x-cam.x,y=P.y-cam.y,TP=Math.PI*2,v=eq.v,vn=v>
   const bt=Math.floor(tm*11);for(let i=0;i<(_DG===2?0:4);i++){if(rnd(bt*7+i)<.55)continue;const d=i%2?1:-1;let px=x+d*(26+rnd(bt+i)*30),py=y+2;g.beginPath();g.moveTo(px,py);
    for(let k=1;k<=5;k++){px+=(rnd(bt*13+i*5+k)-.5)*15+d*3;py-=7+rnd(bt+k*3+i)*7;g.lineTo(px,py)}line(alpha(rd,.3),7);line(rd,2.6);line(wh,.8)}
   sparks(_DG===2?6:15,3,62,8.5);
-  if(_DG){// Damned has no eye; DOND and Bootleg DOND keep theirs
   // the eye behind the head: narrow, with rays, slit pupil, and it blinks
-  const ey=y-68+Math.sin(tm*1.8)*1.2,bl=(tm*.31)%1,op=bl>.93?Math.max(.08,Math.abs(bl-.965)/.035):1,W=23,H=14*op,
+  const ey=y-(_DG?68:92)+Math.sin(tm*1.8)*1.2,bl=(tm*.31)%1,op=bl>.93?Math.max(.08,Math.abs(bl-.965)/.035):1,W=23,H=14*op,
    almond=k=>{g.beginPath();g.moveTo(x-W*k,ey);g.bezierCurveTo(x-W*.45*k,ey-H*1.3*k,x+W*.45*k,ey-H*1.3*k,x+W*k,ey);g.bezierCurveTo(x+W*.45*k,ey+H*1.3*k,x-W*.45*k,ey+H*1.3*k,x-W*k,ey);g.closePath()};
   glow(x,ey,34+Math.sin(tm*4)*3,.75,rd);
   g.save();g.translate(x,ey);for(let i=0;i<10;i++){const a=i/10*TP+tm*.45,L=34+Math.sin(tm*5+i*2.2)*6;g.beginPath();g.moveTo(Math.cos(a-.05)*25,Math.sin(a-.05)*19);g.lineTo(Math.cos(a)*L,Math.sin(a)*L*.72);g.lineTo(Math.cos(a+.05)*25,Math.sin(a+.05)*19);g.fillStyle=alpha(i%2?rd:lr,.85);g.fill()}g.restore();
@@ -5086,7 +5085,7 @@ function fxDamned(tm,fr){const x=P.x-cam.x,y=P.y-cam.y,TP=Math.PI*2,v=eq.v,vn=v>
   g.fillStyle=rd;circ(lx,ey,9.5);g.fill();g.fillStyle=pk;circ(lx,ey,6.5);g.fill();g.fillStyle=wh;circ(lx,ey,3.8);g.fill();
   g.fillStyle=dk;g.beginPath();g.ellipse(lx,ey,2+Math.sin(tm*3)*.6,8,0,0,TP);g.fill();g.fillStyle="#fff";circ(lx-3.5,ey-3.5,1.6);g.fill();g.restore();
   // a drop falling from the eye
-  const dp=(tm/DMc*.8)%1;g.globalAlpha=1-dp*dp;g.fillStyle=rd;g.beginPath();g.ellipse(x-W*.35,ey+H*.7+dp*dp*26*DMc,1.5,2.8,0,0,TP);g.fill();g.globalAlpha=1;}
+  const dp=(tm/DMc*.8)%1;g.globalAlpha=1-dp*dp;g.fillStyle=rd;g.beginPath();g.ellipse(x-W*.35,ey+H*.7+dp*dp*26*DMc,1.5,2.8,0,0,TP);g.fill();g.globalAlpha=1;
  }else{
   sparks(_DG===2?3:7,200,50,7);
   // embers going up
