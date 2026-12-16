@@ -9577,7 +9577,7 @@ try{document.addEventListener("input",e=>{if(e.target&&e.target.matches("input,s
 try{document.addEventListener("change",e=>{if(e.target&&e.target.matches("input,select,textarea"))saveSoon()},true);
 }catch(__e){console.error("[init-guard]",__e)}
 // ---------- Backup codes and data reset ----------
-try{{const KEYS=[GAME_SAVE_KEY,"rngUnl","rngUnlV","rngSet","rngEnch","rngEnUnl","rngSerials","rngAch","rngRM","rngRMH","rngRD","rngEM","rngXmasPts","rngXmasCard","rngCryIdx","rngAdv","rngExact"],q=c=>document.querySelector("#bkm ."+c),M=$("bkm"),msg=t=>q("bkmsg").textContent=t;document.body.appendChild(M);// the backup screen sits directly in <body>, above everything
+try{{const KEYS=[GAME_SAVE_KEY,"rngUnl","rngUnlV","rngSet","rngEnch","rngEnUnl","rngSerials","rngSerials3","rngAch","rngRM","rngRMH","rngRD","rngEM","rngXmasPts","rngXmasCard","rngCryIdx","rngAdv","rngExact"],q=c=>document.querySelector("#bkm ."+c),M=$("bkm"),msg=t=>q("bkmsg").textContent=t;document.body.appendChild(M);// the backup screen sits directly in <body>, above everything
 
  const b64=u=>{let t="";for(let i=0;i<u.length;i+=32768)t+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(t)},unb64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
  const pipe=async(u,T)=>new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new T("gzip"))).arrayBuffer());
@@ -10130,9 +10130,9 @@ try{if(/[?&]stanza=/.test(location.search)||!mpLs("rngMPoff"))setTimeout(mpConne
 }catch(__e){console.error("[init-guard]",__e)}// silent connection for global features
 // ===== SERIALS: your serial = how many of that aura + variant have been rolled globally when you rolled it (server counter while online, local counter offline) =====
 const SN_ENABLED=true;/* serial system active */
-const SN_EP=2;/* serial epoch: serials of auras accepted from this version on restart from #1 */
-const SN={loc:{},base:{},pend:new Map(),q:[],rid:1};try{SN.base=JSON.parse(localStorage.getItem("rngSnBase2")||"{}")||{}}catch(e){}
-try{SN.loc=JSON.parse(localStorage.getItem("rngSerials2")||"{}")||{}}catch(e){}
+const SN_EP=3;/* serial epoch: serials of auras accepted from this version on restart from #1 */
+const SN={loc:{},base:{},pend:new Map(),q:[],rid:1};try{SN.base=JSON.parse(localStorage.getItem("rngSnBase3")||"{}")||{}}catch(e){}
+try{SN.loc=JSON.parse(localStorage.getItem("rngSerials3")||"{}")||{}}catch(e){}
 const SNA={by:new Map()};/* admin side: remote inventories received, per player id */
 /* ADMIN SERIALS over the room chat (all messages are <=140 chars): siq = "send me your auras" (offset), sin = a chunk of auras (idx.k.v.sn), sis = "set the serial of this aura" */
 try{window.snaRemote=(m,sid)=>{try{const p=String(m).split("|"),c=p[0],me=MP.id;if(me==null)return;
@@ -10142,20 +10142,20 @@ try{window.snaRemote=(m,sid)=>{try{const p=String(m).split("|"),c=p[0],me=MP.id;
 }catch(e){}};
 }catch(__e){console.error("[init-guard]",__e)}
 const SNV=true;/* true = one counter per aura+variant (the 1st Shiny Hyper is #1 even if a plain Hyper exists); false = one counter per aura */
-const SN_RANK=true;/* true = the serial shown is the position, by order obtained, among the copies of that aura+variant you still own (lost/deleted ones no longer count); false = raw serial */
+const SN_RANK=false;/* true = the serial shown is the position, by order obtained, among the copies of that aura+variant you still own (lost/deleted ones no longer count); false = raw serial */
 let SNR={a:null,n:-1,m:null};
 function snRanks(){if(SNR.m&&SNR.a===inv&&SNR.n===inv.length)return SNR.m;const G=new Map(),m=new Map();for(const o of inv){if(!o||o.adm||o.nsn||o.sf||o.e!==SN_EP||!Number.isInteger(o.sn)||o.sn<1)continue;const key=(o.hc?"h":"")+o.k+(SNV?":"+o.v:"");let a=G.get(key);if(!a)G.set(key,a=[]);a.push(o)}for(const a of G.values()){a.sort((x,y)=>x.sn-y.sn);a.forEach((o,i)=>m.set(o,i+1))}SNR={a:inv,n:inv.length,m};Promise.resolve().then(()=>{SNR.m=null});return m}
 function snOld(o){return !!o&&!o.adm&&!o.nsn&&(!o.s2||o.e!==SN_EP)}/* every aura from before this serial epoch shows "old" */
 function snShow(o){if(!o)return o;if(snOld(o))return "old";const n=o.sn;if((o.adm||o.nsn)&&!(o.sf&&n>=0))return 0;if(!Number.isInteger(n)||n<0)return "\u2026";if(!SN_RANK||!Number.isInteger(n)||n<1)return n;return snRanks().get(o)||n}/* displayed serial */
 function snOk(o){return !!SN_ENABLED&&!!o&&(snOld(o)||Number.isInteger(o.sn)&&o.sn>=0)}
 function snDone(o){try{window.dcFlush&&window.dcFlush(o,1)}catch(_){}}/* serial known: the pending Discord message can go out with it */
-function snLocal(o){const key=o.hc?"h"+o.k+(SNV?":"+o.v:""):(SNV?o.k+":"+o.v:String(o.k));let mx=0;for(const x of inv)if(x&&x!==o&&x.s2&&x.e===SN_EP&&x.k===o.k&&(!SNV||x.v===o.v)&&!!x.hc===!!o.hc&&Number.isInteger(x.sn)&&x.sn>mx)mx=x.sn;SN.loc[key]=Math.max(SN.loc[key]||0,mx)+1;o.sn=SN.loc[key];o.e=SN_EP;try{localStorage.setItem("rngSerials2",JSON.stringify(SN.loc))}catch(e){}snDone(o)}
+function snLocal(o){const key=o.hc?"h"+o.k+(SNV?":"+o.v:""):(SNV?o.k+":"+o.v:String(o.k));let mx=0;for(const x of inv)if(x&&x!==o&&x.s2&&x.e===SN_EP&&x.k===o.k&&(!SNV||x.v===o.v)&&!!x.hc===!!o.hc&&Number.isInteger(x.sn)&&x.sn>mx)mx=x.sn;SN.loc[key]=Math.max(SN.loc[key]||0,mx)+1;o.sn=SN.loc[key];o.e=SN_EP;try{localStorage.setItem("rngSerials3",JSON.stringify(SN.loc))}catch(e){}snDone(o)}
 function snRoll(o,adm){if(!o)return;o.s2=1;o.e=SN_EP;if(!o.at)o.at=Date.now();if(!SN_ENABLED){o.sn=undefined;snDone(o);return}
  if(adm||o.adm){o.sn=undefined;o.nsn=1;snDone(o);return}/* never #0: no serial, never requested */o.sn=-1;// admin / luck-boosted: serial 0, never counted in the global or local serial counters
  if(MP.id&&MP.ws&&MP.ws.readyState===1){const rid=SN.rid++;SN.pend.set(rid,{o,t:performance.now()});SN.q.push({rid,k:o.k,v:SNV?o.v:-1});snFlush()}else{const rid=SN.rid++;SN.pend.set(rid,{o,t:performance.now()});SN.q.push({rid,k:o.k,v:SNV?o.v:-1})}/* not in the public server: serial stays empty until you (re)join it */}
 function snFlush(){if(!SN_ENABLED||!SN.q.length||!MP.ws||MP.ws.readyState!==1)return;mpSend({t:"serial",items:SN.q.splice(0,40).map(i=>{const p=SN.pend.get(i.rid);if(p&&p.o&&!p.o.sid)p.o.sid=Math.random().toString(36).slice(2,10)+Date.now().toString(36);return Object.assign({},i,{ep:SN_EP,hc:p&&p.o&&p.o.hc?1:0,sid:p&&p.o?p.o.sid:undefined})})});if(SN.q.length)setTimeout(snFlush,250)}
 function snGot(items){if(!SN_ENABLED||!Array.isArray(items))return;for(const it of items){const p=SN.pend.get(it.rid);if(p&&Number.isInteger(it.sn)&&it.sn>0){if(it.ep!==SN_EP){if(!SN.w){SN.w=1;try{toast("Serial server not updated: serials wait")}catch(_){}}continue}const gsn=true;if(snTaken(p.o,it.sn)){p.o.sid=undefined;/* duplicate: ask again, a serial exists only once */SN.pend.delete(it.rid);const r2=SN.rid++;SN.pend.set(r2,{o:p.o,t:performance.now()});SN.q.push({rid:r2,k:p.o.k,v:SNV?p.o.v:-1});continue}p.o.sn=gsn?it.sn:snRebase(p.o,it.sn);p.o.e=SN_EP;SN.pend.delete(it.rid);snDone(p.o)}}try{updSoon()}catch(_){}}
-function snRebase(o,n,peek){const key=(SNV?o.k+":"+o.v:String(o.k));let b=SN.base[key];if(!Number.isInteger(b)||n<=b){b=n-1;if(!peek){SN.base[key]=b;try{localStorage.setItem("rngSnBase2",JSON.stringify(SN.base))}catch(e){}}}return n-b}/* first serial the server gives after this version = #1; the server counter only moves when an accepted aura asks for a number */
+function snRebase(o,n,peek){const key=(SNV?o.k+":"+o.v:String(o.k));let b=SN.base[key];if(!Number.isInteger(b)||n<=b){b=n-1;if(!peek){SN.base[key]=b;try{localStorage.setItem("rngSnBase3",JSON.stringify(SN.base))}catch(e){}}}return n-b}/* first serial the server gives after this version = #1; the server counter only moves when an accepted aura asks for a number */
 function snTaken(o,n){return inv.some(x=>x&&x!==o&&x.s2&&x.e===SN_EP&&!x.nsn&&x.k===o.k&&x.v===o.v&&!!x.hc===!!o.hc&&x.sn===n)}
 /* serials are unique per aura (except #0): if two auras of the same kind share one, the later one loses it and asks for a new one */
 function snDedupe(){const seen=new Set();let ch=0;for(const o of inv){if(!o||!o.s2||o.adm||o.nsn||!Number.isInteger(o.sn)||o.sn<1)continue;const key=(o.e||0)+"|"+(o.hc?"h":"")+o.k+":"+o.v+":"+o.sn;if(seen.has(key)){o.sn=-1;ch++}else seen.add(key)}if(ch){try{updSoon()}catch(_){}}return ch}
@@ -10163,7 +10163,7 @@ function snFail(){SN.q.length=0;for(const [rid,p] of SN.pend)SN.q.push({rid,k:p.
 function snResync(){if(!SN_ENABLED)return;try{snDedupe()}catch(_){}/* every aura without a serial (rolled offline = -1, or old saves = undefined) asks for one now; hardcore ones are counted on the device */const have=new Set([...SN.pend.values()].map(p=>p.o));let loc=0;for(const o of[...inv].sort((a,b)=>(a.at||0)-(b.at||0))){if(!o||!o.s2||o.e!==SN_EP||o.adm||o.nsn||Number.isInteger(o.sn)&&o.sn>=0)continue;if(!have.has(o)){o.sn=-1;const rid=SN.rid++;SN.pend.set(rid,{o,t:performance.now()});SN.q.push({rid,k:o.k,v:SNV?o.v:-1});have.add(o)}}if(loc){try{updSoon()}catch(_){}}snFlush()}
 /* retry every few seconds while connected: auras still without a serial get it as soon as the server answers */
 try{setInterval(()=>{try{if(!SN_ENABLED)return;snDedupe();if(MP.id!=null&&MP.ws&&MP.ws.readyState===1){const now=performance.now();for(const [rid,p] of SN.pend)if(now-p.t>20000){p.t=now;SN.q.push({rid,k:p.o.k,v:SNV?p.o.v:-1})}snFlush()}if(MP.id!=null&&MP.ws&&MP.ws.readyState===1&&inv.some(o=>o&&o.s2&&!o.adm&&!o.nsn&&!(Number.isInteger(o.sn)&&o.sn>=0)))snResync()}catch(_){}},4000)}catch(_){}
-function snHc(k,n,v){if(n<1)return;SN.loc["h"+k+(SNV&&v!=null?":"+v:"")]=n;try{localStorage.setItem("rngSerials2",JSON.stringify(SN.loc))}catch(e){}}/* hardcore serials are counted on the player's device */
+function snHc(k,n,v){if(n<1)return;SN.loc["h"+k+(SNV&&v!=null?":"+v:"")]=n;try{localStorage.setItem("rngSerials3",JSON.stringify(SN.loc))}catch(e){}}/* hardcore serials are counted on the player's device */
 /* admin: move the global counter, so the next roll of this aura gets n+1 (#0 never moves it). The server asks for the password. */
 function snSetCounter(k,v,n){if(n<1)return;if(!MP.ws||MP.ws.readyState!==1){toast("Not connected: the counter was not changed");return}
  let pw="";try{pw=localStorage.getItem("rngSnKey")||""}catch(e){}
