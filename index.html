@@ -1524,7 +1524,7 @@ function auraSong(o){// songs now loop while the aura is EQUIPPED (see songLoop)
   songCur=a;try{mpAuraSfx(o.score/hcR(o),true,SEC[o.k-A.length].n)}catch(_){}
   return true
  }catch(e){return false}}
-function auraSfx(r,sec,rem){if(!rem)try{mpAuraSfx(r,sec)}catch(_){}if(window._idxSongOn)return;if(AUM==="none")return;if(!AC||!SG)return;if(r<(sec?MUTESFX.secret:MUTESFX.normal))return;sfxQ.push([r,sec]);if(!sfxQT)sfxQT=setTimeout(sfxFlush,0)}
+function auraSfx(r,sec,rem){if(!rem)try{mpAuraSfx(r,sec)}catch(_){}if(window._idxSongOn)return;/* "Aura sounds I hear" only covers aura songs, never roll SFX */if(!AC||!SG)return;if(r<(sec?MUTESFX.secret:MUTESFX.normal))return;sfxQ.push([r,sec]);if(!sfxQT)sfxQT=setTimeout(sfxFlush,0)}
 function auraSfxNow(r,sec){if(window._idxSongOn)return;if(!AC||!SG)return;if(r<(sec?MUTESFX.secret:MUTESFX.normal))return;if(sec&&r>=1e12){starWav();return}if(sec&&r>=404e6){midWav();return}if(sec&&r<404e6){wavPlay(r,sec);return}if(sec&&starPlay(r,sec))return;auraSfxProc(r,sec);if(!sec)qdSfx(r)}
 function auraSfxProc(r,sec){
  if(!AC||!SG)return;if(r<(sec?MUTESFX.secret:MUTESFX.normal))return;// SFX mute settings: auras below the chosen RNG (secrets: SRNG) stay silent
