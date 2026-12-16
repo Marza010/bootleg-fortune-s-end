@@ -1806,7 +1806,7 @@ function idxRender(){
 
  const noIndexRngLabel=new Set(["DOND","Damned","Kanye","=VANGUARD OF WORLDS="]);
  const lolF=n=>{n=rnd(Math.min(n,1.7e308));return n<1e306?(+(n/1e303).toFixed(2))+"Ce":n.toExponential(2).replace(/\.?0+e/,"e").replace("e+","e")};// Lol x variant: shown in Ce up to 1000Ce, then as 1e...
- const indexDisplayRng=(k,val,txt,q)=>{if(q&&q.n==="GLACIER")return"-0 RNG";/* GLACIER always shows -0 */if(vs>=0&&V[vs]&&V[vs].m<0&&q&&!q.hid&&q.n!=="GLACIER"&&!(q.txt&&!numericAuraDisplay(q)))return idxN(rnd(nm(q.rng,vm)))+" RNG";if(q&&q.hid)return"";if(q&&(q.n==="Skibidinium"||q.n==="--Lucifer--"||q.n==="RNGod"))return q.txt;if(noIndexRngLabel.has(D[k]))return txt;if(vs>=0&&q&&q.n==="Lol")return lolF(nm(q.rng,vm))+" RNG";if(vs>=0&&q&&(q.n==="UNLIMITED"||q.n==="Egginology"||q.n==="“4Leaf„"||q.n==="P E R L I C A"||numericAuraDisplay(q)||!q.txt))return idxN(rnd(nm(q.rng,vm)))+" RNG";if(vs>=0&&k<A.length)return idxN(rnd(nm(val,vm)))+" RNG";return String(txt).replace(/\s*(?:TRNG|RNG)$/i,"")+" RNG"};
+ const indexDisplayRng=(k,val,txt,q)=>{if(q&&q.n==="GLACIER")return"-0 RNG";/* GLACIER always shows -0 */if(vs>=0&&V[vs]&&V[vs].m<0&&q&&!q.hid&&q.n!=="GLACIER"&&!(q.txt&&!numericAuraDisplay(q)))return idxN(rnd(nm(q.rng,vm)))+" RNG";if(q&&q.hid)return"";if(q&&(q.n==="Skibidinium"||q.n==="--Lucifer--"||q.n==="RNGod"||q.n==="Corndog"))return q.txt;if(noIndexRngLabel.has(D[k]))return txt;if(vs>=0&&q&&q.n==="Lol")return lolF(nm(q.rng,vm))+" RNG";if(vs>=0&&q&&(q.n==="UNLIMITED"||q.n==="Egginology"||q.n==="“4Leaf„"||q.n==="P E R L I C A"||numericAuraDisplay(q)||!q.txt))return idxN(rnd(nm(q.rng,vm)))+" RNG";if(vs>=0&&k<A.length)return idxN(rnd(nm(val,vm)))+" RNG";return String(txt).replace(/\s*(?:TRNG|RNG)$/i,"")+" RNG"};
  const shortN=x=>{const a=Math.abs(x),sg=x<0?"-":"";for(const [d,u] of [[1e15,"QD"],[1e12,"T"],[1e9,"B"],[1e6,"M"],[1e3,"K"]])if(a>=d)return sg+String(fl2(a/d,1e-11))+u;return sg+String(fl2(a,1e-9))};// short number for locked entries: -20M
  const indexLockedNumber=(k,val,txt,q)=>{if(q&&q.n==="GLACIER")return"-0";if(vs>=0&&V[vs]&&V[vs].m<0&&q&&!q.hid&&q.n!=="GLACIER")return idxN(rnd(nm(q.rng,vm)));if(q&&q.n==="+SERENDIPITY+")return"-99.87";if(q&&q.n==="Egginology"&&vs<0)return"-182,911";/* locked: no comma after the minus (it only shows once found) */if(q&&q.n==="P E R L I C A")return shortN(q.rng*(vs>=0?vm:1));/* PERLICA: summarised number before it is found */if(vs<0||noIndexRngLabel.has(D[k]))return txt;if(k<A.length)return idxN(rnd(nm(val,vm)));if(vs>=0&&q&&q.n==="Lol")return lolF(nm(q.rng,vm));if(q){const custom=({"Kanye":"-30,303","Damned":"-7,861","D O P A M I N E":"-678","Fantasia":"-2.11","=VANGUARD OF WORLDS=":"-150M","Corndog":"7,861","UNLIMITED":"-666.66"}[D[k]]||String(txt).replace(/\s*(?:TRNG|RNG)$/i,""));if(q.n==="“4Leaf„"||q.n==="P E R L I C A"||numericAuraDisplay(q)||!q.txt||/^-?[\d,.]+[kKmMbBtT]?$/.test(custom))return idxN(rnd(nm(q.rng,vm)))}return txt};
  const showInfo=(k,val,txt,score,unl)=>{const m=$("dt"),sc=vs>=0?Math.min(nm(score,vm),1.7e308):score,rr=rarO(k,vs,sc),d=document.createElement("div");d.className="it xi";boxProps(d,rr,k);
@@ -11751,7 +11751,7 @@ const BIO={">>DOWNPOUR>>":"Rain","MALFUNCTION":"Glitched Moon","BYTE":"Glitched 
 const NOLBL=new Set(["DOND","Damned","Kanye","=VANGUARD OF WORLDS="]);
 // same box as the Index / Inventory: rarity, styled name, RNG inside the box, stars, then SRNG + biome underneath
 const tile=b=>{const k=b.k,q=k>=A.length?SEC[k-A.length]:null,rr=rarO(k,-1,b.val);
- let tx=b.rng;if(q){if(q.n==="Skibidinium"||q.n==="--Lucifer--"||q.n==="RNGod")tx=q.txt;else if(!NOLBL.has(D[k]))tx=String(b.rng).replace(/\s*(?:TRNG|RNG)$/i,"")+" RNG"}
+ let tx=b.rng;if(q){if(q.n==="Skibidinium"||q.n==="--Lucifer--"||q.n==="RNGod"||q.n==="Corndog")tx=q.txt;else if(!NOLBL.has(D[k]))tx=String(b.rng).replace(/\s*(?:TRNG|RNG)$/i,"")+" RNG"}
  const d=document.createElement("div");d.className="it xi";boxProps(d,rr,k);
  const rc=document.createElement("div");rc.className="rc";rc.appendChild(rarCanvas(rr));d.appendChild(rc);
  const t=document.createElement("div");t.className="tt2";t.appendChild(fit(titleCanvas(D[k],k,20,-1),270));t.appendChild(numCanvas(tx,k,16,270,-1));d.appendChild(t);
@@ -11866,7 +11866,7 @@ window.ICONS={html,names:Object.keys(I)};
 @keyframes pnIn{from{opacity:0}to{opacity:1}}
 @keyframes pnPop{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
 button.pn{cursor:pointer;letter-spacing:.2px;transition:transform .12s,background .18s,box-shadow .18s,border-color .18s}
-button.pn:hover{background:linear-gradient(180deg,rgba(72,58,130,.82),rgba(36,30,70,.82))!important;border-color:rgba(170,140,255,.55)!important;box-shadow:0 6px 22px rgba(0,0,0,.45),0 0 16px var(--glow),inset 0 1px 0 rgba(255,255,255,.14)}
+button.pn:where(:not(#ar)):hover{background:linear-gradient(180deg,rgba(72,58,130,.82),rgba(36,30,70,.82))!important;border-color:rgba(170,140,255,.55)!important;box-shadow:0 6px 22px rgba(0,0,0,.45),0 0 16px var(--glow),inset 0 1px 0 rgba(255,255,255,.14)}
 button.pn:active{transform:scale(.94)}
 #sb,#acb,#mpb,#qb{border-radius:14px!important}
 #hud{border-radius:16px}
