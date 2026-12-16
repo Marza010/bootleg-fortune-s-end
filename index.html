@@ -458,7 +458,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:gr
 </head>
 <body>
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/mqtt@5/dist/mqtt.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <canvas id="c"></canvas>
 <div id="move-stick" aria-label="Invisible movement area" role="application"><div class="stick-ring"><div class="stick-knob"></div></div></div>
 <div id="touch-jump-zone" aria-label="Tocca la parte destra dello schermo per saltare"></div>
@@ -933,7 +933,7 @@ window.sharedMoonAt=at;
 let last;
 // ===== WEATHER WEBHOOK: every time a biome/moon of the shared clock begins, a message goes to the weather webhook (once per browser per biome; not for biomes started from the admin panel; not when joining a biome already in progress) =====
 const BHK="https://discord.com/api/webhooks/1582801286754205697/EDFSWYBBfIaB5JuoFmsk9MJt5KEZICtogsygK319KdwtBi99SG7LU-UKqqme-ihnInAl",BN={nuclear:["\u2622\ufe0f","Radioactive (Nuclear Moon)",0x57f287],blood:["\u{1FA78}","Blood Moon",0x992d22],glitch:["\u{1F47E}","Glitched Moon",0xeb459e],horror:["\u{1F441}\ufe0f","666666666666666",0x8b0000],cosmic:["\u{1F30C}","Cosmic Moon",0x5865f2],null:["\u26ab","Null Moon",0x23272a],blossom:["\u{1F338}","Blossom Moon",0xffb6c1],rainy:["\u{1F327}\ufe0f","Rain",0x3498db]};
-const bioHook=(cur,now)=>{if(now-cur.s*1000>60000)return;const key=cur.n+":"+cur.s;try{if(localStorage.getItem("rngBioHook")===key)return;localStorage.setItem("rngBioHook",key)}catch(_){}const b=BN[cur.n]||["\u{1F30D}",cur.n,0x99aab5];fetch(BHK,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({username:"Weather",embeds:[{title:b[0]+" "+b[1]+" has arrived!",description:"Ends <t:"+cur.e+":R>",color:b[2],timestamp:new Date(cur.s*1000).toISOString()}]})}).catch(()=>{})};
+const bioHook=(cur,now)=>{if(now-cur.s*1000>60000)return;const key=cur.n+":"+cur.s;/* ONE message per biome for the whole room: only the connected player with the lowest id sends it (every player runs this code, so without this each one posted its own copy) */try{if(MP.id!=null&&MP.ws&&MP.ws.readyState===1){let lo=String(MP.id);for(const k of MP.players.keys())if(String(k)<lo)lo=String(k);if(lo!==String(MP.id))return}}catch(_){}try{if(localStorage.getItem("rngBioHook")===key)return;localStorage.setItem("rngBioHook",key)}catch(_){}const b=BN[cur.n]||["\u{1F30D}",cur.n,0x99aab5];fetch(BHK,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({username:"Weather",embeds:[{title:b[0]+" "+b[1]+" has arrived!",description:"Ends <t:"+cur.e+":R>",color:b[2],timestamp:new Date(cur.s*1000).toISOString()}]})}).catch(()=>{})};
 const sync=()=>{try{const now=Date.now(),cur=at(Math.floor(now/1000)),key=cur?cur.n+":"+cur.s:"";if(key===last)return;last=key;if(cur)try{bioHook(cur,now)}catch(_){}
 for(const [n] of L){if(cur&&cur.n===n)continue;const on=window[n+"On"],sp=window[n+"Stop"];if(on&&sp&&on())sp()}
 if(cur){const rem=cur.e*1000-now,st=window[cur.n+"Start"];if(rem>0&&st)st(rem)}}catch(e){}};
@@ -9773,7 +9773,7 @@ try{MP.anon=MP.name;
 const mpSave=()=>{try{localStorage.setItem("rngMP",JSON.stringify({name:MP.name,room:MP.room,url:MP.url,auto:MP.want}))}catch(e){}};
 const mpDefUrl=()=>/^https?:$/.test(location.protocol)?(location.protocol==="https:"?"wss://":"ws://")+location.host+"/ws":"";
 const mpFin=x=>isFinite(x)?x:(x>0?1.7e308:-1.7e308);
-const mpEq=o=>o?{k:o.k,v:o.v,b:mpFin(o.b),r:mpFin(o.r),score:mpFin(o.score),sn:o.sn,s2:o.s2,adm:o.adm,nsn:o.nsn,sf:o.sf}:null;
+const mpEq=o=>o?{k:o.k,v:o.v,b:mpFin(o.b),r:mpFin(o.r),score:mpFin(o.score),sn:o.sn,s2:o.s2,adm:o.adm,nsn:o.nsn,sf:o.sf,e:o.e}:null;
 const mpOkEq=e=>!!e&&Number.isInteger(e.k)&&e.k>=0&&e.k<A.length+SEC.length&&Number.isInteger(e.v)&&(e.v<0||!!V[e.v])&&[e.b,e.r,e.score].every(x=>typeof x==="number"&&isFinite(x))&&(e.sn===undefined||(Number.isInteger(e.sn)&&e.sn>=-1));
 const mpSt=()=>({x:+P.x.toFixed(1),y:+P.y.toFixed(1),vx:+P.vx.toFixed(2),vy:+P.vy.toFixed(2),dir:P.dir<0?-1:1,air:P.air?1:0,n:rolls});
 const mpSend=o=>{if(MP.ws&&MP.ws.readyState===1)MP.ws.send(JSON.stringify(o))};
@@ -10130,8 +10130,9 @@ try{if(/[?&]stanza=/.test(location.search)||!mpLs("rngMPoff"))setTimeout(mpConne
 }catch(__e){console.error("[init-guard]",__e)}// silent connection for global features
 // ===== SERIALS: your serial = how many of that aura + variant have been rolled globally when you rolled it (server counter while online, local counter offline) =====
 const SN_ENABLED=true;/* serial system active */
-const SN={loc:{},pend:new Map(),q:[],rid:1};
-try{SN.loc=JSON.parse(localStorage.getItem("rngSerials")||"{}")||{}}catch(e){}
+const SN_EP=2;/* serial epoch: serials of auras accepted from this version on restart from #1 */
+const SN={loc:{},base:{},pend:new Map(),q:[],rid:1};try{SN.base=JSON.parse(localStorage.getItem("rngSnBase2")||"{}")||{}}catch(e){}
+try{SN.loc=JSON.parse(localStorage.getItem("rngSerials2")||"{}")||{}}catch(e){}
 const SNA={by:new Map()};/* admin side: remote inventories received, per player id */
 /* ADMIN SERIALS over the room chat (all messages are <=140 chars): siq = "send me your auras" (offset), sin = a chunk of auras (idx.k.v.sn), sis = "set the serial of this aura" */
 try{window.snaRemote=(m,sid)=>{try{const p=String(m).split("|"),c=p[0],me=MP.id;if(me==null)return;
@@ -10141,32 +10142,33 @@ try{window.snaRemote=(m,sid)=>{try{const p=String(m).split("|"),c=p[0],me=MP.id;
 }catch(e){}};
 }catch(__e){console.error("[init-guard]",__e)}
 const SNV=true;/* true = one counter per aura+variant (the 1st Shiny Hyper is #1 even if a plain Hyper exists); false = one counter per aura */
-const SN_RANK=false;/* true = the serial shown is the position, by order obtained, among the copies of that aura+variant you still own (lost/deleted ones no longer count); false = raw serial */
+const SN_RANK=true;/* true = the serial shown is the position, by order obtained, among the copies of that aura+variant you still own (lost/deleted ones no longer count); false = raw serial */
 let SNR={a:null,n:-1,m:null};
-function snRanks(){if(SNR.m&&SNR.a===inv&&SNR.n===inv.length)return SNR.m;const G=new Map(),m=new Map();for(const o of inv){if(!o||o.adm||o.nsn||o.sf||!Number.isInteger(o.sn)||o.sn<1)continue;const key=(o.hc?"h":"")+o.k+(SNV?":"+o.v:"");let a=G.get(key);if(!a)G.set(key,a=[]);a.push(o)}for(const a of G.values()){a.sort((x,y)=>x.sn-y.sn);a.forEach((o,i)=>m.set(o,i+1))}SNR={a:inv,n:inv.length,m};Promise.resolve().then(()=>{SNR.m=null});return m}
-function snOld(o){return !!o&&!o.s2&&!o.adm}
+function snRanks(){if(SNR.m&&SNR.a===inv&&SNR.n===inv.length)return SNR.m;const G=new Map(),m=new Map();for(const o of inv){if(!o||o.adm||o.nsn||o.sf||o.e!==SN_EP||!Number.isInteger(o.sn)||o.sn<1)continue;const key=(o.hc?"h":"")+o.k+(SNV?":"+o.v:"");let a=G.get(key);if(!a)G.set(key,a=[]);a.push(o)}for(const a of G.values()){a.sort((x,y)=>x.sn-y.sn);a.forEach((o,i)=>m.set(o,i+1))}SNR={a:inv,n:inv.length,m};Promise.resolve().then(()=>{SNR.m=null});return m}
+function snOld(o){return !!o&&!o.adm&&!o.nsn&&(!o.s2||o.e!==SN_EP)}/* every aura from before this serial epoch shows "old" */
 function snShow(o){if(!o)return o;if(snOld(o))return "old";const n=o.sn;if((o.adm||o.nsn)&&!(o.sf&&n>=0))return 0;if(!Number.isInteger(n)||n<0)return "\u2026";if(!SN_RANK||!Number.isInteger(n)||n<1)return n;return snRanks().get(o)||n}/* displayed serial */
 function snOk(o){return !!SN_ENABLED&&!!o&&(snOld(o)||Number.isInteger(o.sn)&&o.sn>=0)}
 function snDone(o){try{window.dcFlush&&window.dcFlush(o,1)}catch(_){}}/* serial known: the pending Discord message can go out with it */
-function snLocal(o){const key=o.hc?"h"+o.k+(SNV?":"+o.v:""):(SNV?o.k+":"+o.v:String(o.k));let mx=0;for(const x of inv)if(x&&x!==o&&x.s2&&x.k===o.k&&(!SNV||x.v===o.v)&&!!x.hc===!!o.hc&&Number.isInteger(x.sn)&&x.sn>mx)mx=x.sn;SN.loc[key]=Math.max(SN.loc[key]||0,mx)+1;o.sn=SN.loc[key];try{localStorage.setItem("rngSerials",JSON.stringify(SN.loc))}catch(e){}snDone(o)}
-function snRoll(o,adm){if(!o)return;o.s2=1;if(!o.at)o.at=Date.now();if(!SN_ENABLED){o.sn=undefined;snDone(o);return}
+function snLocal(o){const key=o.hc?"h"+o.k+(SNV?":"+o.v:""):(SNV?o.k+":"+o.v:String(o.k));let mx=0;for(const x of inv)if(x&&x!==o&&x.s2&&x.e===SN_EP&&x.k===o.k&&(!SNV||x.v===o.v)&&!!x.hc===!!o.hc&&Number.isInteger(x.sn)&&x.sn>mx)mx=x.sn;SN.loc[key]=Math.max(SN.loc[key]||0,mx)+1;o.sn=SN.loc[key];o.e=SN_EP;try{localStorage.setItem("rngSerials2",JSON.stringify(SN.loc))}catch(e){}snDone(o)}
+function snRoll(o,adm){if(!o)return;o.s2=1;o.e=SN_EP;if(!o.at)o.at=Date.now();if(!SN_ENABLED){o.sn=undefined;snDone(o);return}
  if(adm||o.adm){o.sn=undefined;o.nsn=1;snDone(o);return}/* never #0: no serial, never requested */o.sn=-1;// admin / luck-boosted: serial 0, never counted in the global or local serial counters
- if(!o.hc&&MP.id&&MP.ws&&MP.ws.readyState===1){const rid=SN.rid++;SN.pend.set(rid,{o,t:performance.now()});SN.q.push({rid,k:o.k,v:SNV?o.v:-1});snFlush()}else if(o.hc)snLocal(o);else{const rid=SN.rid++;SN.pend.set(rid,{o,t:performance.now()});SN.q.push({rid,k:o.k,v:SNV?o.v:-1})}/* not in the public server: serial stays empty until you (re)join it */}
-function snFlush(){if(!SN_ENABLED||!SN.q.length||!MP.ws||MP.ws.readyState!==1)return;mpSend({t:"serial",items:SN.q.splice(0,40)});if(SN.q.length)setTimeout(snFlush,250)}
-function snGot(items){if(!SN_ENABLED||!Array.isArray(items))return;for(const it of items){const p=SN.pend.get(it.rid);if(p&&Number.isInteger(it.sn)&&it.sn>0){if(snTaken(p.o,it.sn)){/* duplicate: ask again, a serial exists only once */SN.pend.delete(it.rid);const r2=SN.rid++;SN.pend.set(r2,{o:p.o,t:performance.now()});SN.q.push({rid:r2,k:p.o.k,v:SNV?p.o.v:-1});continue}p.o.sn=it.sn;SN.pend.delete(it.rid);snDone(p.o)}}try{updSoon()}catch(_){}}
-function snTaken(o,n){return inv.some(x=>x&&x!==o&&x.s2&&!x.nsn&&x.k===o.k&&x.v===o.v&&!!x.hc===!!o.hc&&x.sn===n)}
+ if(MP.id&&MP.ws&&MP.ws.readyState===1){const rid=SN.rid++;SN.pend.set(rid,{o,t:performance.now()});SN.q.push({rid,k:o.k,v:SNV?o.v:-1});snFlush()}else{const rid=SN.rid++;SN.pend.set(rid,{o,t:performance.now()});SN.q.push({rid,k:o.k,v:SNV?o.v:-1})}/* not in the public server: serial stays empty until you (re)join it */}
+function snFlush(){if(!SN_ENABLED||!SN.q.length||!MP.ws||MP.ws.readyState!==1)return;mpSend({t:"serial",items:SN.q.splice(0,40).map(i=>{const p=SN.pend.get(i.rid);if(p&&p.o&&!p.o.sid)p.o.sid=Math.random().toString(36).slice(2,10)+Date.now().toString(36);return Object.assign({},i,{ep:SN_EP,hc:p&&p.o&&p.o.hc?1:0,sid:p&&p.o?p.o.sid:undefined})})});if(SN.q.length)setTimeout(snFlush,250)}
+function snGot(items){if(!SN_ENABLED||!Array.isArray(items))return;for(const it of items){const p=SN.pend.get(it.rid);if(p&&Number.isInteger(it.sn)&&it.sn>0){if(it.ep!==SN_EP){if(!SN.w){SN.w=1;try{toast("Serial server not updated: serials wait")}catch(_){}}continue}const gsn=true;if(snTaken(p.o,it.sn)){p.o.sid=undefined;/* duplicate: ask again, a serial exists only once */SN.pend.delete(it.rid);const r2=SN.rid++;SN.pend.set(r2,{o:p.o,t:performance.now()});SN.q.push({rid:r2,k:p.o.k,v:SNV?p.o.v:-1});continue}p.o.sn=gsn?it.sn:snRebase(p.o,it.sn);p.o.e=SN_EP;SN.pend.delete(it.rid);snDone(p.o)}}try{updSoon()}catch(_){}}
+function snRebase(o,n,peek){const key=(SNV?o.k+":"+o.v:String(o.k));let b=SN.base[key];if(!Number.isInteger(b)||n<=b){b=n-1;if(!peek){SN.base[key]=b;try{localStorage.setItem("rngSnBase2",JSON.stringify(SN.base))}catch(e){}}}return n-b}/* first serial the server gives after this version = #1; the server counter only moves when an accepted aura asks for a number */
+function snTaken(o,n){return inv.some(x=>x&&x!==o&&x.s2&&x.e===SN_EP&&!x.nsn&&x.k===o.k&&x.v===o.v&&!!x.hc===!!o.hc&&x.sn===n)}
 /* serials are unique per aura (except #0): if two auras of the same kind share one, the later one loses it and asks for a new one */
-function snDedupe(){const seen=new Set();let ch=0;for(const o of inv){if(!o||!o.s2||o.adm||o.nsn||!Number.isInteger(o.sn)||o.sn<1)continue;const key=(o.hc?"h":"")+o.k+":"+o.v+":"+o.sn;if(seen.has(key)){o.sn=-1;ch++}else seen.add(key)}if(ch){try{updSoon()}catch(_){}}return ch}
+function snDedupe(){const seen=new Set();let ch=0;for(const o of inv){if(!o||!o.s2||o.adm||o.nsn||!Number.isInteger(o.sn)||o.sn<1)continue;const key=(o.e||0)+"|"+(o.hc?"h":"")+o.k+":"+o.v+":"+o.sn;if(seen.has(key)){o.sn=-1;ch++}else seen.add(key)}if(ch){try{updSoon()}catch(_){}}return ch}
 function snFail(){SN.q.length=0;for(const [rid,p] of SN.pend)SN.q.push({rid,k:p.o.k,v:SNV?p.o.v:-1})}/* connection lost: keep the rolls waiting, they get their serial when you re-enter the public server */
-function snResync(){if(!SN_ENABLED)return;try{snDedupe()}catch(_){}/* every aura without a serial (rolled offline = -1, or old saves = undefined) asks for one now; hardcore ones are counted on the device */const have=new Set([...SN.pend.values()].map(p=>p.o));let loc=0;for(const o of[...inv].sort((a,b)=>(a.at||0)-(b.at||0))){if(!o||!o.s2||o.adm||o.nsn||Number.isInteger(o.sn)&&o.sn>=0)continue;if(o.hc){snLocal(o);loc++;continue}if(!have.has(o)){o.sn=-1;const rid=SN.rid++;SN.pend.set(rid,{o,t:performance.now()});SN.q.push({rid,k:o.k,v:SNV?o.v:-1});have.add(o)}}if(loc){try{updSoon()}catch(_){}}snFlush()}
+function snResync(){if(!SN_ENABLED)return;try{snDedupe()}catch(_){}/* every aura without a serial (rolled offline = -1, or old saves = undefined) asks for one now; hardcore ones are counted on the device */const have=new Set([...SN.pend.values()].map(p=>p.o));let loc=0;for(const o of[...inv].sort((a,b)=>(a.at||0)-(b.at||0))){if(!o||!o.s2||o.e!==SN_EP||o.adm||o.nsn||Number.isInteger(o.sn)&&o.sn>=0)continue;if(!have.has(o)){o.sn=-1;const rid=SN.rid++;SN.pend.set(rid,{o,t:performance.now()});SN.q.push({rid,k:o.k,v:SNV?o.v:-1});have.add(o)}}if(loc){try{updSoon()}catch(_){}}snFlush()}
 /* retry every few seconds while connected: auras still without a serial get it as soon as the server answers */
 try{setInterval(()=>{try{if(!SN_ENABLED)return;snDedupe();if(MP.id!=null&&MP.ws&&MP.ws.readyState===1){const now=performance.now();for(const [rid,p] of SN.pend)if(now-p.t>20000){p.t=now;SN.q.push({rid,k:p.o.k,v:SNV?p.o.v:-1})}snFlush()}if(MP.id!=null&&MP.ws&&MP.ws.readyState===1&&inv.some(o=>o&&o.s2&&!o.adm&&!o.nsn&&!(Number.isInteger(o.sn)&&o.sn>=0)))snResync()}catch(_){}},4000)}catch(_){}
-function snHc(k,n,v){if(n<1)return;SN.loc["h"+k+(SNV&&v!=null?":"+v:"")]=n;try{localStorage.setItem("rngSerials",JSON.stringify(SN.loc))}catch(e){}}/* hardcore serials are counted on the player's device */
+function snHc(k,n,v){if(n<1)return;SN.loc["h"+k+(SNV&&v!=null?":"+v:"")]=n;try{localStorage.setItem("rngSerials2",JSON.stringify(SN.loc))}catch(e){}}/* hardcore serials are counted on the player's device */
 /* admin: move the global counter, so the next roll of this aura gets n+1 (#0 never moves it). The server asks for the password. */
 function snSetCounter(k,v,n){if(n<1)return;if(!MP.ws||MP.ws.readyState!==1){toast("Not connected: the counter was not changed");return}
  let pw="";try{pw=localStorage.getItem("rngSnKey")||""}catch(e){}
  if(!pw){pw=prompt("Serial counter password")||"";if(!pw){toast("Counter not changed");return}try{localStorage.setItem("rngSnKey",pw)}catch(e){}}
- mpSend({t:"snset",k,v:SNV?v:-1,n,key:pw})}
+ mpSend({t:"snset",k,v:SNV?v:-1,n,key:pw,ep:SN_EP})}
 function snStyle(n){return typeof n==="string"?{f:"#9ca3af"}:n<2?{f:"#000000",k:1}:n<10?{f:"#a855f7"}:n<100?{f:"#3b82f6"}:n<1e3?{f:"#ef4444"}:n<1e4?{f:"#f97316"}:n<1e5?{f:"#facc15"}:{f:"#22c55e"}}
 function snBadge(o){// same look as the serial tag of the equipped aura (serialTag): colour by serial, dark outline, gradient fill
  const sh=snShow(o),st=snStyle(sh),tx="{#"+sh.toLocaleString("en-US")+"}",d=Math.max(2,devicePixelRatio||1),c=document.createElement("canvas"),x=c.getContext("2d"),F="bold 11px system-ui";
@@ -10690,7 +10692,7 @@ if(SN_ENABLED){const AM=document.getElementById("adm"),C=AM.querySelector(".adc"
    const n=document.createElement("input");n.type="number";n.min="0";n.step="1";n.inputMode="numeric";n.value=r.sn>=0?r.sn:1;n.style.width="78px";
    const b=document.createElement("button");b.type="button";b.textContent="Set";
    b.onclick=()=>{if(!AM._on||!AM._on())return;const v=Math.floor(Number(n.value));if(!(v>=0&&v<=1e12)){toast("Serial must be 0 or higher");return}
-    if(open==="me"){const o=r.o;if(!o||inv.indexOf(o)<0)return;if(v<1){toast("#0 can only be given by another player");return}o.sn=v;o.sf=1;o.s2=1;if(o.hc)snHc(o.k,v,o.v);else snSetCounter(o.k,o.v,v);try{updSoon()}catch(_){}try{saveSoon()}catch(_){}toast("Serial of "+nmOf(r.k,r.v)+" set to #"+v);draw()}
+    if(open==="me"){const o=r.o;if(!o||inv.indexOf(o)<0)return;if(v<1){toast("#0 can only be given by another player");return}o.sn=v;o.sf=1;o.s2=1;o.e=SN_EP;if(o.hc)snHc(o.k,v,o.v);else snSetCounter(o.k,o.v,v);try{updSoon()}catch(_){}try{saveSoon()}catch(_){}toast("Serial of "+nmOf(r.k,r.v)+" set to #"+v);draw()}
     else{if(!MP.id){toast("Not connected");return}mpSend({t:"chat",m:"\u00a7sis|"+open+"|"+r.i+"|"+r.k+"|"+r.v+"|"+v});const e=SNA.by.get(String(open));if(e&&e.rows.get(r.i))e.rows.get(r.i).sn=v;if(!r.hc)snSetCounter(r.k,r.v,v);toast("Serial sent: "+nmOf(r.k,r.v)+" #"+v);draw()}};
    d.appendChild(t);d.appendChild(n);d.appendChild(b);lst.appendChild(d)})};
  window.snaUi=()=>{if(open!=null&&open!=="me")draw()};
