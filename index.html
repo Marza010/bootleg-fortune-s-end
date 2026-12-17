@@ -6232,14 +6232,15 @@ function fxDopa(tm,fr){
  const x=P.x-cam.x,y=P.y-cam.y,T=Math.PI*2,h=performance.now()/12%360,vn=eq.v>=0?vname(eq.v):"",own=vc(eq.v)&&vn!=="shiny",memo={},
   // colour: from the variant if there is one, otherwise from the name text; Shiny keeps the text colour, only lighter
   C=l=>memo[l]||(memo[l]=own?vTone(tm,hx(...hsl2rgb(0,1,l/100)),0):`hsl(${h},100%,${vn==="shiny"?Math.min(94,l+16):l}%)`),
+  W=l=>vc(eq.v)?C(l):"#fff",// white parts: tinted by the variant, plain white without one
   R=n=>{const q=Math.sin(n*127.1)*43758.5453;return q-Math.floor(q)};
  g.save();
  if(!fr){
   const star=(cy,n,r0,r1,col,sy,seed)=>{g.fillStyle=col;g.beginPath();for(let i=0;i<n;i++){const a=i/n*T+seed+tm*.7*(sy<.5?1:-1),L=r1*(.5+.5*R(i+seed*9))*(.8+.2*Math.sin(tm*26+i*2.3)+.1*Math.sin(tm*9+i*5.1)),w=.17+.05*Math.sin(tm*12+i);
    g.lineTo(x+Math.cos(a-w)*r0,cy+Math.sin(a-w)*r0*sy);g.lineTo(x+Math.cos(a)*L,cy+Math.sin(a)*L*sy);g.lineTo(x+Math.cos(a+w)*r0,cy+Math.sin(a+w)*r0*sy)}g.closePath();g.fill()};
     star(y+FL,16,48,160,C(60),.3,.2);star(y-42,14,34,140,C(62),.85,.5);
-  star(y-42,14,24,98,C(85),.85,.5);star(y-42,11,18,70,"#fff",.9,1.1);
-  g.fillStyle="rgba(255,255,255,.75)";g.beginPath();g.ellipse(x,y+FL,66,19,0,0,T);g.fill();
+  star(y-42,14,24,98,C(85),.85,.5);star(y-42,11,18,70,W(88),.9,1.1);
+  g.globalAlpha=.75;g.fillStyle=W(84);g.beginPath();g.ellipse(x,y+FL,66,19,0,0,T);g.fill();g.globalAlpha=1;
   g.strokeStyle="#000";[[70,2.5],[52,1.2]].forEach(([r,w],i)=>{g.lineWidth=w;g.beginPath();g.ellipse(x,y+FL,r,r*.29,0,tm*(i?-2:1.4),tm*(i?-2:1.4)+5.4);g.stroke()});
  }
  // particles: about one in three is black; half pass behind the player, half in front
