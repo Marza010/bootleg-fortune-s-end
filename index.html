@@ -7237,8 +7237,6 @@ function fxLayersR(tm,fr){
   OR=68,
   zf=i=>Math.sin(bt*Math.PI/2+i*Math.PI),// z>0 = in front of the player, z<=0 = behind
   op=i=>{const an=bt*Math.PI/2+i*Math.PI;return[x+Math.cos(an)*OR,cy,27*(1+.14*Math.sin(an))*(1+.12*pu)]},
-  // jagged white lightning bolt
-  bolt=(px,py,an,len,sd,c,w)=>{const n=7;g.strokeStyle=alpha(c,.95);g.lineWidth=w;g.beginPath();g.moveTo(px,py);let bx=px,by=py;for(let k=1;k<=n;k++){const d=len*k/n,j=(hs(sd+k*1.9)-.5)*len*.28;bx=px+Math.cos(an)*d+Math.cos(an+1.5708)*j;by=py+Math.sin(an)*d+Math.sin(an+1.5708)*j;g.lineTo(bx,by)}g.stroke()},
   orbAt=(px,py,R,oc,sd)=>{
    glow(px,py,R*4,oc,.5*(.75+.25*pu));glow(px,py,R*2.2,oc,.6*(.75+.25*pu));
    const fl=Math.floor(t*10);burst(px,py,R*(2.3+.5*hs(fl+sd)),9,t*.8+sd,fl*3+sd,oc,.4);burst(px,py,R*(1.7+.5*hs(fl+sd+4)),9,t*.8+sd+.2,fl*3+sd,WH,.55);
@@ -7246,17 +7244,18 @@ function fxLayersR(tm,fr){
   orb=i=>{const[px,py,R]=op(i);orbAt(px,py,R,ca(i),i)};
  g.save();g.lineJoin=g.lineCap="round";
  if(!fr){
+  // two flat empty ovals with a white border UNDER the player, growing and shrinking on every beat (180 BPM): the lower one is a bit longer
+  for(const[oy,rx,lw]of[[-2,115,4],[26,150,5]]){g.save();g.globalCompositeOperation=LO();g.translate(x,gy+oy);g.scale(1,.24);const R=rx*(1+.22*pu*pu);g.strokeStyle=alpha(WH,.95);g.lineWidth=(lw*(1+.4*pu))/.24*.5;g.beginPath();g.arc(0,0,R,0,T);g.stroke();g.restore()}
   g.save();SC();g.globalCompositeOperation=LO();
   // violet haze with a red / light-blue glow on each side
   glow(x,cy,300,VI,.5);glow(x-110,cy-10,230,ca(0),.4*(.7+.3*pu));glow(x+110,cy-10,230,ca(1),.4*(.7+.3*pu));
-  // white lightning bolts, re-drawn about 8 times a second
-  {const fl=Math.floor(t*8);for(let i=0;i<4;i++){const an=hs(fl*3.7+i*5.1)*T,r0=40+hs(fl+i)*50;bolt(x+Math.cos(an)*r0,cy+Math.sin(an)*r0*.8,an,110+hs(fl*2+i)*140,fl*7+i*13,i%2?WH:ca(i),2.2+hs(i+fl)*1.6)}}
   for(let i=0;i<2;i++)if(zf(i)<=0)orb(i);
   g.restore();
  }else{
   g.save();SC();g.globalCompositeOperation=LO();
   // flash on every beat (kept light so the character stays visible)
-  glow(x,cy,190*(1+.35*pu),ca(0),.3*pu*pu);glow(x,cy,110,WH,.18*pu*pu);
+  // HUGE white flash at the start of every beat: it shrinks away almost at once
+  {const k=pu*pu*pu,k2=pu*pu*pu*pu*pu;glow(x,cy,150+330*k,WH,.85*k);glow(x,cy,90+160*k2,WH,.9*k2);burst(x,cy,120+260*k,14,t*.4,bi*13,WH,.75*k)}
   g.save();g.globalAlpha=.6;
   for(let i=0;i<2;i++)if(zf(i)>0)orb(i);
   g.restore();
