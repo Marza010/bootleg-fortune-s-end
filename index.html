@@ -1109,7 +1109,7 @@ let TD=1,FL=0,rolls=0,topR=0,topS=0,topHR=0,topHS=0,inv=[],eq=null,sel=null,AD={
 // same calculation as the Scratch version: trng = 1/random, rng = trng^1.5, 2 decimals
 try{window.HC=false;
 }catch(__e){console.error("[init-guard]",__e)}try{window.hcR=it=>it&&it.hc?250:1;
-}catch(__e){console.error("[init-guard]",__e)}/* HARDCORE: animations, stars, glow and sounds use the REAL RNG/SRNG: value / hcR(it) */try{window.hcMul=it=>{if(it&&!it.hc){it.r=Math.min(it.r*250,1.7e308);it.score=Math.min(it.score*250,1.7e308);it.hc=1}return it};
+}catch(__e){console.error("[init-guard]",__e)}/* HARDCORE: animations, stars, glow and sounds use the REAL RNG/SRNG: value / hcR(it) */try{window.hcMul=it=>{if(it&&!it.hc){it.r=Math.min(it.r*250,1.7e308);it.score=Math.min(it.score*250,1.7e308);it.hc=2}return it};
 }catch(__e){console.error("[init-guard]",__e)}/* HARDCORE: every aura is worth x250 (r and score), flagged hc:1 */
 var EN=(()=>{const N={lk:1,sl:1,vl:1,el:1,sp:1,bk:0,skip:0,vh:0,ne:0};return new Proxy({lk:1,sl:1,vl:1,el:1,sp:1,bk:0,skip:0},{get:(t,k)=>window.HC&&(k in N)?N[k]:t[k],set:(t,k,v)=>{if(window.HC&&(k in N))return true;t[k]=v;return true}})})();/* HARDCORE: enchant/potion/achievement stats read as x1 (bulk 0, no skip, no Voidhunter) while the mode is on; the real values are kept and come back when it is turned off */
 let LK=1,SLK=1,VLK=1,ELK=1;var CLV=null,CLM=0,CSM=1;const fPc=p=>p>=0?1+p/100:1/(1+(-p)/100),tPc=x=>x>=1?(x-1)*100:-(1/x-1)*100,clvPct=(x,d)=>fPc(tPc(x)+d),CATFX={l:{lk:-1e4,sl:-1e4},g:{lk:-1e3},h:{lk:1e3,sl:500,sp:-100},c:{el:1e3},b:{lk:2e4,sl:2e4}};try{window.enPeekClv=cl=>{const fx=cl&&CATFX[cl.a];if(!fx||!fx.el)return window.enPeek();const o=EN.el;EN.el=clvPct(o,fx.el);try{return window.enPeek()}finally{EN.el=o}};
@@ -1892,7 +1892,7 @@ function roll(f){
   try{window.missAdd(items,pset,pick[pick.length-1]+Math.ceil(w/2/GAP)+1,NC,pick,ADM,pre)}catch(_){}S.setTx(end);S.done=true;S.vis(Math.floor((sv.clientWidth/2-end)/GAP),1e9);pick.forEach(ensure);pick.forEach(ci=>{const it=items[ci],c0=st.children[ci],m0=it.k>=A.length?it.score:it.r;if(!ADM&&pre[ci])try{window.achEn(window.enOddsD(pre[ci]))}catch(_){}if(c0&&pre[ci]&&(m0>=1e6||pre[ci].forced)){if(!pre[ci].del){try{window.enGiveAll(pre[ci])}catch(_){}}}});{const sk=ci=>{const it=items[ci],lim=it.k>=A.length?CUTSKIP.secret:CUTSKIP.normal,mv=(it.k>=A.length?it.score:it.r)/hcR(it);return lim>0&&mv<lim};const act=pick.filter(ci=>!sk(ci)),mx=act.length?Math.max(...act.map(ci=>items[ci].score/hcR(items[ci]))):0,gl=ci=>{if(sk(ci))return false;const it=items[ci],mv=(it.k>=A.length?it.score:it.r)/hcR(it),av=window.exactHit&&window.exactHit(it.k,it.r/hcR(it))?"a":(AR||!AD.ask)&&window.advRule&&window.advRule(it.k,it.v);if(av)return av==="a";if(AR&&f==null)return mv>=AE.min&&!(it.k>=A.length?(AD.s>0&&mv<AD.s):(AD.n>0&&mv<AD.n));return !((AR||!AD.ask)&&(it.k>=A.length?(AD.s>0&&mv<AD.s):(AD.n>0&&mv<AD.n)))},glw=pick.filter(gl),mxg=glw.length?Math.max(...glw.map(ci=>items[ci].score/hcR(items[ci]))):0;// the glow at the screen edges (and the shake) only plays for an aura that is not skipped and not auto-deleted
 pick.forEach(ci=>{const e=st.children[ci],sf=()=>{try{ac();if(!auraSong(items[ci]))auraSfx(items[ci].score/hcR(items[ci]),!!items[ci].sec)}catch(_){}};if(e&&e._reveal){e._sfx=null;(S.snd=S.snd||[]).push(sf);e._beamLater=!sk(ci);landFx(e,ci===glw[0],S,mxg,sk(ci))}else sf()});{const q=S.snd||[];S.snd=[];const go=()=>q.forEach(f=>f());act.length?setTimeout(go,1300):go()}}
   pick.forEach((ci,q)=>{
-   const it=items[ci],{r,k,v,b,score,sec}=it,cd=st.children[ci];if(it.nf){rolls++;release(0);return}const trr=tk[ci]||(ci===trI?trl:null),q0=trr||it,o=trr?{r:trr.r,k:trr.k,v:trr.v,b:trr.b,score:trr.score,...(trr.hc?{hc:1}:{})}:{r,k,v,b,score,...(it.hc?{hc:1}:{})};if(ADM)o.adm=1;
+   const it=items[ci],{r,k,v,b,score,sec}=it,cd=st.children[ci];if(it.nf){rolls++;release(0);return}const trr=tk[ci]||(ci===trI?trl:null),q0=trr||it,o=trr?{r:trr.r,k:trr.k,v:trr.v,b:trr.b,score:trr.score,...(trr.hc?{hc:2}:{})}:{r,k,v,b,score,...(it.hc?{hc:2}:{})};if(ADM)o.adm=1;
    if(n>1)cd.classList.add("pk");
    endFx(score/hcR(it),!!sec,v,cd,trr?false:q>0,undefined,!!trr&&!(it.adT&&!sec));rolls++;if(!ADM)try{window.dcRoll(q0,0,o)}catch(_){}/* troll rolls (COLD box etc.) NEVER send a webhook: only the real aura q0 is sent */if(!ADM)try{window.achAdd(q0.b,q0.v>=0&&V[q0.v]?V[q0.v].m:0,q0.sec?q0.sec.srng:0)}catch(_){}if(!ADM){if(q0.hc){const hR=q0.r/250,hS=q0.score/250;if(!q0.sec&&hR>topHR)topHR=hR;if(q0.sec&&hS>topHS)topHS=hS}else{if(!q0.sec&&q0.r>topR)topR=q0.r;if(q0.sec&&q0.score>topS)topS=q0.score}}/* HARDCORE has its own tops (real RNG, not x250) */// Top sRNG: the best secret rarity (x variant), not the displayed RNG
    
@@ -9501,7 +9501,7 @@ function _snap(){const controls={};document.querySelectorAll("input,select,texta
 const _tfp=o=>o.k+"|"+o.v+"|"+o.r+"|"+o.b+"|"+o.score+"|"+(o.sn||""),_tombGet=()=>{try{return JSON.parse(localStorage.getItem("fe_tomb")||"[]")}catch(_){return[]}};
 try{window.feTomb=L=>{try{const t=_tombGet();L.forEach(o=>{if(o)t.push(_tfp(o))});localStorage.setItem("fe_tomb",JSON.stringify(t.slice(-800)))}catch(_){}};
 }catch(__e){console.error("[init-guard]",__e)}
-function _mergeInv(c){const _tb=new Set(_tombGet());if(!(c&&c.version===1&&Array.isArray(c.inv)&&Array.isArray(c.ns)&&c.ns.length===SEC.length&&Array.isArray(c.nn)&&c.nn.length===A.length))return 0;const fp=o=>o.k+"|"+o.v+"|"+o.r+"|"+o.b+"|"+o.score,cnt=new Map();inv.forEach(o=>{const f=fp(o);cnt.set(f,(cnt.get(f)||0)+1)});let add=0;c.inv.forEach(o=>{if(!o||o.adm||!Number.isInteger(o.k)||o.k<0||o.k>=A.length+SEC.length)return;const f=fp(o),n=cnt.get(f)||0;if(n>0){cnt.set(f,n-1);return}/* FIX (removed filter): an aura already saved in an inventory is never dropped while merging. Old note: an aura that your auto decline rejects is never merged back from the other tab (this is how deleted auras came back after the AFK rolls) */if(_tb.has(_tfp(o)))return;inv.push(o);add++});return add}
+function _mergeInv(c){const _tb=new Set(_tombGet());if(!(c&&c.version===1&&Array.isArray(c.inv)&&Array.isArray(c.ns)&&c.ns.length===SEC.length&&Array.isArray(c.nn)&&c.nn.length===A.length))return 0;const fp=o=>o.k+"|"+o.v+"|"+o.r+"|"+o.b+"|"+o.score,cnt=new Map();inv.forEach(o=>{const f=fp(o);cnt.set(f,(cnt.get(f)||0)+1)});let add=0;c.inv.forEach(o=>{if(!o||o.adm||o.hc===1||!Number.isInteger(o.k)||o.k<0||o.k>=A.length+SEC.length)return;const f=fp(o),n=cnt.get(f)||0;if(n>0){cnt.set(f,n-1);return}/* FIX (removed filter): an aura already saved in an inventory is never dropped while merging. Old note: an aura that your auto decline rejects is never merged back from the other tab (this is how deleted auras came back after the AFK rolls) */if(_tb.has(_tfp(o)))return;inv.push(o);add++});return add}
 /* FIX: removes from the inventory every aura that auto decline would reject (Advanced rules, exact RNG and RNG/SRNG limits), keeps the equipped one. Used after the AFK rolls and after every merge from another tab. Returns how many were removed */
 try{window.purgeDeclined=(force)=>{if(force!==true)return 0;/* FIX: auras already in the inventory are NEVER deleted automatically (not after a merge, not after AFK rolls): only you delete them with the buttons */try{if(typeof window.wouldAccept!=="function")return 0;try{if(typeof syncAD==="function")syncAD()}catch(_){}const L=inv.filter(o=>o!==eq&&!o.lk&&!window.wouldAccept(o));if(!L.length)return 0;const S=new Set(L);inv=inv.filter(o=>!S.has(o));if(sel&&S.has(sel))sel=null;try{BSEL.clear()}catch(_){}try{upd()}catch(_){}try{toast("Deleted "+L.length+" auto-decline auras")}catch(_){}return L.length}catch(e){console.error("purgeDeclined",e);return 0}};
 }catch(__e){console.error("[init-guard]",__e)}
@@ -9548,6 +9548,8 @@ function loadWholeGame(){
   {const rmk=SEC.map((q,i)=>q.rm?A.length+i:-1).filter(x=>x>=0);if(rmk.length){inv=inv.filter(o=>!rmk.includes(o.k));if(eq&&!inv.includes(eq))eq=null;if(sel&&!inv.includes(sel))sel=null}}// removed auras (Corndog (old)) are taken out of old saves
   /* FIX: auras obtained with the admin panel (marked adm) are never restored from a save or a backup code */
   inv=inv.filter(o=>!o.adm);if(eq&&!inv.includes(eq))eq=null;if(sel&&!inv.includes(sel))sel=null;
+  /* HARDCORE WIPE: auras flagged hc:1 come from before this update and are deleted; the new ones are flagged hc:2 */
+  {const nb=inv.length;inv=inv.filter(o=>o.hc!==1);if(eq&&!inv.includes(eq))eq=null;if(sel&&!inv.includes(sel))sel=null;if(nb!==inv.length){const gone=nb-inv.length;setTimeout(()=>{try{toast("Removed "+gone+" old Hardcore auras")}catch(_){}},2400)}}
   /* ONE-TIME: every Damned that existed before this update is deleted. Saves made after it carry dpg:1, so the Damned obtained from now on are kept */
   {const dkp=SEC.findIndex(q=>q.n==="Damned");if(!d.dpg&&dkp>=0){const kk=A.length+dkp,nb=inv.length;inv=inv.filter(o=>o.k!==kk);if(eq&&!inv.includes(eq))eq=null;if(sel&&!inv.includes(sel))sel=null;if(nb!==inv.length)setTimeout(()=>{try{toast("Removed "+(nb-inv.length)+" old Damned")}catch(_){}},2000)}}
   /* MERGE of the stash left by a tab that had to reload: every aura of that tab missing from the loaded save is added back (max 10 minutes old) */
@@ -9683,7 +9685,7 @@ try{{const R=$("rrp"),LIM=1e8,MAX=1000,/* RARE MISSES: every aura of the strip t
  /* would this aura be auto-accepted? (exact-RNG hits, Advanced Auto Delete rules, then the simple RNG / SRNG thresholds) */
  window.wouldAccept=o=>{try{const k=o.k,mv=Math.abs((k>=A.length?o.score:o.r)/hcR(o));/* negative variants are judged by their size (absolute value) */if(window.exactHit&&window.exactHit(k,o.r/hcR(o)))return true;const h=!!o.hc,av=window.advRule?window.advRule(k,o.v,h):null;if(av)return av==="a";const tN=(h?AD.nh:AD.n0)||0,tS=(h?AD.sh:AD.s0)||0;return!(k>=A.length?(tS>0&&mv<tS):(tN>0&&mv<tN))}catch(e){console.error("wouldAccept",e);return true}};
  const pin=o=>o.k>=A.length&&!!SEC[o.k-A.length]&&(SEC[o.k-A.length].n===":)"||SEC[o.k-A.length].n==="hi"),top=(a,b)=>pin(b)-pin(a)||b.score-a.score;/* missed ":)" and "hi" always stay on top */
- const sec=(key,title,rec,by)=>{let M=ld(key);const box=document.createElement("div");box.className="rs";
+ const sec=(key,title,rec,by)=>{let M=ld(key).filter(x=>!x||x.hc!==1);const box=document.createElement("div");box.className="rs";
   const hd=document.createElement("div");hd.className="rh";const ht=document.createElement("b");hd.appendChild(ht);box.appendChild(hd);
   const tl=document.createElement("div");tl.className="tl";const inp=document.createElement("input");inp.placeholder="RNG, e.g. 1b";inp.setAttribute("inputmode","text");inp.autocomplete="off";inp.spellcheck=false;["keydown","keyup"].forEach(ev=>inp.addEventListener(ev,e=>e.stopPropagation()));
   const fs=document.createElement("select");[["a","All"],["s","Secrets only"],["n","Normal only"]].forEach(([v,t])=>{const o=document.createElement("option");o.value=v;o.textContent=t;fs.appendChild(o)});fs.onchange=()=>{ct&&clearTimeout(ct);ct=0;render()};const bd=bt("Delete below"),ba=bt("Clear all","dg");tl.appendChild(fs);tl.appendChild(ba);box.appendChild(tl);const l=document.createElement("div");box.appendChild(l);
@@ -9694,11 +9696,11 @@ try{{const R=$("rrp"),LIM=1e8,MAX=1000,/* RARE MISSES: every aura of the strip t
    list.forEach(o=>{const r=document.createElement("div");r.className="rw"+(rec?" r2":by?" r3":"");const sc=o.k>=A.length;let rt;try{rt=fmtC(o.hc?rnd((sc?o.score:o.r)/250):sc?o.score:o.r)+(sc?" SRNG":" RNG")}catch(_){rt="???"}
     r.appendChild(mk(D[o.k]));r.appendChild(mk(rt));r.appendChild(mk(o.v>=0&&V[o.v]?V[o.v].n.replace(/[{}]/g,""):"-"));
     if(by)r.appendChild(mk(Number.isFinite(+o.d)&&o.d!==undefined&&o.d!==null?"Missed by "+Math.abs(o.d)+(o.d<0?" ◀":" ▶"):"-"));
-    if(rec){const b=bt("↩","rc");b.title="Recover";b.onclick=()=>{const n=M.indexOf(o);if(n<0)return;M.splice(n,1);save();const a={r:o.r,k:o.k,v:o.v,b:o.b,score:o.score};if(o.a)a.adm=1;try{snRoll(a,!!o.a)}catch(_){}inv.push(a);inv.sort((p,q)=>q.score-p.score);updSoon();try{toast("Recovered "+D[o.k])}catch(_){}render()};r.appendChild(b)}
+    if(rec){const b=bt("↩","rc");b.title="Recover";b.onclick=()=>{const n=M.indexOf(o);if(n<0)return;M.splice(n,1);save();const a={r:o.r,k:o.k,v:o.v,b:o.b,score:o.score};if(o.hc)a.hc=o.hc;if(o.a)a.adm=1;try{snRoll(a,!!o.a)}catch(_){}inv.push(a);inv.sort((p,q)=>q.score-p.score);updSoon();try{toast("Recovered "+D[o.k])}catch(_){}render()};r.appendChild(b)}
     const x=bt("✕");x.setAttribute("aria-label","Delete");x.onclick=()=>{const n=M.indexOf(o);if(n>=0){M.splice(n,1);save();render()}};r.appendChild(x);l.appendChild(r)})};
   bd.onclick=()=>{const n=parseRng(inp.value.trim());inp.classList.toggle("bad",isNaN(n));if(isNaN(n)||!inp.value.trim())return;M=M.filter(x=>!fl(x)||mvOf(x)>=n);save();render()};
   let ct=0;ba.onclick=()=>{if(!M.length)return;if(!ct){ba.textContent="Tap again to confirm";ct=setTimeout(()=>{ct=0;render()},3000);return}clearTimeout(ct);ct=0;M=M.filter(x=>!fl(x));save();render()};
-  let dirty=false;return{box,render,push:(o,mv,d,adm)=>{if(!o||!(by||mv>=LIM))return;dirty=true;const e={k:o.k,v:o.v,b:o.b,r:o.r,score:o.score};if(d!=null)e.d=d;if(adm)e.a=1;if(o.hc)e.hc=1;M.push(e);if(by){if(M.length>MAX*3)M.sort(top).length=MAX*2}else if(M.length>MAX)M.splice(0,M.length-MAX)},flush:()=>{if(!dirty)return;dirty=false;if(by&&M.length>MAX){M.sort(top);M.length=MAX}/* misses: when full, the rarest are kept */save();if(R.classList.contains("show"))render()}}},
+  let dirty=false;return{box,render,push:(o,mv,d,adm)=>{if(!o||!(by||mv>=LIM))return;dirty=true;const e={k:o.k,v:o.v,b:o.b,r:o.r,score:o.score};if(d!=null)e.d=d;if(adm)e.a=1;if(o.hc)e.hc=o.hc;M.push(e);if(by){if(M.length>MAX*3)M.sort(top).length=MAX*2}else if(M.length>MAX)M.splice(0,M.length-MAX)},flush:()=>{if(!dirty)return;dirty=false;if(by&&M.length>MAX){M.sort(top);M.length=MAX}/* misses: when full, the rarest are kept */save();if(R.classList.contains("show"))render()}}},
  MS=sec("rngRM","Rare misses",false,true),HS=sec("rngRMH","Hardcore misses",false,true),DC2=sec("rngRD","Rare deletes",true);
  const tabs=document.createElement("div");tabs.className="tl";const tN=bt("Normal"),tH=bt("Hardcore");tabs.append(tN,tH);
  const tab=h=>{MS.box.style.display=h?"none":"";HS.box.style.display=h?"":"none";tN.style.background=h?"":"#168a46";tH.style.background=h?"#a11726":"";(h?HS:MS).render()};tN.onclick=()=>tab(false);tH.onclick=()=>tab(true);
@@ -11726,6 +11728,7 @@ window.guideDraw=tm=>{const x=BX-cam.x,y=GY+WORLD.h(BX)-cam.y,n=near()&&!M.class
 <script>
 // ---------- AFK rolls: when you come back, the time away is turned into rolls (no animations) ----------
 (()=>{
+const HC_MS=2700,hcOn=()=>!!(window.HC||($("hcm")&&$("hcm").checked));/* HARDCORE AFK: exactly 1 roll every 2.7 s away, no bulk / roll speed */
 const KEY="fe_afk_last",MIN_MS=60000,MAX_H=24,MAXN=1e7,KEEPMAX=3000;
 let running=false,pend=0;
 const SK="fe_afk_since";/* FIX: the moment you left is kept until the AFK rolls are really delivered, so a reload, a tab conflict or a late stamp can no longer erase them */
@@ -11754,7 +11757,7 @@ function report(R){
  const top=[...groups.values()].sort((a,b)=>b.o.score-a.o.score).slice(0,10);
  const rl=o=>o.k>=A.length?fmt(o.hc?o.score/250:o.score)+" SRNG":fmt(o.hc?o.r/250:o.r)+" RNG";
  let h='<div class="bx"><h3>While you were AFK you got:</h3>';
- h+='<p class="s">Away for '+dur(R.ms)+(R.capped?" (counted up to "+MAX_H+"h)":"")+" · "+fmt(R.total)+" rolls (bulk x"+R.n+", speed x"+fmt(R.spd)+", no potions or clovers)</p>";
+ h+='<p class="s">Away for '+dur(R.ms)+(R.capped?" (counted up to "+MAX_H+"h)":"")+" · "+fmt(R.total)+" rolls ("+(R.hard?"hardcore: 1 roll every 2.7s":"bulk x"+R.n+", speed x"+fmt(R.spd))+", no potions or clovers)</p>";
  h+="<p><b>"+fmt(R.keptAll)+"</b> auras kept · <b>"+fmt(R.del+R.dropped)+"</b> deleted"+(R.ench?" · <b>"+fmt(R.ench)+"</b> enchants":"")+"</p>";
  if(R.err)h+='<p class="s" style="color:#ff9a9a">'+fmt(R.err)+" rolls had an error and were skipped: "+esc(R.errMsg||"")+"</p>";
  if(R.ne)h+='<p class="s">No Escape: <b>'+fmt(R.ne)+'</b> missed auras were pulled into your boxes.</p>';
@@ -11772,20 +11775,20 @@ function showAnim(it,cb){let fin=false;const sv=CLV,afkEN=Object.assign({},EN);l
 function catchUp(ms0,go){
  if(running||busy)return;
  if(!go&&window._afkAsk)return;// choice already on screen
- if(!go){const b0=ER(true),m0=Math.min(ms0,MAX_H*3600e3),n0=Math.max(1,Math.min(BKMAX,Math.max(1,parseInt($("bk").value)||1)+(b0.bk||0))),s0=b0.sp*(b0.skip?2:1)*Math.max(.05,Math.min(100,parseFloat(String($("rs").value).replace(",","."))||1)),t0=Math.min(Math.floor(m0/(4000/s0))*n0,MAXN);
+ if(!go){const b0=ER(true),m0=Math.min(ms0,MAX_H*3600e3),n0=Math.max(1,Math.min(BKMAX,Math.max(1,parseInt($("bk").value)||1)+(b0.bk||0))),s0=b0.sp*(b0.skip?2:1)*Math.max(.05,Math.min(100,parseFloat(String($("rs").value).replace(",","."))||1)),t0=Math.min(hcOn()?Math.floor(m0/HC_MS):Math.floor(m0/(4000/s0))*n0,MAXN);
   if(t0<1){afkDone();stamp();return}
   pend=0;window._afkAsk=true;const run=slow=>{window._afkAsk=false;AFKSLOW=slow;md.style.display="none";const tryGo=()=>{if(running||busy){setTimeout(tryGo,1000);return}try{catchUp(ms0,1)}catch(e){afkFix();running=false;busy=false;try{$("rb").disabled=false}catch(_){}pr.style.display="none";console.error("AFK",e);try{toast("AFK error: "+(e&&e.message||e))}catch(_){}}};tryGo()};
   md.innerHTML='<div class="bx"><h3>Welcome back!</h3><p class="s">Away for '+dur(ms0)+' · '+fmt(t0)+' AFK rolls to calculate.</p><p>How do you want to get them?</p><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><button type="button" data-afk="f">⚡ Fast</button><button type="button" data-afk="s">🐢 Slow (10x slower, smoother)</button></div><p class="s" style="margin-top:8px">Slow keeps the game playable while the rolls are calculated. Pick it if the game freezes or crashes on Fast.</p></div>';
   md.style.display="flex";md.querySelectorAll("[data-afk]").forEach(b=>b.onclick=e=>{e.stopPropagation();run(b.dataset.afk==="s")});return}
  const base=ER(true),ms=Math.min(ms0,MAX_H*3600e3);
- const n=Math.max(1,Math.min(BKMAX,Math.max(1,parseInt($("bk").value)||1)+(base.bk||0)));
+ const hard=hcOn(),n=hard?1:Math.max(1,Math.min(BKMAX,Math.max(1,parseInt($("bk").value)||1)+(base.bk||0)));
  const spd=base.sp*(base.skip?2:1)*Math.max(.05,Math.min(100,parseFloat(String($("rs").value).replace(",","."))||1));
- const cycles=Math.floor(ms/(4000/spd)),want=cycles*n,total=Math.min(want,MAXN);
+ const cycles=Math.floor(ms/(hard?HC_MS:4000/spd)),want=cycles*n,total=Math.min(want,MAXN);
  if(total<1){afkDone();stamp();return}
  try{if(typeof syncAD==="function")syncAD()}catch(_){}/* the auto-delete thresholds are re-read from the settings boxes right before the AFK rolls are decided */
  running=true;busy=true;$("rb").disabled=true;window._afkBulk=true;window._afkAchBf=null;
  const ADM=!window.ADMCOUNT&&!!(ADFIX||LK>1||SLK>1||VLK>1),saved=Object.assign({},EN);Object.assign(EN,base);const dm=!!EN.dm;
- const R={ms:ms0,capped:ms0>ms,total,n,spd,kept:[],del:0,dropped:0,ench:0,best:null,keptAll:0,cappedN:want>MAXN};
+ const R={ms:ms0,capped:ms0>ms,total,n,spd,hard,kept:[],del:0,dropped:0,ench:0,best:null,keptAll:0,cappedN:want>MAXN};
  let i=0;pr.style.display="block";
  /* AFK "virtual strip": the rolls of one bulk cycle are neighbours, so DOND, Unattainattable and lost. work as in live rolls (numbers only, nothing drawn) */
  const si=nm2=>SEC.findIndex(q=>q.n===nm2),ai=nm2=>A.findIndex(a=>a[0]===nm2),
@@ -11812,7 +11815,7 @@ function catchUp(ms0,go){
   return o};
  const one0=()=>{
   const c0=neCB.length?neCB.shift():nextRoll();if(c0.skip){rolls++;return}const{k,b,v}=c0,vm=v>=0&&V[v]?V[v].m:1,hm=window.HC?250:1,r=rp(nm(b,vm)*hm),sec=SEC[k-A.length];
-  const score=sec?Math.min(nm(sec.srng,vm)*hm,1.7e308):r,mv=k>=A.length?score:r,o={r,k,v,b,score,at:Math.round((Date.now()-R.ms+R.ms*i/total)*1000)/1000,...(hm>1?{hc:1}:{})};
+  const score=sec?Math.min(nm(sec.srng,vm)*hm,1.7e308):r,mv=k>=A.length?score:r,o={r,k,v,b,score,at:Math.round((Date.now()-R.ms+R.ms*i/total)*1000)/1000,...(hm>1?{hc:2}:{})};
   if(!ADM&&!R.pendShow&&(R.shown||0)<5&&(sec?score/hm>=1e12:b>=1e12)){R.pendShow={b,k,v};R.shown=(R.shown||0)+1;return}/* 1T+ secret: pause and show its roll (max 5 per trip); the live roll counts and handles it */
   rolls++;try{window.xmasRoll&&window.xmasRoll(o,ADM)}catch(_){}if(v>=0&&V[v]&&V[v].n==="Ember")R.ember=(R.ember||0)+1;/* Ember variant rolled: +2 min (stackable) of +150% Secret Luck and +50% Roll Speed */if(!ADM)try{window.achAdd(b,v>=0&&V[v]?V[v].m:0,sec?sec.srng:0)}catch(_){}
   if(!ADM){if(hm>1){const hR=r/250,hS=score/250;if(!sec&&hR>topHR)topHR=hR;if(sec&&hS>topHS)topHS=hS}else{if(!sec&&r>topR)topR=r;if(sec&&score>topS)topS=score}}
