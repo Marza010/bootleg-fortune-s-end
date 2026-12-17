@@ -5244,8 +5244,6 @@ function fxGreatLord(tm,fr){const x=P.x-cam.x,y=P.y-cam.y,gy=y+FL,cy=y-50,T=Math
  if(!fr){
   // royal glow
   {const q=g.createRadialGradient(x,cy,12,x,cy,200);q.addColorStop(0,alpha(GL,.55));q.addColorStop(.3,alpha(GD,.3));q.addColorStop(.65,alpha(PM,.3));q.addColorStop(1,alpha(PD,0));dot(x,cy,200,q)}
-  // sunburst of gold and purple beams
-  g.save();g.translate(x,cy-14);g.rotate(t*.1);for(let i=0;i<20;i++){const a=i*T/20,w=.07+.018*Math.sin(t*1.4+i);g.fillStyle=alpha(i%2?PL:GD,.14+.06*Math.sin(t*2+i*1.3));g.beginPath();g.moveTo(0,0);g.arc(0,0,250,a-w,a+w);g.closePath();g.fill()}g.restore();
   // crown halo behind the head
   ring(x,cy-14,128,alpha(GD,.9),4);ring(x,cy-14,138,alpha(PU,.8),2);ring(x,cy-14,116,alpha(GL,.45),1.2);
   g.save();g.translate(x,cy-14);g.rotate(-t*.25);g.setLineDash([6,10]);ring(0,0,107,alpha(PL,.6),1.5);g.setLineDash([]);for(let i=0;i<12;i++){g.save();g.rotate(i*T/12);g.translate(133,0);g.rotate(Math.PI/4);g.fillStyle=i%2?GD:PL;g.fillRect(-4,-4,8,8);g.restore()}g.restore();
