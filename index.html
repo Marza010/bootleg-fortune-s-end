@@ -10227,7 +10227,7 @@ function mpDraw(tm){
 function mpDrawOne(r,tm,pass){
  const S={x:P.x,y:P.y,vx:P.vx,vy:P.vy,dir:P.dir,t:P.t,air:P.air,f:P.f,eq,ZC,FL,TD,WXC,UT,BA,WT,HP:HEADP};
  try{
-  P.x=r.x;P.y=r.y;P.vx=r.vx;P.vy=r.vy;P.dir=r.dir;P.t=r.t;P.air=r.air;P.f=r.f;eq=r.eq;ZC=r.zc;FL=r.fl;TD=r.td;UT=r.ut;BA=r.ba;WT=0;
+  P.x=r.x;P.y=r.y;P.vx=r.vx;P.vy=r.vy;P.dir=r.dir;P.t=r.t;P.air=r.air;P.f=r.f;eq=r.eq;if(eq&&!eq.hc&&eq.e===SN_EP_HC)eq.hc=1;/* HARDCORE (epoch 4 is only used by hardcore auras): covers every way the equipped aura reaches us, also players already in the room when we joined */ZC=r.zc;FL=r.fl;TD=r.td;UT=r.ut;BA=r.ba;WT=0;
   if(pass===1){if(eq&&secName()==="GRIEF"){WXC=r.wx;griefBack(tm)}return}
   const wxT=isBur()?2:1;r.wx+=(wxT-r.wx)*.12;WXC=r.wx;
   window.enRem=r.en||[];if(!window.POTATO)enOrb(0);drawActor(tm);if(!window.POTATO)enOrb(1);drawTag(tm,r);
