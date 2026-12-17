@@ -3423,7 +3423,7 @@ if(secName()==="Fate"){const eb=Math.sin(nw*1.4)*.03;[.12+eb,.04+eb,.1-eb,-.02-e
  if(eq&&eq.k===21){[1.69,3.25,.3,.55].forEach((t,i)=>A[i+4]=t);if(!P.air&&run<.05)[.3,-.1,-.16,-.4].forEach((t,i)=>A[i]=t)}// Unraveled: hand on the head, grounded
  if(eq&&eq.k===23)[.3,-.12,-.08,-.45,1.05,1.95,-.55,.5].forEach((t,i)=>A[i]=t);// CHRONOS: still pose, watch held out in front
  if(eq&&eq.k===26){const tw=Math.sin(nw*31)*.06,j=Math.floor(nw*9)%8===0?.5:0;[.5+j,.15,.12,-.35,2.15+tw,2.9+tw*1.5-j,.85-tw,1.5-tw*1.5+j].forEach((t,i)=>A[i]=t+Math.sin(nw*1.6+i)*.03)}// impossible: like HYPER but thrown backwards, twitching
- if(eq&&eq.k===25){const gb=Math.sin(nw*1.3)*.02;[1.55,.85+gb,1.45,-.25-gb,1.69,3.25+gb*2,.45,.12+gb].forEach((t,i)=>A[i]=t)}// The Great Lord: seated on the throne, legs crossed, one hand holding the head, the other hanging down
+ if(eq&&eq.k===25){const gb=Math.sin(nw*1.3)*.02;[1.55,.85+gb,1.45,-.25-gb,1.69,3.25+gb*2,.45,.12+gb].forEach((t,i)=>A[i]=t)}// The Great Lord: seated levitating, legs crossed, one hand holding the head, the other hanging down
  if(an){const gl=Math.floor(nw*9);A.forEach((t,i)=>A[i]=t+Math.sin(nw*(7+i*2.9)+i)*.9+(anH(gl+i*3.3)-.5)*3.2)}// An0maAlÿ: limbs twisted and flailing, snapping to new angles
  if(secName()==="Slim Shady"){const mb=Math.sin(nw*7)*.7,ik2=(tx,ty)=>{const dy=ty+42,D=Math.min(Math.hypot(tx,dy),17.9),f=Math.atan2(tx,dy),b=Math.acos(D/18);return[f-b,f+b]},r1=ik2(8,-39+mb);A[4]=r1[0];A[5]=r1[1]}// Slim Shady: front hand holds the microphone at his mouth
  if(!!eq&&secName()==="NIGHTBRINGER"){const nb=Math.sin(nw*1.5)*.03;[.3+nb,.55+nb,-.15-nb,.2-nb,2.2+nb,3.45+nb,-.25-nb,-.12-nb].forEach((t,i)=>A[i]=t)}// NIGHTBRINGER: floating, one hand resting on top of the head, the other arm hanging down, legs slightly bent
@@ -5229,70 +5229,54 @@ function fxImpossible(tm,fr){const x=P.x-cam.x,y=P.y-cam.y,gy=y+FL,cy=y-38,T=Mat
  for(let i=0;i<10;i++){const a=t*(i%2?.45:-.35)+i*T/10,s=Math.sin(a);if((s>0)!==!!fr)continue;const px=x+Math.cos(a)*(105+(i%3)*24),py=cy+s*34+(rn(i+60)-.5)*140,j=rn(k+i*5)<.2?7:1.5;
   g.globalAlpha=.9;g.font="700 "+(12+(i%3)*3)+"px monospace";const w=rn((k>>2)+i)<.12?"█▚▞":W[i];g.fillStyle=DK;g.fillText(w,px-j,py);g.fillStyle=PK;g.fillText(w,px+j,py+1);g.fillStyle=RD;g.fillText(w,px,py)}
  g.restore()}
-// ---------- The Great Lord: yellow and purple royal aura: seated on a high throne, rotating sunburst, banners, floating crown, orbiting orbs, decree rings, lightning, coins and petals ----------
-function fxGreatLord(tm,fr){const x=P.x-cam.x,y=P.y-cam.y,gy=y+FL,cy=y-50,T=Math.PI*2,t=tm/DMc,d=P.dir<0?-1:1,lo=!!window.POTATO,
- C=c=>vTone(tm,c,1),GD=C("#ffd23a"),GL=C("#fff3b0"),GO=C("#b8860b"),PU=C("#9b3df0"),PL=C("#d3a4ff"),PM=C("#5a1aa8"),PD=C("#2a0b4a"),
+// ---------- The Great Lord: auric aura: seated figure levitating on a disc of light inside layered violet-gold energy flames, mandala halo, orbital rings, rising light ribbons and motes ----------
+function fxGreatLord(tm,fr){const x=P.x-cam.x,y=P.y-cam.y,gy=y+FL,cy=y-50,T=Math.PI*2,t=tm/DMc,lo=!!window.POTATO,
+ C=c=>vTone(tm,c,1),GD=C("#ffd23a"),GL=C("#fff3b0"),PU=C("#9b3df0"),PL=C("#d3a4ff"),PM=C("#5a1aa8"),PD=C("#2a0b4a"),
  rn=n=>{const v=Math.sin(n*127.1+3.7)*43758.5453;return v-Math.floor(v)},
  dot=(px,py,r,c)=>{g.fillStyle=c;g.beginPath();g.arc(px,py,r,0,T);g.fill()},
  ring=(px,py,r,c,w)=>{g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.arc(px,py,r,0,T);g.stroke()},
  glow=(px,py,r,c,a)=>{const q=g.createRadialGradient(px,py,0,px,py,r);q.addColorStop(0,alpha(c,a));q.addColorStop(1,alpha(c,0));g.fillStyle=q;g.beginPath();g.arc(px,py,r,0,T);g.fill()},
- poly=(pts,fill,stroke,w)=>{g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();if(fill){g.fillStyle=fill;g.fill()}if(stroke){g.strokeStyle=stroke;g.lineWidth=w||1.5;g.stroke()}},
  star=(px,py,r,c)=>{g.fillStyle=c;g.beginPath();g.moveTo(px,py-r);g.lineTo(px+r*.28,py-r*.28);g.lineTo(px+r,py);g.lineTo(px+r*.28,py+r*.28);g.lineTo(px,py+r);g.lineTo(px-r*.28,py+r*.28);g.lineTo(px-r,py);g.lineTo(px-r*.28,py-r*.28);g.closePath();g.fill()},
- crown=(px,py,s)=>{g.save();g.translate(px,py);g.scale(s,s);glow(0,-9,28,GD,.5);poly([[-12,0],[-14,-15],[-7,-8],[0,-19],[7,-8],[14,-15],[12,0]],GD,GO,1.4);g.fillStyle=GL;g.fillRect(-12,-3.5,24,3.5);dot(0,-10,2.2,PU);dot(-7,-7,1.6,PL);dot(7,-7,1.6,PL);dot(-14,-15,1.6,GL);dot(0,-19,1.8,GL);dot(14,-15,1.6,GL);g.restore()},
- bolt=(x0,y0,x1,y1,k)=>{const pts=[];for(let i=0;i<=9;i++){const u=i/9,o=i&&i<9?(rn(k*9+i)-.5)*34:0;pts.push([x0+(x1-x0)*u+o,y0+(y1-y0)*u])}const path=()=>{g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]))};path();g.strokeStyle=alpha(PU,.55);g.lineWidth=9;g.stroke();path();g.strokeStyle=alpha(GL,.95);g.lineWidth=2.2;g.stroke()};
+ blob=(px,py,rx,ry,am,ph,c)=>{g.fillStyle=c;g.beginPath();const N=lo?28:56;for(let i=0;i<=N;i++){const a=i*T/N,s=Math.sin(a),r=1+am*(Math.sin(a*5+ph)+.6*Math.sin(a*3-ph*1.3))*(s<0?1:.45),bx=px+Math.cos(a)*rx*r,by=py+s*ry*r*(s<0?1.2:1);i?g.lineTo(bx,by):g.moveTo(bx,by)}g.closePath();g.fill()},
+ cb=Math.sin(t*1.6)*3,sy=y-17;
  g.save();g.lineCap=g.lineJoin="round";
  if(!fr){
-  // royal glow
-  {const q=g.createRadialGradient(x,cy,12,x,cy,200);q.addColorStop(0,alpha(GL,.55));q.addColorStop(.3,alpha(GD,.3));q.addColorStop(.65,alpha(PM,.3));q.addColorStop(1,alpha(PD,0));dot(x,cy,200,q)}
-  // crown halo behind the head
-  ring(x,cy-14,128,alpha(GD,.9),4);ring(x,cy-14,138,alpha(PU,.8),2);ring(x,cy-14,116,alpha(GL,.45),1.2);
-  g.save();g.translate(x,cy-14);g.rotate(-t*.25);g.setLineDash([6,10]);ring(0,0,107,alpha(PL,.6),1.5);g.setLineDash([]);for(let i=0;i<12;i++){g.save();g.rotate(i*T/12);g.translate(133,0);g.rotate(Math.PI/4);g.fillStyle=i%2?GD:PL;g.fillRect(-4,-4,8,8);g.restore()}g.restore();
-  // swaying royal banners
-  for(const sd of[-1,1]){const bx=x+sd*128,top=y-150,sw=Math.sin(t*1.3+sd*1.4)*7;g.strokeStyle=GD;g.lineWidth=4;g.beginPath();g.moveTo(bx-24,top);g.lineTo(bx+24,top);g.stroke();dot(bx-26,top,4,GL);dot(bx+26,top,4,GL);
-   const cl=g.createLinearGradient(0,top,0,top+130);cl.addColorStop(0,PU);cl.addColorStop(1,PD);
-   poly([[bx-20,top+2],[bx+20,top+2],[bx+20+sw*.5,top+120],[bx+sw,top+104+Math.abs(sw)*.4],[bx-20+sw*.5,top+120]],cl,GD,2);
-   crown(bx+sw*.25,top+52,.9);ring(bx+sw*.25,top+78,5,GD,1.6);dot(bx+sw*.25,top+78,2,PL)}
-  // decree rings on the ground
-  g.save();g.translate(x,gy+2);g.scale(1,.26);ring(0,0,120,alpha(GD,.7),4);ring(0,0,92,alpha(PU,.7),3);g.save();g.rotate(t*.3);g.setLineDash([10,12]);ring(0,0,106,alpha(GL,.6),2);g.setLineDash([]);for(let i=0;i<8;i++){const a=i*T/8;g.strokeStyle=alpha(PL,.6);g.lineWidth=2;g.beginPath();g.moveTo(Math.cos(a)*92,Math.sin(a)*92);g.lineTo(Math.cos(a)*120,Math.sin(a)*120);g.stroke()}g.restore();for(let i=0;i<3;i++){const u=1-(t*.35+i/3)%1;ring(0,0,40+u*150,alpha(i%2?PL:GD,.6*(1-u)),3)}g.restore();
-  // purple lightning from the sky onto the throne
-  {const kk=Math.floor(t*.8),u=(t*.8)%1;if(u<.2&&rn(kk)>.25){const fl=1-u/.2;glow(x,cy-60,230,PL,.35*fl);g.globalAlpha=fl;bolt(x+(rn(kk+1)-.5)*220,cy-230,x+(rn(kk+2)-.5)*60,cy-70,kk);if(rn(kk+3)>.5)bolt(x+(rn(kk+4)-.5)*220,cy-230,x+(rn(kk+5)-.5)*70,cy-70,kk+9);g.globalAlpha=1}}
-  // the throne (side view, facing the same way as the player)
-  g.save();g.translate(x,0);g.scale(d,1);
-  {const sy0=y-21,gd=g.createLinearGradient(0,y-148,0,gy);gd.addColorStop(0,GL);gd.addColorStop(.35,GD);gd.addColorStop(1,GO);
-   // dais with a purple carpet
-   poly([[-70,gy],[70,gy],[66,gy-7],[-66,gy-7]],PM,GD,2);poly([[-58,gy-7],[58,gy-7],[54,gy-14],[-54,gy-14]],PD,GD,2);poly([[-46,gy-14],[46,gy-14],[42,gy-21],[-42,gy-21]],PM,GD,2);
-   poly([[24,gy-21],[40,gy-21],[62,gy],[28,gy]],alpha(PU,.9),GD,1.5);
-   // far armrest
-   poly([[-26,y-40],[16,y-40],[16,y-35],[-26,y-35]],gd,GO,1.5);g.fillStyle=gd;g.fillRect(8,y-35,6,14);dot(18,y-41,5.2,GD);ring(18,y-41,5.2,GO,1.2);dot(18,y-41,2,PU);
-   // base under the seat
-   poly([[-32,sy0+6],[6,sy0+6],[4,gy-21],[-30,gy-21]],PM,GD,2.2);poly([[-24,sy0+14],[-2,sy0+14],[-4,gy-28],[-22,gy-28]],PD,alpha(GD,.7),1.2);
-   {const m=(sy0+14+gy-28)/2;poly([[-13,m-9],[-4,m],[-13,m+9],[-22,m]],GD,GO,1.2);dot(-13,m,2.6,PL)}
-   g.fillStyle=gd;g.fillRect(-2,sy0+6,9,gy-21-sy0-6);g.fillRect(-36,sy0+6,8,gy-21-sy0-6);
-   // seat and cushion
-   poly([[-34,sy0],[30,sy0],[30,sy0+7],[-34,sy0+7]],gd,GO,1.5);poly([[-30,sy0-1],[26,sy0-1],[28,sy0],[-32,sy0]],PU,GD,1.2);
-   // tall backrest with a crown-shaped top
-   poly([[-30,sy0],[-8,sy0],[-8,y-112],[-13,y-124],[-19,y-148],[-25,y-124],[-30,y-112]],gd,GO,2.2);poly([[-26,sy0-6],[-12,sy0-6],[-12,y-108],[-19,y-136],[-26,y-108]],PM,alpha(GD,.8),1.4);
-   poly([[-30,y-112],[-37,y-130],[-26,y-120]],gd,GO,1);poly([[-8,y-112],[-1,y-130],[-12,y-120]],gd,GO,1);
-   glow(-19,y-112,18,PL,.6);dot(-19,y-112,4,PL);ring(-19,y-112,4,GD,1.4);glow(-19,y-150,16,GL,.7);dot(-19,y-150,3.6,GL)}
-  g.restore();
+  // soft aura glow
+  {const q=g.createRadialGradient(x,cy,10,x,cy,215);q.addColorStop(0,alpha(GL,.5));q.addColorStop(.3,alpha(GD,.26));q.addColorStop(.65,alpha(PM,.28));q.addColorStop(1,alpha(PD,0));dot(x,cy,215,q)}
+  // column of light from the seat to the ground
+  {const pa=.26+.06*Math.sin(t*2),q=g.createLinearGradient(x-36,0,x+36,0);q.addColorStop(0,alpha(PL,0));q.addColorStop(.5,alpha(GL,pa));q.addColorStop(1,alpha(PL,0));g.fillStyle=q;g.fillRect(x-36,sy,72,gy-sy)}
+  // layered, wavering energy flames around the body
+  blob(x,cy-6,96,122,.07,t*1.1,alpha(PU,.2));blob(x,cy-4,78,102,.08,1-t*1.4,alpha(PL,.2));blob(x,cy-2,60,84,.09,2+t*1.8,alpha(GD,.22));blob(x,cy,42,64,.1,-t*2.2,alpha(GL,.3));
+  // mandala halo behind the figure
+  g.save();g.translate(x,cy-14);ring(0,0,128,alpha(GD,.75),2.5);ring(0,0,137,alpha(PU,.7),1.6);ring(0,0,118,alpha(GL,.4),1);g.rotate(-t*.25);g.setLineDash([5,11]);ring(0,0,106,alpha(PL,.65),1.6);g.setLineDash([]);for(let i=0;i<16;i++){const a=i*T/16;dot(Math.cos(a)*137,Math.sin(a)*137,i%2?2.2:3.2,i%2?PL:GD)}g.restore();
+  // tilted orbital rings
+  for(let k=0;k<2;k++){g.save();g.translate(x,cy-10);g.rotate((k?-1:1)*t*.22+k*1.1);g.scale(1,.3);ring(0,0,158,alpha(k?PL:GD,.45),2);g.restore()}
+  // energy circle on the ground
+  g.save();g.translate(x,gy+2);g.scale(1,.26);glow(0,0,150,PL,.45);ring(0,0,120,alpha(GD,.65),3);ring(0,0,92,alpha(PU,.7),2.5);g.save();g.rotate(t*.3);g.setLineDash([10,12]);ring(0,0,106,alpha(GL,.55),2);g.setLineDash([]);for(let i=0;i<8;i++){const a=i*T/8;g.strokeStyle=alpha(PL,.55);g.lineWidth=2;g.beginPath();g.moveTo(Math.cos(a)*92,Math.sin(a)*92);g.lineTo(Math.cos(a)*120,Math.sin(a)*120);g.stroke()}g.restore();for(let i=0;i<3;i++){const u=1-(t*.35+i/3)%1;ring(0,0,40+u*150,alpha(i%2?PL:GD,.55*(1-u)),3)}g.restore();
+  // levitation disc of light under the seat
+  glow(x,sy,58,GL,.6);g.save();g.translate(x,sy);g.scale(1,.28);dot(0,0,40,alpha(PL,.35));ring(0,0,40,alpha(GL,.9),3);ring(0,0,30,alpha(GD,.8),2);g.rotate(t*.8);g.setLineDash([5,7]);ring(0,0,21,alpha(PL,.9),2);g.setLineDash([]);g.restore();
+  // ribbons of light rising around the body
+  for(let i=0,n=lo?5:9;i<n;i++){const bx=x+(i/(n-1)-.5)*150,L=190+rn(i)*50;g.lineWidth=2.2;g.strokeStyle=i%2?PL:GL;for(let j=0;j<14;j++){const f0=j/14,f1=(j+1)/14,p0=bx+Math.sin(t*1.3+f0*6+i*1.7)*(8+f0*24),p1=bx+Math.sin(t*1.3+f1*6+i*1.7)*(8+f1*24);g.globalAlpha=Math.max(0,Math.sin(f0*Math.PI)*(.25+.45*(.5+.5*Math.sin(f0*9-t*3+i*2))));g.beginPath();g.moveTo(p0,gy-f0*L);g.lineTo(p1,gy-f1*L);g.stroke()}}g.globalAlpha=1;
  }
- // floating crown over the head (front)
- if(fr){const cb=Math.sin(t*1.6)*3;glow(x,y-96+cb,40,GD,.4);crown(x+Math.sin(t*1.1)*2,y-86+cb,1.35);star(x,y-110+cb,5+Math.sin(t*5)*2,GL)}
- // orbiting golden orbs with purple gems
+ // light halo over the head (front)
+ if(fr){glow(x,y-90+cb,38,GL,.45);g.save();g.translate(x,y-88+cb);g.scale(1,.3);ring(0,0,23,alpha(GL,.95),3.4);ring(0,0,29,alpha(GD,.6),1.8);g.restore();star(x,y-112+cb,4.5+Math.sin(t*5)*1.5,GL);
+  // front half of the levitation disc
+  g.save();g.translate(x,sy);g.scale(1,.28);g.strokeStyle=alpha(GL,.9);g.lineWidth=3;g.beginPath();g.arc(0,0,40,0,Math.PI);g.stroke();g.strokeStyle=alpha(GD,.8);g.lineWidth=2;g.beginPath();g.arc(0,0,30,0,Math.PI);g.stroke();g.restore()}
+ // orbiting orbs of light
  for(let i=0;i<5;i++){const a=t*.7+i*T/5,s=Math.sin(a);if((s>0)!==!!fr)continue;const px=x+Math.cos(a)*118,py=cy-6+s*26+Math.sin(t*1.4+i*2)*10;
   if(!lo)for(let j=1;j<5;j++){const b=a-j*.1;dot(x+Math.cos(b)*118,cy-6+Math.sin(b)*26+Math.sin(t*1.4+i*2)*10,3.2-j*.5,alpha(i%2?PL:GD,.5-j*.1))}
-  glow(px,py,22,GD,.6);dot(px,py,8,GO);dot(px,py,7,GD);dot(px,py,4.2,i%2?PU:PL);dot(px-2,py-2,1.6,GL)}
- // gold coins and purple petals falling, sparkles rising
- for(let i=fr?1:0;i<(lo?10:24);i+=2){const u=(t*(.08+rn(i)*.05)+rn(i+2))%1,px=x+(rn(i+7)-.5)*300,py=cy-190+u*(gy-cy+190);g.globalAlpha=Math.sin(u*Math.PI)*.95;g.fillStyle=GD;g.strokeStyle=GO;g.lineWidth=1;g.beginPath();g.ellipse(px,py,Math.max(.6,5*Math.abs(Math.cos(t*4+i))),5,0,0,T);g.fill();g.stroke()}
- for(let i=fr?1:0;i<(lo?10:26);i+=2){const u=(t*.06+rn(i+30))%1,px=x+(rn(i+31)-.5)*320+Math.sin(t+i)*14,py=cy-200+u*(gy-cy+200);g.save();g.globalAlpha=Math.sin(u*Math.PI)*.85;g.translate(px,py);g.rotate(t+i);g.fillStyle=i%3?PL:PU;g.beginPath();g.ellipse(0,0,4.5,2,0,0,T);g.fill();g.restore()}
- for(let i=fr?1:0;i<(lo?12:30);i+=2){const u=(t*.2+rn(i+60))%1,px=x+(rn(i+61)-.5)*150,py=gy-u*230;g.globalAlpha=Math.sin(u*Math.PI);star(px,py,2.5+rn(i)*2.4,i%2?GL:PL)}
+  glow(px,py,24,i%2?PL:GD,.7);dot(px,py,6.5,alpha(i%2?PU:GD,.9));dot(px,py,4,GL)}
+ // light nodes travelling on the orbital rings
+ for(let k=0;k<2;k++){const ang=(k?-1:1)*t*.22+k*1.1,a=t*1.15*(k?-1:1)+k*2,lx=Math.cos(a)*158,ly=Math.sin(a)*158*.3;if((Math.sin(a)>0)!==!!fr)continue;const px=x+lx*Math.cos(ang)-ly*Math.sin(ang),py=cy-10+lx*Math.sin(ang)+ly*Math.cos(ang);glow(px,py,18,k?PL:GD,.8);dot(px,py,4,GL)}
+ // light motes rising
+ for(let i=fr?1:0;i<(lo?12:34);i+=2){const u=(t*(.1+rn(i)*.1)+rn(i+60))%1,px=x+(rn(i+61)-.5)*180+Math.sin(t*1.5+i)*10,py=gy-u*270,r=1.4+rn(i+9)*2;g.globalAlpha=Math.sin(u*Math.PI);if(i%6===0)star(px,py,r*2.4,i%4?GL:PL);else{dot(px,py,r*2.6,alpha(i%2?PL:GD,.22));dot(px,py,r,i%2?GL:PL)}}
  g.globalAlpha=1;g.restore()}
-// The Great Lord name: royal letters in gold and purple, purple and gold rays, a gleam sweeping across and sparkles
+// The Great Lord name: letters in gold and purple with a soft glow, a gleam sweeping across and sparkles
 function greatLordTitle(t,x,y,w){const U=+(/([\d.]+)px/.exec(g.font)||[0,14])[1],n=performance.now()/1000,T=Math.PI*2,ch=[...t],
  ws=ch.map(c=>g.measureText(c).width),tw=ws.reduce((a,b)=>a+b,0),k=w&&tw>w?w/tw:1,mid=-U*.36;
  g.save();g.translate(x,y);g.scale(k,1);g.textAlign="left";g.textBaseline="alphabetic";g.lineJoin=g.lineCap="round";
  g.save();g.translate(0,mid);g.scale(1,.36);const q=g.createRadialGradient(0,0,2,0,0,tw*.7);q.addColorStop(0,"rgba(255,226,120,.7)");q.addColorStop(.55,"rgba(150,70,240,.4)");q.addColorStop(1,"rgba(90,26,168,0)");g.fillStyle=q;
- for(let i=0;i<20;i++){const a=i*T/20-n*.2;g.beginPath();g.moveTo(0,0);g.arc(0,0,tw*(i%2?.56:.72),a-.06,a+.06);g.fill()}g.restore();
+ g.beginPath();g.arc(0,0,tw*.62,0,T);g.fill();g.restore();
  
  const gr=g.createLinearGradient(0,-U*.78,0,U*.04);[[0,"#fff6b8"],[.42,"#ffd23a"],[.6,"#b06cff"],[1,"#7a2fd6"]].forEach(c=>gr.addColorStop(...c));
  const u=(n*.45)%1.6-.3,sh=g.createLinearGradient(-tw/2,-U,tw/2,0),p=v=>Math.min(1,Math.max(0,v));sh.addColorStop(p(u-.08),"rgba(255,255,255,0)");sh.addColorStop(p(u),"rgba(255,255,255,.95)");sh.addColorStop(p(u+.08),"rgba(255,255,255,0)");
@@ -11185,14 +11169,14 @@ setInterval(()=>{if(typeof P==="undefined")return;const n=Date.now()/1000,f=Math
   SPR.push(rsMake(T,want[k]==="act"?RS_ST[T]:0));
   try{if(want[k]==="wait"&&el<15)toast("🌱 A lucky sprout has appeared! Roll next to it to start it");else if(want[k]==="act"&&el<10)toast("🌱 A lucky sprout has started!")}catch(_){}}
  SPR.forEach(s=>{if(s.rs&&s.on)gsAdv(s)})},500);
-// ===== DISCORD PING 5 MINUTES BEFORE THE GLOBAL SPROUT: posts "@Sprout Ping A sprout is starting in 5 minutes" to the webhook. To really ping the role, put its ID in GS_ROLE_ID (Discord: Settings > Advanced > Developer Mode, then right click the role > Copy Role ID). Every open game would send it, so it is sent ONLY by a browser where the admin panel is unlocked (set GS_PING_ANY=true to let every player send it; the browser remembers the slot it already announced). =====
+// ===== DISCORD ALERT 5 MINUTES BEFORE THE GLOBAL SPROUT: posts only "Sprout Alert" to the webhook (no ping). Every open game would send it, so it is sent ONLY by a browser where the admin panel is unlocked (set GS_PING_ANY=true to let every player send it; the browser remembers the slot it already announced). =====
 {const GS_HOOK="https://discord.com/api/webhooks/1581629433926656020/KpHDmxpMTeQxTRXYFMMGBehQ4Q_mncz95T3fA2dY6_e3WIiia_kSmfvvLjfeU9PfJHGu",GS_ROLE_ID="",GS_PING_ANY=false,GS_PING_LEFT=300;let gsPinged=0;
 setInterval(()=>{try{const n=Date.now()/1000,nx=gsSlot()+GS_EVERY,left=nx-n;if(left>GS_PING_LEFT||left<GS_PING_LEFT-30||gsPinged===nx)return;if(!GS_PING_ANY){const am=document.getElementById("adm");if(!(am&&am._on&&am._on()))return}
  let sv=null;try{sv=localStorage.getItem("gsPingSent")}catch(_){}if(sv===String(nx)){gsPinged=nx;return}
  gsPinged=nx;try{localStorage.setItem("gsPingSent",String(nx))}catch(_){}
- /* TWO messages: first "Sprout Alert", then (1.5 s later, so the order is kept) the ping */
+ /* ONE message only: "Sprout Alert" (no ping) */
  const hp=b=>fetch(GS_HOOK,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)});
- hp({username:"Sprout",content:"Sprout Alert",allowed_mentions:{parse:[]}}).catch(()=>{}).then(()=>new Promise(r=>setTimeout(r,1500))).then(()=>hp({username:"Sprout",content:(GS_ROLE_ID?"<@&"+GS_ROLE_ID+">":"@Sprout Ping")+" A sprout is starting in 5 minutes",allowed_mentions:{parse:[],roles:GS_ROLE_ID?[GS_ROLE_ID]:[]}})).catch(()=>{})}catch(_){}},1000)}
+ hp({username:"Sprout",content:"Sprout Alert",allowed_mentions:{parse:[]}}).catch(()=>{})}catch(_){}},1000)}
 const sprTxt=(c,txt,x,y,T,col)=>{c.save();c.font=((T&&T.it)?"italic ":"")+"800 "+(T?14:13)+"px "+((T&&T.ff)||"system-ui,sans-serif");c.textAlign="center";c.textBaseline="middle";c.lineJoin="round";
  if(!T||typeof T!=="object"||!T.f){c.lineWidth=3.5;c.strokeStyle="rgba(0,0,0,.85)";c.strokeText(txt,x,y);c.fillStyle=col||"#fff";c.fillText(txt,x,y);c.restore();return}
  const w=Math.max(10,c.measureText(txt).width),pk=(a,v)=>{if(!Array.isArray(a))return a||"#fff";if(a.length===1)return a[0];const G=v?c.createLinearGradient(0,y-8,0,y+8):c.createLinearGradient(x-w/2,0,x+w/2,0);a.forEach((cc,k)=>{try{G.addColorStop(k/(a.length-1),cc)}catch(_){}});return G};
