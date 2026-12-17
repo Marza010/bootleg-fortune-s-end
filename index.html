@@ -3423,7 +3423,7 @@ if(secName()==="Fate"){const eb=Math.sin(nw*1.4)*.03;[.12+eb,.04+eb,.1-eb,-.02-e
  if(eq&&eq.k===21){[1.69,3.25,.3,.55].forEach((t,i)=>A[i+4]=t);if(!P.air&&run<.05)[.3,-.1,-.16,-.4].forEach((t,i)=>A[i]=t)}// Unraveled: hand on the head, grounded
  if(eq&&eq.k===23)[.3,-.12,-.08,-.45,1.05,1.95,-.55,.5].forEach((t,i)=>A[i]=t);// CHRONOS: still pose, watch held out in front
  if(eq&&eq.k===26){const tw=Math.sin(nw*31)*.06,j=Math.floor(nw*9)%8===0?.5:0;[.5+j,.15,.12,-.35,2.15+tw,2.9+tw*1.5-j,.85-tw,1.5-tw*1.5+j].forEach((t,i)=>A[i]=t+Math.sin(nw*1.6+i)*.03)}// impossible: like HYPER but thrown backwards, twitching
- if(eq&&eq.k===25){const gb=Math.sin(nw*1.3)*.02;[1.55,.85+gb,1.45,-.25-gb,1.69,3.25+gb*2,.45,.12+gb].forEach((t,i)=>A[i]=t)}// The Great Lord: seated levitating, legs crossed, one hand holding the head, the other hanging down
+ if(eq&&eq.k===25){const gb=Math.sin(nw*1.3)*.02;[1.55,.85+gb,1.45,-.25-gb,1.69,3.25+gb*2,.45,.12+gb].forEach((t,i)=>A[i]=t)}// The Great Lord: seated on the throne, legs crossed, one hand holding the head, the other hanging down
  if(an){const gl=Math.floor(nw*9);A.forEach((t,i)=>A[i]=t+Math.sin(nw*(7+i*2.9)+i)*.9+(anH(gl+i*3.3)-.5)*3.2)}// An0maAlÿ: limbs twisted and flailing, snapping to new angles
  if(secName()==="Slim Shady"){const mb=Math.sin(nw*7)*.7,ik2=(tx,ty)=>{const dy=ty+42,D=Math.min(Math.hypot(tx,dy),17.9),f=Math.atan2(tx,dy),b=Math.acos(D/18);return[f-b,f+b]},r1=ik2(8,-39+mb);A[4]=r1[0];A[5]=r1[1]}// Slim Shady: front hand holds the microphone at his mouth
  if(!!eq&&secName()==="NIGHTBRINGER"){const nb=Math.sin(nw*1.5)*.03;[.3+nb,.55+nb,-.15-nb,.2-nb,2.2+nb,3.45+nb,-.25-nb,-.12-nb].forEach((t,i)=>A[i]=t)}// NIGHTBRINGER: floating, one hand resting on top of the head, the other arm hanging down, legs slightly bent
@@ -5230,21 +5230,20 @@ function fxImpossible(tm,fr){const x=P.x-cam.x,y=P.y-cam.y,gy=y+FL,cy=y-38,T=Mat
   g.globalAlpha=.9;g.font="700 "+(12+(i%3)*3)+"px monospace";const w=rn((k>>2)+i)<.12?"█▚▞":W[i];g.fillStyle=DK;g.fillText(w,px-j,py);g.fillStyle=PK;g.fillText(w,px+j,py+1);g.fillStyle=RD;g.fillText(w,px,py)}
  g.restore()}
 // ---------- The Great Lord: auric aura: seated figure levitating on a disc of light inside layered violet-gold energy flames, mandala halo, orbital rings, rising light ribbons and motes ----------
-function fxGreatLord(tm,fr){const x=P.x-cam.x,y=P.y-cam.y,gy=y+FL,cy=y-50,T=Math.PI*2,t=tm/DMc,lo=!!window.POTATO,
- C=c=>vTone(tm,c,1),GD=C("#ffd23a"),GL=C("#fff3b0"),PU=C("#9b3df0"),PL=C("#d3a4ff"),PM=C("#5a1aa8"),PD=C("#2a0b4a"),
+function fxGreatLord(tm,fr){const x=P.x-cam.x,y=P.y-cam.y,gy=y+FL,cy=y-50,T=Math.PI*2,t=tm/DMc,d=P.dir<0?-1:1,lo=!!window.POTATO,
+ C=c=>vTone(tm,c,1),GD=C("#ffd23a"),GL=C("#fff3b0"),GO=C("#b8860b"),PU=C("#9b3df0"),PL=C("#d3a4ff"),PM=C("#5a1aa8"),PD=C("#2a0b4a"),
  rn=n=>{const v=Math.sin(n*127.1+3.7)*43758.5453;return v-Math.floor(v)},
  dot=(px,py,r,c)=>{g.fillStyle=c;g.beginPath();g.arc(px,py,r,0,T);g.fill()},
  ring=(px,py,r,c,w)=>{g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.arc(px,py,r,0,T);g.stroke()},
+ poly=(pts,fill,stroke,w)=>{g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();if(fill){g.fillStyle=fill;g.fill()}if(stroke){g.strokeStyle=stroke;g.lineWidth=w||1.5;g.stroke()}},
  glow=(px,py,r,c,a)=>{const q=g.createRadialGradient(px,py,0,px,py,r);q.addColorStop(0,alpha(c,a));q.addColorStop(1,alpha(c,0));g.fillStyle=q;g.beginPath();g.arc(px,py,r,0,T);g.fill()},
  star=(px,py,r,c)=>{g.fillStyle=c;g.beginPath();g.moveTo(px,py-r);g.lineTo(px+r*.28,py-r*.28);g.lineTo(px+r,py);g.lineTo(px+r*.28,py+r*.28);g.lineTo(px,py+r);g.lineTo(px-r*.28,py+r*.28);g.lineTo(px-r,py);g.lineTo(px-r*.28,py-r*.28);g.closePath();g.fill()},
  blob=(px,py,rx,ry,am,ph,c)=>{g.fillStyle=c;g.beginPath();const N=lo?28:56;for(let i=0;i<=N;i++){const a=i*T/N,s=Math.sin(a),r=1+am*(Math.sin(a*5+ph)+.6*Math.sin(a*3-ph*1.3))*(s<0?1:.45),bx=px+Math.cos(a)*rx*r,by=py+s*ry*r*(s<0?1.2:1);i?g.lineTo(bx,by):g.moveTo(bx,by)}g.closePath();g.fill()},
- cb=Math.sin(t*1.6)*3,sy=y-17;
+ cb=Math.sin(t*1.6)*3;
  g.save();g.lineCap=g.lineJoin="round";
  if(!fr){
   // soft aura glow
   {const q=g.createRadialGradient(x,cy,10,x,cy,215);q.addColorStop(0,alpha(GL,.5));q.addColorStop(.3,alpha(GD,.26));q.addColorStop(.65,alpha(PM,.28));q.addColorStop(1,alpha(PD,0));dot(x,cy,215,q)}
-  // column of light from the seat to the ground
-  {const pa=.26+.06*Math.sin(t*2),q=g.createLinearGradient(x-36,0,x+36,0);q.addColorStop(0,alpha(PL,0));q.addColorStop(.5,alpha(GL,pa));q.addColorStop(1,alpha(PL,0));g.fillStyle=q;g.fillRect(x-36,sy,72,gy-sy)}
   // layered, wavering energy flames around the body
   blob(x,cy-6,96,122,.07,t*1.1,alpha(PU,.2));blob(x,cy-4,78,102,.08,1-t*1.4,alpha(PL,.2));blob(x,cy-2,60,84,.09,2+t*1.8,alpha(GD,.22));blob(x,cy,42,64,.1,-t*2.2,alpha(GL,.3));
   // mandala halo behind the figure
@@ -5253,15 +5252,30 @@ function fxGreatLord(tm,fr){const x=P.x-cam.x,y=P.y-cam.y,gy=y+FL,cy=y-50,T=Math
   for(let k=0;k<2;k++){g.save();g.translate(x,cy-10);g.rotate((k?-1:1)*t*.22+k*1.1);g.scale(1,.3);ring(0,0,158,alpha(k?PL:GD,.45),2);g.restore()}
   // energy circle on the ground
   g.save();g.translate(x,gy+2);g.scale(1,.26);glow(0,0,150,PL,.45);ring(0,0,120,alpha(GD,.65),3);ring(0,0,92,alpha(PU,.7),2.5);g.save();g.rotate(t*.3);g.setLineDash([10,12]);ring(0,0,106,alpha(GL,.55),2);g.setLineDash([]);for(let i=0;i<8;i++){const a=i*T/8;g.strokeStyle=alpha(PL,.55);g.lineWidth=2;g.beginPath();g.moveTo(Math.cos(a)*92,Math.sin(a)*92);g.lineTo(Math.cos(a)*120,Math.sin(a)*120);g.stroke()}g.restore();for(let i=0;i<3;i++){const u=1-(t*.35+i/3)%1;ring(0,0,40+u*150,alpha(i%2?PL:GD,.55*(1-u)),3)}g.restore();
-  // levitation disc of light under the seat
-  glow(x,sy,58,GL,.6);g.save();g.translate(x,sy);g.scale(1,.28);dot(0,0,40,alpha(PL,.35));ring(0,0,40,alpha(GL,.9),3);ring(0,0,30,alpha(GD,.8),2);g.rotate(t*.8);g.setLineDash([5,7]);ring(0,0,21,alpha(PL,.9),2);g.setLineDash([]);g.restore();
   // ribbons of light rising around the body
   for(let i=0,n=lo?5:9;i<n;i++){const bx=x+(i/(n-1)-.5)*150,L=190+rn(i)*50;g.lineWidth=2.2;g.strokeStyle=i%2?PL:GL;for(let j=0;j<14;j++){const f0=j/14,f1=(j+1)/14,p0=bx+Math.sin(t*1.3+f0*6+i*1.7)*(8+f0*24),p1=bx+Math.sin(t*1.3+f1*6+i*1.7)*(8+f1*24);g.globalAlpha=Math.max(0,Math.sin(f0*Math.PI)*(.25+.45*(.5+.5*Math.sin(f0*9-t*3+i*2))));g.beginPath();g.moveTo(p0,gy-f0*L);g.lineTo(p1,gy-f1*L);g.stroke()}}g.globalAlpha=1;
+  // the throne (side view, facing the same way as the player)
+  g.save();g.translate(x,0);g.scale(d,1);
+  {const sy0=y-21,gd=g.createLinearGradient(0,y-148,0,gy);gd.addColorStop(0,GL);gd.addColorStop(.35,GD);gd.addColorStop(1,GO);
+   // dais with a purple carpet
+   poly([[-70,gy],[70,gy],[66,gy-7],[-66,gy-7]],PM,GD,2);poly([[-58,gy-7],[58,gy-7],[54,gy-14],[-54,gy-14]],PD,GD,2);poly([[-46,gy-14],[46,gy-14],[42,gy-21],[-42,gy-21]],PM,GD,2);
+   poly([[24,gy-21],[40,gy-21],[62,gy],[28,gy]],alpha(PU,.9),GD,1.5);
+   // far armrest
+   poly([[-26,y-40],[16,y-40],[16,y-35],[-26,y-35]],gd,GO,1.5);g.fillStyle=gd;g.fillRect(8,y-35,6,14);dot(18,y-41,5.2,GD);ring(18,y-41,5.2,GO,1.2);dot(18,y-41,2,PU);
+   // base under the seat
+   poly([[-32,sy0+6],[6,sy0+6],[4,gy-21],[-30,gy-21]],PM,GD,2.2);poly([[-24,sy0+14],[-2,sy0+14],[-4,gy-28],[-22,gy-28]],PD,alpha(GD,.7),1.2);
+   {const m=(sy0+14+gy-28)/2;poly([[-13,m-9],[-4,m],[-13,m+9],[-22,m]],GD,GO,1.2);dot(-13,m,2.6,PL)}
+   g.fillStyle=gd;g.fillRect(-2,sy0+6,9,gy-21-sy0-6);g.fillRect(-36,sy0+6,8,gy-21-sy0-6);
+   // seat and cushion
+   poly([[-34,sy0],[30,sy0],[30,sy0+7],[-34,sy0+7]],gd,GO,1.5);poly([[-30,sy0-1],[26,sy0-1],[28,sy0],[-32,sy0]],PU,GD,1.2);
+   // tall backrest with a crown-shaped top
+   poly([[-30,sy0],[-8,sy0],[-8,y-112],[-13,y-124],[-19,y-148],[-25,y-124],[-30,y-112]],gd,GO,2.2);poly([[-26,sy0-6],[-12,sy0-6],[-12,y-108],[-19,y-136],[-26,y-108]],PM,alpha(GD,.8),1.4);
+   poly([[-30,y-112],[-37,y-130],[-26,y-120]],gd,GO,1);poly([[-8,y-112],[-1,y-130],[-12,y-120]],gd,GO,1);
+   glow(-19,y-112,18,PL,.6);dot(-19,y-112,4,PL);ring(-19,y-112,4,GD,1.4);glow(-19,y-150,16,GL,.7);dot(-19,y-150,3.6,GL)}
+  g.restore();
  }
  // light halo over the head (front)
- if(fr){glow(x,y-90+cb,38,GL,.45);g.save();g.translate(x,y-88+cb);g.scale(1,.3);ring(0,0,23,alpha(GL,.95),3.4);ring(0,0,29,alpha(GD,.6),1.8);g.restore();star(x,y-112+cb,4.5+Math.sin(t*5)*1.5,GL);
-  // front half of the levitation disc
-  g.save();g.translate(x,sy);g.scale(1,.28);g.strokeStyle=alpha(GL,.9);g.lineWidth=3;g.beginPath();g.arc(0,0,40,0,Math.PI);g.stroke();g.strokeStyle=alpha(GD,.8);g.lineWidth=2;g.beginPath();g.arc(0,0,30,0,Math.PI);g.stroke();g.restore()}
+ if(fr){glow(x,y-90+cb,38,GL,.45);g.save();g.translate(x,y-88+cb);g.scale(1,.3);ring(0,0,23,alpha(GL,.95),3.4);ring(0,0,29,alpha(GD,.6),1.8);g.restore();star(x,y-112+cb,4.5+Math.sin(t*5)*1.5,GL);}
  // orbiting orbs of light
  for(let i=0;i<5;i++){const a=t*.7+i*T/5,s=Math.sin(a);if((s>0)!==!!fr)continue;const px=x+Math.cos(a)*118,py=cy-6+s*26+Math.sin(t*1.4+i*2)*10;
   if(!lo)for(let j=1;j<5;j++){const b=a-j*.1;dot(x+Math.cos(b)*118,cy-6+Math.sin(b)*26+Math.sin(t*1.4+i*2)*10,3.2-j*.5,alpha(i%2?PL:GD,.5-j*.1))}
