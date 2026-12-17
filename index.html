@@ -9457,8 +9457,9 @@ function drawTag(tm,rm){
 // ---------- roll counter above the player: colour by tier (<100 white, 100 green, 1k yellow, 10k red, 100k black, 1M rainbow, 10M glitched dark purple) ----------
 let RTV=null;
 const RT_COL=[null,"#2fd84a","#ffd426","#ff2d2d"];
+const rollY=hp=>hp.y-(eq&&secName()==="Guardian"?24:eq&&(secName()==="★ THE ETHEREAL ★"||secName()==="Bootleg The Ethereal")?62:0)+(eq?(eq.v>=0?-37:-21):0)-(eq&&secName()==="- HYPER -"?10:0)-(eq&&(secName()==="🫩"||secName()==="🤑")?16:0)-(eq&&eq.hc?16:0)-(eq&&secName()==="EGGIS"?80:0);/* height of the roll counter: the multiplayer name is placed above it */
 function rollTag(tm,nn){const n=nn!=null?nn:RTV!=null?RTV:rolls,t=n>=1e7?6:n>=1e6?5:n>=1e5?4:n>=1e4?3:n>=1e3?2:n>=100?1:0,
-  hp=tagAt(),x=hp.x,y=hp.y-(eq&&secName()==="Guardian"?24:eq&&(secName()==="★ THE ETHEREAL ★"||secName()==="Bootleg The Ethereal")?62:0)+(eq?(eq.v>=0?-37:-21):0)-(eq&&secName()==="- HYPER -"?10:0)-(eq&&(secName()==="🫩"||secName()==="🤑")?16:0)-(eq&&eq.hc?16:0)-(eq&&secName()==="EGGIS"?80:0),txt="Rolls: "+n.toLocaleString("en-US");
+  hp=tagAt(),x=hp.x,y=rollY(hp),txt="Rolls: "+n.toLocaleString("en-US");
  g.save();g.translate(x,y);g.textAlign="center";g.textBaseline="alphabetic";g.font="bold 11px system-ui";g.lineJoin="round";
  const w=g.measureText(txt).width,ol=(c,lw)=>{g.lineWidth=lw;g.strokeStyle=c;g.strokeText(txt,0,0)};
  if(t<=3){// white / green / yellow / red: colour on top fading to white at the bottom
@@ -9833,7 +9834,7 @@ label:has(#mpu),label:has(#mpn){display:none!important}
 <label>Your name<input id="mpn" maxlength="16" autocomplete="off"></label>
 <label style="display:none">Room<input id="mpr" maxlength="24" autocomplete="off"></label>
 <label>Server<input id="mpu" autocomplete="off" spellcheck="false"></label>
-<label>Hide global aura messages below (RNG, e.g. 1B, 1T)<input id="mpmin" maxlength="12" autocomplete="off" spellcheck="false" placeholder="1B"></label>
+<label>Hide global aura messages below (RNG, minimum 1B, e.g. 1B, 1T)<input id="mpmin" maxlength="12" autocomplete="off" spellcheck="false" placeholder="1B"></label>
 <button id="mpc">Connect</button>
 <div id="mpl"></div>
 <div class="mpr"><input id="mpm" maxlength="140" placeholder="Chat…" autocomplete="off"><button id="mpsend">Send</button></div>
@@ -9889,12 +9890,12 @@ try{(function(){
 function mpCWSync(){const w=mpEl("mpcw");if(!w)return;const pub=mpPubChat();w.classList.toggle("show",pub);w.classList.toggle("open",pub&&mpCW.open);const f=mpEl("mpf");if(f)f.style.display=pub?"none":"";if(!pub||!mpCW.open){mpEl("mpcr").textContent="";mpEl("mpcc").textContent=""}}
 function mpCWAdd(t,rare){if(!mpCW.open)return;const l=mpEl(rare?"mpcr":"mpcc");if(!l)return;const d=document.createElement("div");d.textContent=t;l.appendChild(d);while(l.children.length>6)l.removeChild(l.firstChild);setTimeout(()=>{d.style.opacity="0";setTimeout(()=>{try{d.remove()}catch(e){}},400)},8000-400)}
 // rare roll line (same wording as the Discord webhook): "<Tier> Aura Rolled — Name just rolled Variant Aura (1,000,000,000,000 RNG) · 🎲 N rolls"
-const MP_TN=[[1e303,"Lol"],[1e27,"Ok"],[1e24,"Hacked"],[1e21,"Get Out Of My Head"],[1e18,"Stop"],[1e15,"no"],[1e14,"yes"],[1e12,"Skibidi"]];
+const MP_TN=[[1e303,"Lol"],[1e27,"Ok"],[1e24,"Hacked"],[1e21,"Get Out Of My Head"],[1e18,"Stop"],[1e15,"no"],[1e14,"yes"],[1e12,"Skibidi"],[1e11,"WHY"],[1e10,"Ultimate"],[1e9,"Transcendent"],[1e8,"Fabled"],[1e7,"Ascended"],[1e6,"Miracle"],[1e5,"Ultra Rare"]];
 // minimum RNG for the global aura messages you SEE (setting in the multiplayer panel, default 1B; lowest allowed 1M, which is also the minimum that gets sent to other players)
-function mpMin(){try{const t=String(localStorage.getItem("rngMPmin")||"").trim();if(!t)return 1e9;const v=parseRng(t);return isFinite(v)&&v>1e6?v:isFinite(v)?1e6:1e9}catch(e){return 1e9}}
+function mpMin(){try{const t=String(localStorage.getItem("rngMPmin")||"").trim();if(!t)return 1e9;const v=parseRng(t);return isFinite(v)&&v>1e9?v:1e9}catch(e){return 1e9}}
 function mpRareLine(name,o,n,all){
  const sec=o.k>=A.length,sc=sec?SEC[o.k-A.length]:null,val=sec?o.score:o.r,av=Math.abs(val);
- if(!(av>=(all?1e6:mpMin())))return null;
+ if(!(av>=(all?1e9:mpMin())))return null;
  let tier="Rare";for(const[t,nm]of MP_TN)if(av>=t){tier=nm;break}
  const neg=o.v>=0&&!!V[o.v]&&V[o.v].m<0;if(neg)tier="?What?";/* negative variant: always ?What? and a negative number */
  const vn=o.v>=0&&V[o.v]?(V[o.v].d||V[o.v].n).replace(/[{}]/g,""):"",an=(sc&&sc.n&&!/^-?[\d,.]+/.test(sc.n)?sc.n:D[o.k]),nm=(vn?vn+" ":"")+an;
@@ -10159,8 +10160,7 @@ function mpDrawOne(r,tm,pass){
  }
 }
 function mpName(r,tm){
- const h=tagAt(),x=h.x;let y=h.y;
- if(!eq)y-=13;if(eq)y-=(eq.v>=0?49:37)+(secName()==="Guardian"?24:(secName()==="★ THE ETHEREAL ★"||secName()==="Bootleg The Ethereal")?62:0)+((eq.v>=0&&AS[eq.k]&&AS[eq.k].pre)?8:0);
+ const h=tagAt(),x=h.x,y=rollY(h)-14;
  g.save();g.textAlign="center";g.lineJoin="round";g.font="bold 12px system-ui";g.lineWidth=3.5;g.strokeStyle="rgba(0,0,0,.8)";g.fillStyle="#bfe9ff";const nt=r.name;g.strokeText(nt,x,y);g.fillText(nt,x,y);
  if(r.sayT>tm&&r.say){g.font="600 12px system-ui";const w=Math.min(220,g.measureText(r.say).width)+16,bx=x-w/2,by=y-36;g.fillStyle="rgba(255,255,255,.95)";g.beginPath();if(g.roundRect)g.roundRect(bx,by,w,22,8);else g.rect(bx,by,w,22);g.fill();g.fillStyle="#111";g.fillText(r.say.length>34?r.say.slice(0,33)+"…":r.say,x,by+15)}
  g.restore();
