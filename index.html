@@ -942,7 +942,7 @@ window.sharedMoonAt=at;
 let last;
 // ===== WEATHER WEBHOOK: every time a biome/moon of the shared clock begins, a message goes to the weather webhook (once per browser per biome; not for biomes started from the admin panel; not when joining a biome already in progress) =====
 const BHK="https://discord.com/api/webhooks/1582801286754205697/EDFSWYBBfIaB5JuoFmsk9MJt5KEZICtogsygK319KdwtBi99SG7LU-UKqqme-ihnInAl",BN={nuclear:["\u2622\ufe0f","Radioactive (Nuclear Moon)",0x57f287],blood:["\u{1FA78}","Blood Moon",0x992d22],glitch:["\u{1F47E}","Glitched Moon",0xeb459e],horror:["\u{1F441}\ufe0f","666666666666666",0x8b0000],cosmic:["\u{1F30C}","Cosmic Moon",0x5865f2],null:["\u26ab","Null Moon",0x23272a],blossom:["\u{1F338}","Blossom Moon",0xffb6c1],rainy:["\u{1F327}\ufe0f","Rain",0x3498db]};
-const bioHook=(cur,now)=>{if(now-cur.s*1000>60000)return;const key=cur.n+":"+cur.s;try{if(localStorage.getItem("rngBioHook")===key)return;localStorage.setItem("rngBioHook",key)}catch(_){}const b=BN[cur.n]||["\u{1F30D}",cur.n,0x99aab5];fetch("https://fe-multiplayer.bootlegfortunesend.workers.dev/bio",{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify({key:key,hook:BHK,body:JSON.stringify({username:"Weather",embeds:[{title:b[0]+" "+b[1]+" has arrived!",description:"Ends <t:"+cur.e+":R>",color:b[2],timestamp:new Date(cur.s*1000).toISOString()}]})})}).catch(()=>{})};
+const bioHook=(cur,now)=>{if(now-cur.s*1000>60000)return;const key=cur.n+":"+cur.s;try{if(localStorage.getItem("rngBioHook")===key)return;localStorage.setItem("rngBioHook",key)}catch(_){}const b=BN[cur.n]||["\u{1F30D}",cur.n,0x99aab5];/* posts straight to the Discord webhook (the old relay worker stopped delivering); if the post fails the biome is released so a reload within its first minute retries */fetch(BHK,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({username:"Weather",embeds:[{title:b[0]+" "+b[1]+" has arrived!",description:"Ends <t:"+cur.e+":R>",color:b[2],timestamp:new Date(cur.s*1000).toISOString()}]})}).then(r=>{if(!r.ok)throw 0}).catch(()=>{try{if(localStorage.getItem("rngBioHook")===key)localStorage.removeItem("rngBioHook")}catch(_){}})};
 const sync=()=>{try{const now=Date.now(),cur=at(Math.floor(now/1000)),key=cur?cur.n+":"+cur.s:"";if(key===last)return;last=key;if(cur)try{bioHook(cur,now)}catch(_){}
 for(const [n] of L){if(cur&&cur.n===n)continue;const on=window[n+"On"],sp=window[n+"Stop"];if(on&&sp&&on())sp()}
 if(cur){const rem=cur.e*1000-now,st=window[cur.n+"Start"];if(rem>0&&st)st(rem)}}catch(e){}};
@@ -9833,6 +9833,7 @@ label:has(#mpu),label:has(#mpn){display:none!important}
 <label>Your name<input id="mpn" maxlength="16" autocomplete="off"></label>
 <label style="display:none">Room<input id="mpr" maxlength="24" autocomplete="off"></label>
 <label>Server<input id="mpu" autocomplete="off" spellcheck="false"></label>
+<label>Hide global aura messages below (RNG, e.g. 1B, 1T)<input id="mpmin" maxlength="12" autocomplete="off" spellcheck="false" placeholder="1B"></label>
 <button id="mpc">Connect</button>
 <div id="mpl"></div>
 <div class="mpr"><input id="mpm" maxlength="140" placeholder="Chat…" autocomplete="off"><button id="mpsend">Send</button></div>
@@ -9842,8 +9843,9 @@ label:has(#mpu),label:has(#mpn){display:none!important}
  const $q=id=>document.getElementById(id);
  $q("mpn").value=MP.name;$q("mpr").value=MP.room;$q("mpu").value=MP.url||mpDefUrl();
  $q("mpu").placeholder="ws://localhost:3000/ws";
+ $q("mpmin").value=mpLs("rngMPmin")||"1B";$q("mpmin").addEventListener("input",()=>{const v=$q("mpmin").value.trim();mpLs("rngMPmin",v&&v!=="1B"?v:null)});
  $q("mph").remove();
- ["mpn","mpr","mpu","mpm"].forEach(id=>["keydown","keyup","keypress"].forEach(ev=>$q(id).addEventListener(ev,e=>e.stopPropagation())));
+ ["mpn","mpr","mpu","mpm","mpmin"].forEach(id=>["keydown","keyup","keypress"].forEach(ev=>$q(id).addEventListener(ev,e=>e.stopPropagation())));
  b.addEventListener("click",()=>p.classList.toggle("show"));$q("mpx").addEventListener("click",()=>p.classList.remove("show"));
  $q("mpc").addEventListener("click",()=>{if(MP.want||MP.ws){mpLs("rngMPoff","1");mpDisconnect()}else{mpLs("rngMPoff",null);MP.slot=1;MP.fail=0;MP.room="public";mpLs("rngMPpriv",null);MP.url=$q("mpu").value.trim();mpConnect()}});
  const chat=()=>{const i=$q("mpm"),t=i.value.trim();if(t&&MP.id){mpSend({t:"chat",m:t});}i.value=""};
@@ -9888,10 +9890,12 @@ function mpCWSync(){const w=mpEl("mpcw");if(!w)return;const pub=mpPubChat();w.cl
 function mpCWAdd(t,rare){if(!mpCW.open)return;const l=mpEl(rare?"mpcr":"mpcc");if(!l)return;const d=document.createElement("div");d.textContent=t;l.appendChild(d);while(l.children.length>6)l.removeChild(l.firstChild);setTimeout(()=>{d.style.opacity="0";setTimeout(()=>{try{d.remove()}catch(e){}},400)},8000-400)}
 // rare roll line (same wording as the Discord webhook): "<Tier> Aura Rolled — Name just rolled Variant Aura (1,000,000,000,000 RNG) · 🎲 N rolls"
 const MP_TN=[[1e303,"Lol"],[1e27,"Ok"],[1e24,"Hacked"],[1e21,"Get Out Of My Head"],[1e18,"Stop"],[1e15,"no"],[1e14,"yes"],[1e12,"Skibidi"]];
-function mpRareLine(name,o,n){
+// minimum RNG for the global aura messages you SEE (setting in the multiplayer panel, default 1B; never below 1B)
+function mpMin(){try{const t=String(localStorage.getItem("rngMPmin")||"").trim();if(!t)return 1e9;const v=parseRng(t);return isFinite(v)&&v>1e9?v:1e9}catch(e){return 1e9}}
+function mpRareLine(name,o,n,all){
  const sec=o.k>=A.length,sc=sec?SEC[o.k-A.length]:null,val=sec?o.score:o.r,av=Math.abs(val);
- if(!(av>=1e12))return null;
- let tier="Skibidi";for(const[t,nm]of MP_TN)if(av>=t){tier=nm;break}
+ if(!(av>=(all?1e9:mpMin())))return null;
+ let tier="Rare";for(const[t,nm]of MP_TN)if(av>=t){tier=nm;break}
  const vn=o.v>=0&&V[o.v]?(V[o.v].d||V[o.v].n).replace(/[{}]/g,""):"",an=(sc&&sc.n&&!/^-?[\d,.]+/.test(sc.n)?sc.n:D[o.k]),nm=(vn?vn+" ":"")+an;
  const num=av<1e21?(val<0?"-":"")+Math.floor(av+1e-9).toLocaleString("en-US"):idxN(val);
  return"🌟 "+tier+" "+(sec?"Secret":"Aura")+" Rolled — "+name+" just rolled "+nm+" ("+num+(sec?" SRNG":" RNG")+")"+(n>0?" · 🎲 "+Number(n).toLocaleString("en-US")+" rolls":"");
@@ -10117,7 +10121,7 @@ function mpHearAura(m,r){return;/* other players' roll SFX are never played: onl
    if(!a){a=songCache["mp:"+f]=new Audio(f);a.preload="auto";a.addEventListener("error",()=>{songCache["mp:"+f]=0},{once:true})}
    a.volume=SONG_VOL*VOT;try{a.currentTime=0}catch(_){}const pr=a.play();if(pr&&pr.catch)pr.catch(()=>{});return}
   auraSfx(m.r,m.s===1,true)}catch(e){}}
-function mpRoll(o){if(!o||!MP.id)return;try{const l=mpRareLine(MP.name,o,rolls);if(!l)return;mpSend({t:"roll",k:o.k,v:o.v,r:mpFin(o.r),score:mpFin(o.score),n:rolls});if(mpPubChat())mpFeed(l,1)}catch(e){}}
+function mpRoll(o){if(!o||!MP.id)return;try{const l0=mpRareLine(MP.name,o,rolls,1);if(!l0)return;mpSend({t:"roll",k:o.k,v:o.v,r:mpFin(o.r),score:mpFin(o.score),n:rolls});const l=mpRareLine(MP.name,o,rolls);if(l&&mpPubChat())mpFeed(l,1)}catch(e){}}
 // ---- per-frame: send my state, move / draw the others ----
 function mpNet(){
  if(!MP.ws||MP.ws.readyState!==1||!MP.id)return;
@@ -10599,7 +10603,7 @@ const names=x=>String(x.n).split(" + ");
 const trHay=x=>{try{const d=x.d;
  if(x.t==="a"){const k=d.k,q=k>=A.length?SEC[k-A.length]:A[k],nm=q?(k>=A.length?q.n:q[0]):"",vv=d.v>=0&&V[d.v]?V[d.v].n+" "+(typeof vdn==="function"?vdn(d.v):""):"";let rn="";try{rn=RN[rarO(k,d.v,d.score)]||""}catch(_){}return(nm+" "+vv+" "+rn+(d.hc?" hardcore":"")+(k>=A.length?" secret":"")).toLowerCase()}
  if(x.t==="e"){const ds=names(d).map(n=>D0.find(q=>q[0]===n)).filter(Boolean);return(String(d.n)+" "+ds.map(q=>q[1]).join(" ")+(names(d).length>1?" merged":"")).toLowerCase()}
- if(x.t==="c"){const vv=d.v>=0&&V[d.v]?V[d.v].n+" "+(typeof vdn==="function"?vdn(d.v):""):"";let at="",cn="";try{at=d.a&&typeof CAT!=="undefined"&&CAT[d.a]?CAT[d.a].n:""}catch(_){}try{cn=typeof clvName==="function"?clvName(d.m,d.v):""}catch(_){}return(vv+" "+at+" "+cn+" clover luck x"+d.m+" "+abbr(d.m)).toLowerCase()}
+ if(x.t==="c"){const vv=d.v>=0&&V[d.v]?V[d.v].n+" "+(typeof vdn==="function"?vdn(d.v):""):"";let at="",cn="";try{at=d.a&&typeof CAT!=="undefined"&&CAT[d.a]?CAT[d.a].n:""}catch(_){}try{cn=typeof clvName==="function"?clvName(d.m,d.v,d.pk):""}catch(_){}return(vv+" "+at+" "+cn+" clover luck x"+d.m+" "+abbr(d.m)).toLowerCase()}
  if(x.t==="p"){const p=POTS.find(q=>q.k===d.k);return p?(p.n+" "+(p.d||"")+" potion").toLowerCase():""}
  return String(INAME[d.k]||d.k).toLowerCase()}catch(e){return""}};
 function valid(x){const d=x&&x.d;if(!d)return false;
@@ -10654,7 +10658,7 @@ function draw(){const b=T.box,y=b.scrollTop;b.textContent="";
  sb.oninput=()=>{T.q=sb.value;T.n=30;fill()};fill();b.scrollTop=y}
 function apply(give,get){
  for(const x of give){if(x.t==="a"){const i=inv.indexOf(x.ref);if(i>=0)inv.splice(i,1)}else if(x.t==="e")E.inv=E.inv.filter(e=>e.id!==x.ref);else if(x.t==="c")E.cl=E.cl.filter(c=>c.id!==x.ref);else{const S=x.t==="p"?E.pot:E.it;if(S[x.ref]>0)S[x.ref]--;if(!S[x.ref])delete S[x.ref]}}
- for(const{t,d}of get){if(t==="a"){const n={...d};delete n.lk;inv.push(n)}else if(t==="e")mkEn(names(d));else if(t==="c")E.cl.push({id:E.cid++,m:d.m,v:d.v,a:d.a,adm:d.adm});else{const k=t==="p"?"pot":"it";if(!E[k])E[k]={};E[k][d.k]=(E[k][d.k]||0)+1}}
+ for(const{t,d}of get){if(t==="a"){const n={...d};delete n.lk;inv.push(n)}else if(t==="e")mkEn(names(d));else if(t==="c")E.cl.push({id:E.cid++,m:d.m,v:d.v,a:d.a,adm:d.adm,pk:d.pk});else{const k=t==="p"?"pot":"it";if(!E[k])E[k]={};E[k][d.k]=(E[k][d.k]||0)+1}}
  if(sel&&!inv.includes(sel))sel=null;inv.sort((a,b)=>b.score-a.score);save();upd();saveSoon();try{render()}catch(e){}toast("Trade completed!")}
 function okGive(g){return g.every(x=>x.t==="a"?inv.includes(x.ref):x.t==="e"?E.inv.some(e=>e.id===x.ref):x.t==="c"?E.cl.some(c=>c.id===x.ref):((x.t==="p"?E.pot:E.it)||{})[x.ref]>0)}
 const done=()=>{const p=pend;pend=null;close(false);if(!okGive(p.give)){toast("Trade failed: an item you offered is no longer available");return}apply(p.give,p.get);if(eq&&!inv.includes(eq)){eq=inv[0]||null;upd()}};
@@ -10815,7 +10819,7 @@ setTimeout(()=>{try{const sec=last?Math.max(0,Math.floor((Date.now()-last)/1000)
  if(n){save();clvUi();window.clvRender2();toast("AFK: +"+n.toLocaleString("en-US")+" clover"+(n>1?"s":""))}
 }catch(e){console.warn("Offline clovers failed",e)}
 mark();setInterval(mark,5000);addEventListener("pagehide",mark);document.addEventListener("visibilitychange",()=>{if(document.hidden)mark()})},1500)}
-var clvSV=0;const clvSaveSoon=()=>{if(clvSV)return;/* LAG FIX: with thousands of clovers each save writes megabytes; during a clover rain (1 clover per second) it used to run every second. It is merged into one save every few seconds and still done at once when you leave the page */const n=E.cl?E.cl.length:0;clvSV=setTimeout(()=>{clvSV=0;try{save()}catch(e){}},n>300?Math.min(10000,1500+n/2):400)},clvFlush=()=>{if(clvSV){clearTimeout(clvSV);clvSV=0;try{save()}catch(e){}}};window.enSaveSoon=clvSaveSoon;window.addEventListener("pagehide",clvFlush);document.addEventListener("visibilitychange",()=>{if(document.hidden)clvFlush()});window.clvTake=i=>{const c=cp[i];if(!c)return;cp.splice(i,1);E.cl.push({id:E.cid++,m:c.m,v:c.v,a:c.a,adm:c.adm});clvSaveSoon();clvUi();window.clvRender2();toast("+1 clover x"+abbr(c.m)+(c.v>=0?" "+vdn(c.v):"")+(c.a&&CAT[c.a]?" ["+CAT[c.a].n+"]":""))};
+var clvSV=0;const clvSaveSoon=()=>{if(clvSV)return;/* LAG FIX: with thousands of clovers each save writes megabytes; during a clover rain (1 clover per second) it used to run every second. It is merged into one save every few seconds and still done at once when you leave the page */const n=E.cl?E.cl.length:0;clvSV=setTimeout(()=>{clvSV=0;try{save()}catch(e){}},n>300?Math.min(10000,1500+n/2):400)},clvFlush=()=>{if(clvSV){clearTimeout(clvSV);clvSV=0;try{save()}catch(e){}}};window.enSaveSoon=clvSaveSoon;window.addEventListener("pagehide",clvFlush);document.addEventListener("visibilitychange",()=>{if(document.hidden)clvFlush()});window.clvTake=i=>{const c=cp[i];if(!c)return;cp.splice(i,1);E.cl.push({id:E.cid++,m:c.m,v:c.v,a:c.a,adm:c.adm,pk:c.pk});clvSaveSoon();clvUi();window.clvRender2();toast("+1 clover x"+abbr(c.m)+(c.v>=0?" "+vdn(c.v):"")+(c.a&&CAT[c.a]?" ["+CAT[c.a].n+"]":""))};
 // ---- Crystal Cavern drops: clovers + potions (called by the world when a crystal breaks; luck = the crystal's luck) ----
 // drop text colour follows the clover variant: no variant = light green, Shiny = light yellow, etc. (variant colour lightened)
 const clvTxtCol=v=>{if(!(v>=0&&V[v]))return"#86efac";let c=null;try{c=pc(vcol(v))}catch(_){}if(!c)return"#86efac";return"rgb("+c.slice(0,3).map(n=>Math.round(n+(255-n)*.4)).join(",")+")"};
@@ -10863,12 +10867,12 @@ window.crystalDrop=(luck)=>{luck=Math.max(0,+luck||1);const out=[];
  // Clover Pack: 20 clovers, x50-x200 luck, variant luck x100 (at least Shiny). Mega: 20 clovers, x50-x200, variant luck x500 (at least Midas)
  window.qOpenPack=(mega,adm)=>gPack(mega,adm);
  const gItem=mega=>{if(!E.it||typeof E.it!=="object")E.it={};const k=mega?"mega":"pack";E.it[k]=(E.it[k]||0)+1;return[mega?"Mega Clover Pack":"Clover Pack"]};
- const gPack=(mega,adm)=>{const n=20,VL=mega?500:100,lo=mega?2:0;let best=0,bv=-1;for(let i=0;i<n;i++){const m=50+Math.floor(Math.random()*151);let v=lo;for(let j=V.length-1;j>lo;j--)if(!V[j].nr&&Math.random()<Math.min(1,VL/V[j].c)){v=j;break}best=Math.max(best,m);if(v>=0&&(bv<0||V[v].c>V[bv].c))bv=v;(Q.pend=Q.pend||[]).push({m,v,a:clvAttr(),adm})}sv();return[(mega?"Mega Clover Pack":"Clover Pack")+" ("+n+" clovers, best x"+best+", rarest "+vdn(bv)+")"]};
+ const gPack=(mega,adm)=>{const n=20,VL=mega?500:100,lo=mega?2:0;let best=0,bv=-1;for(let i=0;i<n;i++){const m=50+Math.floor(Math.random()*151);let v=lo;for(let j=V.length-1;j>lo;j--)if(!V[j].nr&&Math.random()<Math.min(1,VL/V[j].c)){v=j;break}best=Math.max(best,m);if(v>=0&&(bv<0||V[v].c>V[bv].c))bv=v;(Q.pend=Q.pend||[]).push({m,v,a:clvAttr(),adm,pk:1})}sv();return[(mega?"Mega Clover Pack":"Clover Pack")+" ("+n+" clovers, best x"+best+", rarest "+vdn(bv)+")"]};
  // pack clovers fall from the sky above the player, one every 0.25 s (the queue is saved, so it continues after a reload)
  setInterval(()=>{const L=Q.pend;if(!L||!L.length)return;const c=L.shift();
-  try{if(P.x>=25950||cp.length>=200){E.cl.push({id:E.cid++,m:c.m,v:c.v,a:c.a,adm:c.adm});clvSaveSoon();clvUi()}// Crystal Cavern or too many on screen: straight to the inventory
+  try{if(P.x>=25950||cp.length>=200){E.cl.push({id:E.cid++,m:c.m,v:c.v,a:c.a,adm:c.adm,pk:c.pk});clvSaveSoon();clvUi()}// Crystal Cavern or too many on screen: straight to the inventory
    else{let x=P.x+(Math.random()-.5)*40;x=Math.max(400,Math.min(WW-400,x));const gy=GY+WORLD.h(x);let y=Math.min(cam.y+140,gy-220);{const q=WORLD.ceil(x);if(q!==null)y=Math.max(y,q+24)}
-    cp.push({m:c.m,v:c.v,a:c.a,adm:c.adm,up:0,t0:performance.now()/1000,ph:Math.random()*6.28,x,y,land:0,y0:y,dur:5});clvUi()}}catch(_){E.cl.push({id:E.cid++,m:c.m,v:c.v,a:c.a,adm:c.adm});try{save()}catch(__){}}
+    cp.push({m:c.m,v:c.v,a:c.a,adm:c.adm,pk:c.pk,up:0,t0:performance.now()/1000,ph:Math.random()*6.28,x,y,land:0,y0:y,dur:5});clvUi()}}catch(_){E.cl.push({id:E.cid++,m:c.m,v:c.v,a:c.a,adm:c.adm,pk:c.pk});try{save()}catch(__){}}
   sv()},250);
  const cnt=a=>{const o={};a.forEach(x=>o[x]=(o[x]||0)+1);return Object.entries(o).map(([k,v])=>v>1?v+"x "+k:k)};
  // rewards are decided when the quest is created, and shown on the quest
@@ -11059,7 +11063,7 @@ const clover3d=(x,y,s,cl,rim,dl=5)=>{g.save();g.translate(x,y);g.scale(s,s);g.li
  CLA.forEach((a,j)=>{g.save();g.rotate(a);g.scale(CLS,CLS);const gr=g.createRadialGradient(0,-.35,.03,0,-.5,1.1);gr.addColorStop(0,cl[j].hi);gr.addColorStop(.55,cl[j].col);gr.addColorStop(1,cl[j].dk);g.fillStyle=gr;clvLeaf();g.fill();g.lineWidth=.035;g.strokeStyle=rim;g.stroke();g.beginPath();g.moveTo(0,-.05);g.lineTo(0,-.8);g.lineWidth=.025;g.strokeStyle="rgba(0,0,0,.3)";g.stroke();g.restore()});
  CLA.forEach(a=>{g.beginPath();g.ellipse(Math.sin(a)*1.18-.3,-Math.cos(a)*1.18-.3,.28,.17,-.6,0,7);g.fillStyle="rgba(255,255,255,.26)";g.fill()});
  g.restore();g.restore()};
-const clvName=(m,v)=>{const n=v>=0&&V[v]?V[v].n:"";return(n==="Daily"||n==="Fortunate"||(v>=0&&V[v]&&V[v].nr)?"":["","Mega ","Giga ","Nexus ","Titanic ","Perlica "][clvTier(m)])+"Lucky Clover"};// clovers with a special variant (Daily, Fortunate, Ember, Void, DOOM...) are always plain "Lucky Clover", whatever the boost (only the name: the luck stays the same)
+const clvName=(m,v,pk)=>{const n=v>=0&&V[v]?V[v].n:"";return(n==="Daily"||n==="Fortunate"||(v>=0&&V[v]&&V[v].nr)?"":["","Mega ","Giga ","Nexus ","Titanic ","Perlica "][pk?0:clvTier(m)])+"Lucky Clover"};// clovers with a special variant (Daily, Fortunate, Ember, Void, DOOM...) are always plain "Lucky Clover", whatever the boost (only the name: the luck stays the same)
 let CLT=0;
 window.clvDraw=()=>{CH.length=0;if(!cp.length||typeof P==="undefined")return;
  const t=performance.now()/1000,dt=Math.min(.1,Math.max(0,t-CLT));CLT=t;const off=[];
@@ -11081,7 +11085,7 @@ window.clvDraw=()=>{CH.length=0;if(!cp.length||typeof P==="undefined")return;
    g.save();g.globalCompositeOperation="lighter";const F=g.createRadialGradient(hx,hy,0,hx,hy,R);F.addColorStop(0,"rgba(255,255,255,"+.95*a+")");F.addColorStop(.35,gA(.55*a));F.addColorStop(1,gA(0));g.fillStyle=F;g.beginPath();g.arc(hx,hy,R,0,7);g.fill();
    g.strokeStyle="rgba(255,255,255,"+.6*a+")";g.lineWidth=2;g.beginPath();g.arc(hx,hy,R*.9,0,7);g.stroke();
    g.fillStyle="rgba(255,255,255,"+.9*a+")";for(let j=0;j<8;j++){const an=j*.785+c.ph,rr=R*(.45+.55*q);g.beginPath();g.arc(hx+Math.cos(an)*rr,hy+Math.sin(an)*rr,1.8,0,7);g.fill()}g.restore()}}
-  {const L=[["x"+abbr(c.m)+" Luck","#eaffea"],[clvName(c.m,c.v),"#ffffff"]];if(c.v>=0)L.push([vdn(c.v),vcol(c.v),V[c.v].t]);if(c.a&&CAT[c.a]){if(c.a==="d"){const rs=rndState();L.push([rs.txt,rs.col,{f:rs.col,s:"#000000",sw:2.5}])}else L.push([CAT[c.a].n,CAT[c.a].tc,CAT[c.a].T])}// luck + name keep one fixed colour (not by rarity); only the variant line takes the variant's own colours and font
+  {const L=[["x"+abbr(c.m)+" Luck","#eaffea"],[clvName(c.m,c.v,c.pk),"#ffffff"]];if(c.v>=0)L.push([vdn(c.v),vcol(c.v),V[c.v].t]);if(c.a&&CAT[c.a]){if(c.a==="d"){const rs=rndState();L.push([rs.txt,rs.col,{f:rs.col,s:"#000000",sw:2.5}])}else L.push([CAT[c.a].n,CAT[c.a].tc,CAT[c.a].T])}// luck + name keep one fixed colour (not by rarity); only the variant line takes the variant's own colours and font
    g.save();g.globalAlpha=al;g.font="800 13px system-ui";g.textAlign="center";g.textBaseline="middle";g.lineJoin="round";g.lineWidth=3.5;g.strokeStyle="rgba(0,0,0,.85)";
    L.forEach((q,j)=>{const ty=y-7.6*s-9-j*15,T=q[2];if(!T||typeof T!=="object"||!T.f){g.strokeText(q[0],hx,ty);g.fillStyle=q[1];g.fillText(q[0],hx,ty);return}
     g.save();g.font=(T.it?"italic ":"")+"800 14px "+(T.ff||"system-ui,sans-serif");const w=Math.max(10,g.measureText(q[0]).width),H=8,pk=(a,v)=>{if(!Array.isArray(a))return a||"#fff";if(a.length===1)return a[0];const G=v?g.createLinearGradient(0,ty-H,0,ty+H):g.createLinearGradient(hx-w/2,0,hx+w/2,0);a.forEach((cc,k)=>{try{G.addColorStop(k/(a.length-1),cc)}catch(_){}});return G};
@@ -11129,7 +11133,7 @@ let sprN=0;setInterval(()=>{if(typeof P==="undefined")return;sprN++;const now=pe
 // ===== LUCKY SPROUTS SURVIVE LEAVING THE GAME: they are saved (times converted to the real clock) and restored on return. A started sprout keeps running while you are away (its luck and variant catch up by themselves, and it ends at its normal time); a sprout nobody started yet is still there. Global and admin sprouts are not saved (the global one comes back by its own clock) =====
 {const KEY="rngSprouts",TF=["born","t0","end","tk","tl","fl","lu"],
  saveSpr=()=>{if(window._noSave)return;try{const off=Date.now()/1000-performance.now()/1000,a=SPR.filter(q=>!q.gl&&!q.adm&&!q.pre).map(q=>{const o=Object.assign({},q);TF.forEach(k=>{if(typeof o[k]==="number"&&o[k]>0)o[k]+=off});return o});localStorage.setItem(KEY,JSON.stringify(a))}catch(_){}},
- loadSpr=()=>{try{const a=[];try{localStorage.removeItem(KEY)}catch(_){}if(!Array.isArray(a))return;const off=performance.now()/1000-Date.now()/1000,pn0=performance.now()/1000;a.forEach(o=>{if(!o||typeof o.x!=="number"||!isFinite(o.x))return;TF.forEach(k=>{if(typeof o[k]==="number"&&o[k]>0)o[k]+=off});if(o.on&&!(o.end>pn0))return;if(SPR.some(q=>!q.adm&&!q.gl))return;SPR.push(o)})}catch(_){}};
+ loadSpr=()=>{try{const a=JSON.parse(localStorage.getItem(KEY)||"[]");if(!Array.isArray(a))return;const off=performance.now()/1000-Date.now()/1000,pn0=performance.now()/1000;a.forEach(o=>{if(!o||typeof o.x!=="number"||!isFinite(o.x))return;TF.forEach(k=>{if(typeof o[k]==="number"&&o[k]>0)o[k]+=off});if(o.on&&!(o.end>pn0))return;if(SPR.some(q=>!q.adm&&!q.gl))return;SPR.push(o)})}catch(_){}};
  loadSpr();setInterval(saveSpr,2000);addEventListener("pagehide",saveSpr);document.addEventListener("visibilitychange",()=>{if(document.hidden)saveSpr()})}
 // ===== GLOBAL SPROUT: every 2 hours starting at 0:45 (0:45, 2:45, 4:45 ... 22:45, Italian time = Europe/Rome, so it is the same moment for every player) a global sprout starts NEAR THE START of the map and lasts 5 minutes. From 10 minutes before it is already standing there (not started yet, rolls do not start it) with the text "STARTING IN m:ss", plus a banner with the same countdown. When the time comes it starts already started, and its luck and variant are driven by a random generator seeded with the start time, so every player sees the same luck, the same variant and the same upgrades at the same moment. To use UTC instead of Italian time make gsOff return 0. =====
 const GS_SHIFT=2700,GS_EVERY=7200,GS_DUR=300,GS_PRE=600,GS_X=880;
@@ -11471,7 +11475,7 @@ const clvOk=c=>c&&c.m>0&&(c.v<0||V[c.v]),clvCmp=(x,y)=>{const na=x.v>=0&&V[x.v].
 const clvSorted=()=>{if(CSR&&CSA===E.cl){if(CSN===E.cl.length)return CSR;if(E.cl.length>CSN&&E.cl.length-CSN<=60){const add=E.cl.slice(CSN).filter(clvOk);for(const c of add){let lo=0,hi=CSR.length;while(lo<hi){const mid=(lo+hi)>>1;if(clvCmp(CSR[mid],c)<=0)lo=mid+1;else hi=mid}CSR.splice(lo,0,c)}CSN=E.cl.length;return CSR}}
  const r=E.cl.filter(clvOk).map(c=>[c,clvRv(c)]).sort((a,b)=>{const na=a[0].v>=0&&V[a[0].v].m<0?V[a[0].v].m:0,nb=b[0].v>=0&&V[b[0].v].m<0?V[b[0].v].m:0;return(na<0)-(nb<0)||nb-na||b[1]-a[1]||b[0].m-a[0].m}).map(x=>x[0]);CSA=E.cl;CSN=E.cl.length;CSR=r;return r};
 // CLOVER SEARCH: every word typed must appear in the clover's text (variant, attribute, tier name, rarity, luck), e.g. "void" shows the Void clovers, "mega true" the Mega True ones
-const clvHay=c=>{const vv=c.v>=0&&V[c.v]?V[c.v].n+" "+vdn(c.v):"",at=c.a&&CAT[c.a]?CAT[c.a].n:"",rr=c.v>=0&&V[c.v]&&V[c.v].m<0?18:rar(clvRv(c));return(vv+" "+at+" "+(typeof clvName==="function"?clvName(c.m,c.v):"Lucky Clover")+" "+(RN[rr]||"")+" x"+c.m+" "+abbr(c.m)).toLowerCase()};
+const clvHay=c=>{const vv=c.v>=0&&V[c.v]?V[c.v].n+" "+vdn(c.v):"",at=c.a&&CAT[c.a]?CAT[c.a].n:"",rr=c.v>=0&&V[c.v]&&V[c.v].m<0?18:rar(clvRv(c));return(vv+" "+at+" "+(typeof clvName==="function"?clvName(c.m,c.v,c.pk):"Lucky Clover")+" "+(RN[rr]||"")+" x"+c.m+" "+abbr(c.m)).toLowerCase()};
 let CQC={k:"",s:null,r:null};
 const clvShown=()=>{const r=clvSorted();let o=CFA===""?r:CFA==="-"?r.filter(c=>!c.a):r.filter(c=>c.a===CFA);const ts=CQ.toLowerCase().split(/\s+/).filter(Boolean);if(ts.length){const k=ts.join(" ")+"|"+CFA+"|"+r.length+"|"+E.cl.length;if(CQC.k===k&&CQC.s===r)return CQC.r;o=o.filter(c=>{const h=clvHay(c);return ts.every(t=>h.includes(t))});CQC={k,s:r,r:o}}return o};/* attribute filter of the clover inventory: "" = all, "-" = no attribute, else the attribute key; plus the text search */
 // the search box lives outside the list (so it keeps the keyboard while the list is redrawn, e.g. when clovers are picked up)
@@ -11480,7 +11484,7 @@ let IQ="",IQW=null;const itSearchUi=show=>{const l=pn.querySelector("#enl");if(!
 let EQ="",EQW=null;const enSearchUi=show=>{const l=pn.querySelector("#enl");if(!l)return;if(!EQW){EQW=document.createElement("input");EQW.type="search";EQW.id="enq";EQW.placeholder="Search...";EQW.autocomplete="off";EQW.spellcheck=false;EQW.style.cssText="display:none;width:100%;box-sizing:border-box;margin-top:8px;padding:9px 12px;border-radius:10px;border:2px solid #444;background:#1c1c22;color:#fff;font:600 14px system-ui";let tq=0;["keydown","keyup"].forEach(ev=>EQW.addEventListener(ev,e=>e.stopPropagation()));EQW.addEventListener("input",()=>{clearTimeout(tq);tq=setTimeout(()=>{EQ=EQW.value;EBSEL.clear();ebT=0;render()},150)});l.parentNode.insertBefore(EQW,l)}EQW.style.display=show?"block":"none"};/* enchant search box (outside the list so it keeps the keyboard while the list is redrawn) */
 let CQW=null;const clvSearchUi=show=>{const l=pn.querySelector("#enl");if(!l)return;if(!CQW){CQW=document.createElement("input");CQW.type="search";CQW.id="clvq";CQW.placeholder="Search...";CQW.autocomplete="off";CQW.spellcheck=false;CQW.style.cssText="display:none;width:100%;box-sizing:border-box;margin-top:8px;padding:9px 12px;border-radius:10px;border:2px solid #444;background:#1c1c22;color:#fff;font:600 14px system-ui";let tq=0;CQW.addEventListener("input",()=>{clearTimeout(tq);tq=setTimeout(()=>{CQ=CQW.value;CLVPG=48;CBSEL.clear();cbT=0;render()},150)});l.parentNode.insertBefore(CQW,l)}CQW.style.display=show?"block":"none"};/* attribute filter of the clover inventory: "" = all, "-" = no attribute, else the attribute key */
 // use several clovers at once: the first becomes the active one (if none is active), the others go to the queue, in the given order
-function clvUseMany(list){if(!list.length)return;const ids=new Set(list.map(c=>c.id));E.cl=E.cl.filter(z=>!ids.has(z.id));if(!Array.isArray(E.cq))E.cq=[];let q=0;list.forEach(c=>{const o={m:c.m,v:c.v,a:c.a,e:c.e,adm:c.adm};if(!CLV){E.act=o;CLV=o}else{E.cq.push(o);q++}});try{toast(list.length+" clover"+(list.length>1?"s":"")+" ready"+(q?" ("+q+" queued)":""))}catch(_){}}
+function clvUseMany(list){if(!list.length)return;const ids=new Set(list.map(c=>c.id));E.cl=E.cl.filter(z=>!ids.has(z.id));if(!Array.isArray(E.cq))E.cq=[];let q=0;list.forEach(c=>{const o={m:c.m,v:c.v,a:c.a,e:c.e,adm:c.adm,pk:c.pk};if(!CLV){E.act=o;CLV=o}else{E.cq.push(o);q++}});try{toast(list.length+" clover"+(list.length>1?"s":"")+" ready"+(q?" ("+q+" queued)":""))}catch(_){}}
 /* BULK DELETE of clovers: pick variant + attribute + luck limit, every clover that matches is deleted at once */
 function clvBulkPanel(l){
  const p=document.createElement("div");p.style.cssText="margin-top:8px;padding:10px;border-radius:10px;border:2px solid #a11726;background:#2a0f14;font:700 12px system-ui;color:#fff;display:flex;flex-direction:column;gap:8px";
@@ -11577,11 +11581,11 @@ pn.addEventListener("click",ev=>{const a=ev.target.dataset&&ev.target.dataset.a;
  else if(a==="cb5"||a==="cb10"){clvUseMany(clvShown().filter(c=>c.a!=="x").slice(0,a==="cb5"?5:10))}
  else if(a==="mi"||a==="mb"){try{localStorage.setItem("rngClvUse",a[1])}catch(_){}}
  else if(a==="cm"){CLVPG+=48;render();return}
- else if(a==="k"){if(E.act){E.cl.push({id:E.cid++,m:E.act.m,v:E.act.v,a:E.act.a,e:E.act.e,adm:E.act.adm});E.act=null;CLV=null;if(E.cq&&E.cq.length){E.act=E.cq.shift();CLV=E.act}}}
- else if(a.slice(0,2)==="qr"){const i=+a.slice(2),c=E.cq&&E.cq[i];if(c){E.cq.splice(i,1);E.cl.push({id:E.cid++,m:c.m,v:c.v,a:c.a,e:c.e,adm:c.adm})}}
+ else if(a==="k"){if(E.act){E.cl.push({id:E.cid++,m:E.act.m,v:E.act.v,a:E.act.a,e:E.act.e,adm:E.act.adm,pk:E.act.pk});E.act=null;CLV=null;if(E.cq&&E.cq.length){E.act=E.cq.shift();CLV=E.act}}}
+ else if(a.slice(0,2)==="qr"){const i=+a.slice(2),c=E.cq&&E.cq[i];if(c){E.cq.splice(i,1);E.cl.push({id:E.cid++,m:c.m,v:c.v,a:c.a,e:c.e,adm:c.adm,pk:c.pk})}}
  else if(a.slice(0,2)==="p:"){potUse(a.slice(2))}
  else if(a==="hc"){if(Date.now()-(E.hc||0)>=HCMS){E.hc=Date.now();const m=Math.random()<1/500?1:50+Math.floor(Math.random()*151);{const a=clvAttr();E.cl.push({id:E.cid++,m,v:hcVar(),a});toast("+1 clover x"+m+" Fortunate"+(a&&CAT[a]?" ["+CAT[a].n+"]":""))}}}
- else if(a[0]==="u"){const c=E.cl.find(z=>z.id===+a.slice(1));if(c){E.cl=E.cl.filter(z=>z!==c);const o={m:c.m,v:c.v,a:c.a,e:c.e,adm:c.adm};if(CLV){if(!Array.isArray(E.cq))E.cq=[];E.cq.push(o);toast("Clover queued (#"+E.cq.length+")")}else{E.act=o;CLV=E.act}}}
+ else if(a[0]==="u"){const c=E.cl.find(z=>z.id===+a.slice(1));if(c){E.cl=E.cl.filter(z=>z!==c);const o={m:c.m,v:c.v,a:c.a,e:c.e,adm:c.adm,pk:c.pk};if(CLV){if(!Array.isArray(E.cq))E.cq=[];E.cq.push(o);toast("Clover queued (#"+E.cq.length+")")}else{E.act=o;CLV=E.act}}}
  else if(a[0]==="d"){const id=+a.slice(1);if(cdel===id){dtDel(E.cl.filter(z=>z.id===id));E.cl=E.cl.filter(z=>z.id!==id);cdel=0}else{cdel=id;setTimeout(()=>{if(cdel===id){cdel=0;render()}},2500)}}
  else if(a[0]==="e"){const id=+a.slice(1);if(E.eq.includes(id))E.eq=E.eq.filter(q=>q!==id);else if(E.eq.length<2)E.eq.push(id)}
 
