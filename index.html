@@ -2064,7 +2064,7 @@ function syncHC(){const on=!!$("hcm").checked;window.HC=on;let st=null;try{st=JS
  else{if(HCA&&st)HCIDS.forEach(id=>{const e=$(id);if(e&&st[id]!=null)e.value=st[id]});HCIDS.forEach(id=>{const e=$(id);if(e)e.disabled=false});try{localStorage.removeItem("rngHcStash")}catch(_){}}/* HARDCORE: luck, secret luck, variant luck, enchant luck, bulk and roll speed are all forced to x1 (the old values are put back when the mode is turned off) */
  HCA=on;syncAD();HCIDS.forEach(id=>{const e=$(id);if(e)e.dispatchEvent(new Event("input",{bubbles:true}))});
  try{syncLuck()}catch(_){}try{window.enRecalc&&window.enRecalc()}catch(_){}try{window.syncHudStats&&window.syncHudStats()}catch(_){}document.body.classList.toggle("hc",on)}
-try{$("hcm").addEventListener("change",()=>{syncHC();try{saveSet()}catch(_){}try{upd()}catch(_){}try{saveWholeGame()}catch(_){}});
+try{$("hcm").addEventListener("change",()=>{if(window._afkHcLock){$("hcm").checked=!!window.HC;return}syncHC();try{saveSet()}catch(_){}try{upd()}catch(_){}try{saveWholeGame()}catch(_){}});
 }catch(__e){console.error("[init-guard]",__e)}
 
 const syncAE=()=>{const n=parseRng($("aev").value);$("aev").classList.toggle("bad",isNaN(n));if(!isNaN(n))AE.min=n;AE.on=$("aeon").checked};
@@ -11735,7 +11735,8 @@ const SK="fe_afk_since";/* FIX: the moment you left is kept until the AFK rolls 
 const grab=()=>{try{const now=Date.now(),l=+localStorage.getItem(KEY)||0;let s=+localStorage.getItem(SK)||0;if(l&&now-l>=MIN_MS)s=s?Math.min(s,l):l;if(s&&s<=now){localStorage.setItem(SK,String(s));if(now-s>=MIN_MS)pend=Math.max(pend,now-s)}}catch(_){}};
 const afkDone=()=>{try{localStorage.removeItem(SK)}catch(_){}};
 const ER=np=>window.enRecalc(np);/* stats calculator (waits for the game to be ready, see check) */
-const afkFix=()=>{window._afkBulk=false;window._afkAsk=false;try{if(typeof window.enRecalc==="function")window.enRecalc()}catch(_){}try{window.syncHudStats&&window.syncHudStats()}catch(_){}};/* FIX: after any AFK error the stats are recalculated, so they can never stay wrong */
+const lockHC=on=>{window._afkHcLock=on;const e=$("hcm");if(e){e.disabled=on;e.title=on?"Locked while AFK rolls are being calculated":""}};/* FIX: Hardcore cannot be switched while AFK rolls are pending, or the remaining rolls would change mode */
+const afkFix=()=>{lockHC(false);window._afkBulk=false;window._afkAsk=false;try{if(typeof window.enRecalc==="function")window.enRecalc()}catch(_){}try{window.syncHudStats&&window.syncHudStats()}catch(_){}};/* FIX: after any AFK error the stats are recalculated, so they can never stay wrong */
 const stamp=()=>{if(window._afkAsk||window._noSave)return;/* keep the away time while the Fast/Slow choice is open */try{localStorage.setItem(KEY,String(Date.now()))}catch(_){}};
 const dur=ms=>{const s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?h+"h "+m+"m":m?m+"m "+(s%60)+"s":s+"s"};
 const afkName=o=>D[o.k]+(o.v>=0&&V[o.v]?" ("+V[o.v].n+")":"");
@@ -11777,7 +11778,7 @@ function catchUp(ms0,go){
  if(!go&&window._afkAsk)return;// choice already on screen
  if(!go){const b0=ER(true),m0=Math.min(ms0,MAX_H*3600e3),n0=Math.max(1,Math.min(BKMAX,Math.max(1,parseInt($("bk").value)||1)+(b0.bk||0))),s0=b0.sp*(b0.skip?2:1)*Math.max(.05,Math.min(100,parseFloat(String($("rs").value).replace(",","."))||1)),t0=Math.min(hcOn()?Math.floor(m0/HC_MS):Math.floor(m0/(4000/s0))*n0,MAXN);
   if(t0<1){afkDone();stamp();return}
-  pend=0;window._afkAsk=true;const run=slow=>{window._afkAsk=false;AFKSLOW=slow;md.style.display="none";const tryGo=()=>{if(running||busy){setTimeout(tryGo,1000);return}try{catchUp(ms0,1)}catch(e){afkFix();running=false;busy=false;try{$("rb").disabled=false}catch(_){}pr.style.display="none";console.error("AFK",e);try{toast("AFK error: "+(e&&e.message||e))}catch(_){}}};tryGo()};
+  pend=0;window._afkAsk=true;lockHC(true);const run=slow=>{window._afkAsk=false;AFKSLOW=slow;md.style.display="none";const tryGo=()=>{if(running||busy){setTimeout(tryGo,1000);return}try{catchUp(ms0,1)}catch(e){afkFix();running=false;busy=false;try{$("rb").disabled=false}catch(_){}pr.style.display="none";console.error("AFK",e);try{toast("AFK error: "+(e&&e.message||e))}catch(_){}}};tryGo()};
   md.innerHTML='<div class="bx"><h3>Welcome back!</h3><p class="s">Away for '+dur(ms0)+' · '+fmt(t0)+' AFK rolls to calculate.</p><p>How do you want to get them?</p><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><button type="button" data-afk="f">⚡ Fast</button><button type="button" data-afk="s">🐢 Slow (10x slower, smoother)</button></div><p class="s" style="margin-top:8px">Slow keeps the game playable while the rolls are calculated. Pick it if the game freezes or crashes on Fast.</p></div>';
   md.style.display="flex";md.querySelectorAll("[data-afk]").forEach(b=>b.onclick=e=>{e.stopPropagation();run(b.dataset.afk==="s")});return}
  const base=ER(true),ms=Math.min(ms0,MAX_H*3600e3);
@@ -11786,7 +11787,7 @@ function catchUp(ms0,go){
  const cycles=Math.floor(ms/(hard?HC_MS:4000/spd)),want=cycles*n,total=Math.min(want,MAXN);
  if(total<1){afkDone();stamp();return}
  try{if(typeof syncAD==="function")syncAD()}catch(_){}/* the auto-delete thresholds are re-read from the settings boxes right before the AFK rolls are decided */
- running=true;busy=true;$("rb").disabled=true;window._afkBulk=true;window._afkAchBf=null;
+ running=true;lockHC(true);busy=true;$("rb").disabled=true;window._afkBulk=true;window._afkAchBf=null;
  const ADM=!window.ADMCOUNT&&!!(ADFIX||LK>1||SLK>1||VLK>1),saved=Object.assign({},EN);Object.assign(EN,base);const dm=!!EN.dm;
  const R={ms:ms0,capped:ms0>ms,total,n,spd,hard,kept:[],del:0,dropped:0,ench:0,best:null,keptAll:0,cappedN:want>MAXN};
  let i=0;pr.style.display="block";
@@ -11836,9 +11837,9 @@ function catchUp(ms0,go){
    ()=>{Object.assign(EN,saved);try{window.enRecalc()}catch(_){}try{window.achFlush&&window.achFlush()}catch(_){}try{if(R.ember&&window.emberBuff)window.emberBuff(R.ember)}catch(_){}},
    ()=>{try{updSoon();updLite()}catch(_){}},
    ()=>{try{saveWholeGame()}catch(_){}afkDone()},
-   ()=>{pr.style.display="none";running=false;busy=false;$("rb").disabled=false;stamp();report(R)}];
+   ()=>{pr.style.display="none";running=false;lockHC(false);busy=false;$("rb").disabled=false;stamp();report(R)}];
   pr.textContent="⏳ Saving…";
-  const go=n=>{try{steps[n]()}catch(e){console.error(e);if(n===steps.length-1){running=false;busy=false;try{$("rb").disabled=false}catch(_){}}}if(n+1<steps.length)setTimeout(()=>go(n+1),T)};
+  const go=n=>{try{steps[n]()}catch(e){console.error(e);if(n===steps.length-1){running=false;lockHC(false);busy=false;try{$("rb").disabled=false}catch(_){}}}if(n+1<steps.length)setTimeout(()=>go(n+1),T)};
   go(0)};
  const step=()=>{try{const te=performance.now()+(AFKSLOW?6:35);while(i<total&&!R.pendShow&&performance.now()<te){for(let c=0;c<40&&i<total&&!R.pendShow;c++,i++)one()}
   if(R.pendShow){const it=R.pendShow;showAnim(it,()=>{R.pendShow=null;i=Math.min(total,i+n-1);neCB.splice(0,n-1);nx=null;prevK=null;prevC=null;setTimeout(step,AFKSLOW?64:6)});return}
