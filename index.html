@@ -10063,6 +10063,7 @@ function mpMsg(m){
   case"trade":if(r&&window.trMsg)window.trMsg(m,r);break;
   case"gift":if(m.to!=null&&m.to!==MP.id)break;if(window.giftOffer)window.giftOffer(m,r);break;
   case"serials":snGot(m.items);break;
+  case"adminnonce":case"adminauth":if(window.admOnMsg)window.admOnMsg(m);break;
   case"snset":if(m.ok)toast("Counter updated: the next one will be #"+(m.n+1));else{try{localStorage.removeItem("rngSnKey")}catch(_){}toast("Wrong password: the counter was not changed")}break;
   case"err":mpStatus(m.m||"Server error");MP.want=false;mpSave();break;
  }
@@ -10370,12 +10371,26 @@ const lock=()=>{until=0;was=false;adm.classList.remove("show");commit()};
 
 // ---- gate ----
 const gi=gate.querySelector("input"),gm=gate.querySelector("#adgm");let busyG=false;
-const openGate=()=>{gi.value="";gm.textContent="";gate.classList.add("show");setTimeout(()=>gi.focus(),50)};
+/* ---- step 1: SERVER PASSWORD. It is never in this file: the Worker (env ADMIN_KEY) checks it. A one-time nonce is used, so the password itself never travels and an old Worker that just relays messages can leak nothing ---- */
+let srv=0,stage=0;const admP={};
+window.admOnMsg=m=>{const f=admP[m.t];if(f){delete admP[m.t];f(m)}};
+const admAsk=(msg,t)=>new Promise(res=>{const to=setTimeout(()=>{delete admP[t];res(null)},8000);admP[t]=m=>{clearTimeout(to);res(m)};try{MP.ws.send(JSON.stringify(msg))}catch(e){clearTimeout(to);delete admP[t];res(null)}});
+const sha256hex=async t=>[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t)))].map(x=>x.toString(16).padStart(2,"0")).join("");
+const setStage=n=>{stage=n;gi.value="";gi.placeholder=n===0?"Server password":"Code";gi.setAttribute("inputmode",n===0?"text":"numeric");gi.maxLength=n===0?64:32;gm.textContent=n===0?"Step 1/2: server password":"Step 2/2: code"};
+const srvStep=async()=>{const pw=gi.value;gi.value="";if(!pw){gm.textContent="Enter the server password";return}
+ if(typeof MP==="undefined"||!MP.ws||MP.ws.readyState!==1){gm.textContent="Not connected to the server. Join multiplayer first.";return}
+ if(!(window.crypto&&crypto.subtle)){gm.textContent="A secure (https) connection is needed";return}
+ busyG=true;gm.textContent="Checking with the server…";
+ try{const a=await admAsk({t:"adminhello"},"adminnonce");if(!a||!a.n){gm.textContent="The server did not answer (is the Worker updated?)";busyG=false;return}
+  const r=await admAsk({t:"adminauth",h:await sha256hex(a.n+":"+pw)},"adminauth");
+  if(r&&r.ok){srv=Date.now()+300000;setStage(1)}else gm.textContent=r&&r.locked?"Too many wrong passwords. Try again later.":r?"Wrong server password":"The server did not answer"}catch(e){gm.textContent="Server error"}
+ busyG=false};
+const openGate=()=>{gi.value="";gate.classList.add("show");setStage(Date.now()<srv?1:0);setTimeout(()=>gi.focus(),50)};
 const wait=s=>{const t=getT(),left=Math.ceil((t.until-Date.now())/1000);return left>0?left:0};
-const tryCode=async()=>{if(busyG)return;const left=wait();if(left>0){gm.textContent="Too many attempts. Try again in "+(left>=60?Math.ceil(left/60)+" min":left+" s");return}
+const tryCode=async()=>{if(busyG)return;if(stage===0)return srvStep();const left=wait();if(left>0){gm.textContent="Too many attempts. Try again in "+(left>=60?Math.ceil(left/60)+" min":left+" s");return}
  const code=gi.value;gi.value="";if(!code){gm.textContent="Enter the code";return}
  busyG=true;gm.textContent="Checking…";let ok=false;try{ok=same(await derive(code),HASH)}catch(e){ok=false}busyG=false;
- if(ok){setT({n:0,until:0});gate.classList.remove("show");gm.textContent="";touch();was=true;adm.classList.add("show")}
+ if(ok){srv=0;setT({n:0,until:0});gate.classList.remove("show");gm.textContent="";touch();was=true;adm.classList.add("show")}
  else{const t=getT(),n=t.n+1,d=n>=3?Math.min(3600,30*Math.pow(2,n-3)):0;setT({n,until:d?Date.now()+d*1000:0});gm.textContent=d?"Wrong code. Locked for "+(d>=60?Math.ceil(d/60)+" min":d+" s"):"Wrong code"}};
 gate.querySelector(".adgo").onclick=tryCode;gate.querySelector(".adgc").onclick=()=>{gi.value="";gate.classList.remove("show")};
 gi.addEventListener("keydown",e=>{if(e.key==="Enter")tryCode();if(e.key==="Escape"){gi.value="";gate.classList.remove("show")}});
@@ -11759,17 +11774,17 @@ function catchUp(ms0,go){
   const c0=neCB.length?neCB.shift():nextRoll();if(c0.skip){rolls++;return}const{k,b,v}=c0,vm=v>=0&&V[v]?V[v].m:1,hm=window.HC?250:1,r=rp(nm(b,vm)*hm),sec=SEC[k-A.length];
   const score=sec?Math.min(nm(sec.srng,vm)*hm,1.7e308):r,mv=k>=A.length?score:r,o={r,k,v,b,score,at:Math.round((Date.now()-R.ms+R.ms*i/total)*1000)/1000,...(hm>1?{hc:1}:{})};
   if(!ADM&&!R.pendShow&&(R.shown||0)<5&&(sec?score/hm>=1e12:b>=1e12)){R.pendShow={b,k,v};R.shown=(R.shown||0)+1;return}/* 1T+ secret: pause and show its roll (max 5 per trip); the live roll counts and handles it */
-  rolls++;if(!ADM)try{window.dcRoll(o,1)}catch(_){}try{window.xmasRoll&&window.xmasRoll(o,ADM)}catch(_){}if(v>=0&&V[v]&&V[v].n==="Ember")R.ember=(R.ember||0)+1;/* Ember variant rolled: +2 min (stackable) of +150% Secret Luck and +50% Roll Speed */if(!ADM)try{window.achAdd(b,v>=0&&V[v]?V[v].m:0,sec?sec.srng:0)}catch(_){}
+  rolls++;try{window.xmasRoll&&window.xmasRoll(o,ADM)}catch(_){}if(v>=0&&V[v]&&V[v].n==="Ember")R.ember=(R.ember||0)+1;/* Ember variant rolled: +2 min (stackable) of +150% Secret Luck and +50% Roll Speed */if(!ADM)try{window.achAdd(b,v>=0&&V[v]?V[v].m:0,sec?sec.srng:0)}catch(_){}
   if(!ADM){if(hm>1){const hR=r/250,hS=score/250;if(!sec&&hR>topHR)topHR=hR;if(sec&&hS>topHS)topHS=hS}else{if(!sec&&r>topR)topR=r;if(sec&&score>topS)topS=score}}
   if(!R.best||score>R.best.score)R.best=o;
   if(mv>=1e6){let d=[];try{d=window.enPeek()}catch(_){}if(d&&d.length){if(AD.e>0&&!d.forced&&window.enOddsD(d)<AD.e){d.del=true;try{window.enMark(d)}catch(_){}}if(!ADM)try{window.achEn(window.enOddsD(d))}catch(_){}if(!d.del){try{window.enGiveAll(d);R.ench++}catch(_){}}}}
-  const av=dm&&sec&&score/hm>=1e12||window.exactHit&&window.exactHit(k,r/hm)?"a":window.advRule?window.advRule(k,o.v):null;if(av?av==="a":mv/hm>=AE.min&&!(k>=A.length?(AD.s>0&&mv/hm<AD.s):(AD.n>0&&mv/hm<AD.n))){if(ADM)o.adm=1;R.kept.push(o);if(R.kept.length>KEEPMAX*4){R.kept.sort((a,c)=>c.score-a.score);R.dropped+=R.kept.length-KEEPMAX;R.kept.length=KEEPMAX}}
-  else{R.del++;if(!ADM)try{idxAdd(o)}catch(_){}/* deleted AFK rolls still count as found in the Index */if(mv>=1e8)try{window.declAdd(o,mv,ADM)}catch(_){}}};
+  const av=dm&&sec&&score/hm>=1e12||window.exactHit&&window.exactHit(k,r/hm)?"a":window.advRule?window.advRule(k,o.v):null;if(av?av==="a":mv/hm>=AE.min&&!(k>=A.length?(AD.s>0&&mv/hm<AD.s):(AD.n>0&&mv/hm<AD.n))){if(ADM)o.adm=1;R.kept.push(o);if(!ADM)try{window.dcRoll(o,1,o)}catch(_){}/* webhook: waits for the serial, which the aura gets when it is claimed */if(R.kept.length>KEEPMAX*4){R.kept.sort((a,c)=>c.score-a.score);R.dropped+=R.kept.length-KEEPMAX;R.kept.length=KEEPMAX}}
+  else{R.del++;if(!ADM)try{window.dcRoll(o,1)}catch(_){}/* deleted: no serial, posted at once */if(!ADM)try{idxAdd(o)}catch(_){}/* deleted AFK rolls still count as found in the Index */if(mv>=1e8)try{window.declAdd(o,mv,ADM)}catch(_){}}};
  const one=()=>{try{if(neOn&&i%n===0){neCB.length=0;nePre()}one0()}catch(e){R.err=(R.err||0)+1;if(!R.errMsg){R.errMsg=String(e&&e.message||e);console.error("AFK roll error",e)}}};/* FIX: an error in ONE roll is counted and skipped, it no longer stops all the other rolls */
  const finish=()=>{
   try{const n0=R.kept.length;R.kept=R.kept.filter(o=>{try{return window.wouldAccept(o)}catch(_){return true}});const gone=n0-R.kept.length;if(gone>0){R.del+=gone;R.kept.length||0}}catch(e){console.error(e)}/* last safety net: an aura that your auto delete (exact RNG / Advanced rules / RNG and SRNG limits) would delete is NEVER added to the inventory */
   try{R.kept.sort((a,c)=>c.score-a.score);R.keptAll=R.kept.length+R.dropped;if(R.kept.length>KEEPMAX){R.dropped+=R.kept.length-KEEPMAX;R.kept.length=KEEPMAX}R.keptAll=R.kept.length}catch(e){console.error(e)}
-  let j=0;const claim=()=>{try{const L=R.byTime||(R.byTime=[...R.kept].sort((a,c)=>a.at-c.at)),top=Math.min(L.length,j+(AFKSLOW?60:120));for(;j<top;j++){try{snRoll(L[j],ADM)}catch(_){}inv.push(L[j])}pr.textContent="⏳ Claiming auras… "+Math.floor(j/Math.max(1,L.length)*100)+"%";if(j<L.length){setTimeout(claim,AFKSLOW?320:16);return}}catch(e){console.error(e);j=R.kept.length}finish2()};claim()};
+  let j=0;const claim=()=>{try{const L=R.byTime||(R.byTime=[...R.kept].sort((a,c)=>a.at-c.at)),top=Math.min(L.length,j+(AFKSLOW?60:120));for(;j<top;j++){try{snRoll(L[j],ADM)}catch(_){}inv.push(L[j])}pr.textContent="⏳ Claiming auras… "+Math.floor(j/Math.max(1,L.length)*100)+"%";if(j<L.length){setTimeout(claim,AFKSLOW?320:16);return}try{window.dcFlushLost&&window.dcFlushLost()}catch(_){}}catch(e){console.error(e);j=R.kept.length}finish2()};claim()};
  const finish2=()=>{
   const T=AFKSLOW?120:30,steps=[
    ()=>{inv.sort((a,c)=>c.score-a.score);if(R.kept.length&&(!eq||(AE.on&&R.kept[0].score>eq.score)))eq=R.kept[0]},
@@ -11967,7 +11982,7 @@ const isWhat=o=>o.v>=0&&!!V[o.v]&&V[o.v].m<0;/* ?What? rarity = negative variant
 const emb=(o,afk)=>{const sec=o.k>=A.length,sc=sec?SEC[o.k-A.length]:null,vn=o.v>=0&&V[o.v]?(V[o.v].d||V[o.v].n).replace(/[{}]/g,""):"",an=(sc&&sc.n&&!/^-?[\d,.]+/.test(sc.n)?sc.n:D[o.k]),val=sec?o.score:o.r,tv=val<0?(sec?sc.srng:(Number.isFinite(+o.b)?+o.b:A[o.k][1])):val,nm=(vn?vn+" ":"")+an;
  let d="**"+who()+"** just rolled **"+nm+"**"+(o.hc?" 🔴 **HARDCORE**":"")+" ("+full(o.hc?val/250:val)+(sec?" SRNG":" RNG")+")";
  try{d+="\n\n🎲 They have **"+Number(rolls).toLocaleString("en-US")+"** rolls"}catch(_){}
- try{if(o.sn>0){const n=o.sn;d+="\n\n"+(n<2?"⚫":n<10?"🟣":n<100?"🔵":n<1e3?"🔴":n<1e4?"🟠":n<1e5?"🟡":"🟢")+" Serial **#"+n.toLocaleString("en-US")+"**"}}catch(_){}
+ try{if(o.sn>0){const n=o.sn;d+="\n\nThis is the **"+((x)=>{const a=x%100,b=x%10,suf=a>=11&&a<=13?"th":b===1?"st":b===2?"nd":b===3?"rd":"th";return x.toLocaleString("en-US")+suf})(n)+"** "+nm}}catch(_){}
  const cl=!afk&&window._dcCL;if(cl&&cl.m>0&&(cl.m!==1||cl.an)){const cv=cl.v>=0&&V[cl.v]?(V[cl.v].d||V[cl.v].n).replace(/[{}]/g,""):"",cn=(cl.an?cl.an+" ":"")+(cv?cv+" ":"")+(cl.m!==1?(cl.m>=1e6?idxN(cl.m):String(Math.round(cl.m*100)/100))+"x ":"")+"Clover";d+="\n\n🍀 This roll has been boosted with "+(/^[aeiou]/i.test(cn)?"an":"a")+" **"+cn+"**"}
  return{author:{name:who()},title:(isWhat(o)?"?What?":tierName(tv))+" "+(sec?"Secret":"Aura")+" Rolled",description:d,color:(isWhat(o)?0xa81c1c:tierColor(tv)||(sec?0xa855f7:0x3fb8ff)),timestamp:new Date().toISOString()}};
 const always=o=>{if(o.k<A.length)return false;const n=SEC[o.k-A.length].n;return String(C.a||"").split(",").some(x=>x.trim()!==""&&x.trim()===n)};
@@ -11993,7 +12008,10 @@ window.dcMissEn=(pset,pick,hi,NC,pre)=>{if(!pre||window.HC)return;const lo=pick[
  push(U10,{author:{name:who()},title:tierName(odds)+" Enchant Missed",description:"**"+who()+"** just **MISSED** an enchant :\n"+ds.map(x=>"**"+x[0]+"** - *1/"+plain(x[3])+"*").join("\n")+"\n\n**Value:** 1/"+plain(odds)+"\n\n📏 Missed by **"+n+"**",color:enColor(odds),timestamp:new Date().toISOString()})}};
 const DCW=new Map();/* found auras whose Discord message waits for their serial (sent when accepted + serial known, or when declined) */
 window.dcFlush=(ao,has)=>{const e=DCW.get(ao);if(!e)return;DCW.delete(ao);clearTimeout(e.t);const q=Object.assign({},e.o);if(has&&ao.sn>0)q.sn=ao.sn;window.dcRoll(q,e.afk)};
-window.dcRoll=(o,afk,ao)=>{if(!o)return;if(o.hc){try{hcSend(o)}catch(_){}return}if(ao&&!ao.adm&&!DCW.has(ao)){DCW.set(ao,{o,afk,t:setTimeout(()=>{try{window.dcFlush(ao,1)}catch(_){}},120000)});return}/* HARDCORE auras only go to the hardcore channel */const sec=o.k>=A.length,neg=o.v>=0&&!!V[o.v]&&V[o.v].m<0;/* NEGATIVE variants make the RNG / SRNG negative, so the BASE value of the aura decides: secret base 100M+ (normal auras 1B+) also goes to the normal channel, base 1T+ also to the 1T channel */if(sec){const th=num(C.s),bs=SEC[o.k-A.length].srng;if(always(o)||th>0&&o.score>=th||neg&&bs>=1e8)push(C.url,emb(o,afk));const th5=num(C.nn5);/* secrets at or above 1T SRNG also go to their own channel, same message */if(th5>0&&o.score>=th5||neg&&bs>=1e12)push(C.url5,emb(o,afk))}else{const th=num(C.nn2),bb=Number.isFinite(+o.b)?+o.b:A[o.k][1];/* normal auras: 10B RNG and above (new key so an older saved 1B limit does not stay) */if(th>0&&o.r>=th||neg&&bb>=1e9)push(C.url2,emb(o,afk));const th4=num(C.nn4);/* normal auras at or above 1T RNG also go to their own channel, same message */if(th4>0&&o.r>=th4||neg&&bb>=1e12)push(C.url4,emb(o,afk))}};
+const dcWould=o=>{const sec=o.k>=A.length,neg=o.v>=0&&!!V[o.v]&&V[o.v].m<0;if(sec){const th=num(C.s),bs=SEC[o.k-A.length].srng,th5=num(C.nn5);return!!(always(o)||th>0&&o.score>=th||neg&&bs>=1e8||th5>0&&o.score>=th5||neg&&bs>=1e12)}const th=num(C.nn2),bb=Number.isFinite(+o.b)?+o.b:A[o.k][1],th4=num(C.nn4);return!!(th>0&&o.r>=th||neg&&bb>=1e9||th4>0&&o.r>=th4||neg&&bb>=1e12)};/* would this aura be posted at all? (then it waits for its serial) */
+/* aura kept but never claimed (AFK trip: dropped / auto-deleted at the end): post it now, it has no serial */
+window.dcFlushLost=()=>{try{const S=new Set(inv);for(const ao of [...DCW.keys()])if(!S.has(ao))window.dcFlush(ao,0)}catch(_){}};
+window.dcRoll=(o,afk,ao)=>{if(!o)return;if(o.hc){try{hcSend(o)}catch(_){}return}if(ao&&!ao.adm&&!DCW.has(ao)){try{if(!dcWould(o))return}catch(_){}DCW.set(ao,{o,afk,t:setTimeout(()=>{try{window.dcFlush(ao,1)}catch(_){}},afk?900000:120000)});return}/* HARDCORE auras only go to the hardcore channel */const sec=o.k>=A.length,neg=o.v>=0&&!!V[o.v]&&V[o.v].m<0;/* NEGATIVE variants make the RNG / SRNG negative, so the BASE value of the aura decides: secret base 100M+ (normal auras 1B+) also goes to the normal channel, base 1T+ also to the 1T channel */if(sec){const th=num(C.s),bs=SEC[o.k-A.length].srng;if(always(o)||th>0&&o.score>=th||neg&&bs>=1e8)push(C.url,emb(o,afk));const th5=num(C.nn5);/* secrets at or above 1T SRNG also go to their own channel, same message */if(th5>0&&o.score>=th5||neg&&bs>=1e12)push(C.url5,emb(o,afk))}else{const th=num(C.nn2),bb=Number.isFinite(+o.b)?+o.b:A[o.k][1];/* normal auras: 10B RNG and above (new key so an older saved 1B limit does not stay) */if(th>0&&o.r>=th||neg&&bb>=1e9)push(C.url2,emb(o,afk));const th4=num(C.nn4);/* normal auras at or above 1T RNG also go to their own channel, same message */if(th4>0&&o.r>=th4||neg&&bb>=1e12)push(C.url4,emb(o,afk))}};
 {const bt=document.querySelector("#adm .addcs"),tx=document.querySelector("#adm .addct"),m=document.querySelector("#adm .addcm");if(bt)bt.onclick=async()=>{/* test messages can only be sent from the admin panel, and only while it is unlocked */const am=document.getElementById("adm");if(!(am&&am._on&&am._on()))return;const t=(tx.value||"").trim(),say=x=>{m.textContent=x};const L=[["secrets",C.url],["normal auras",C.url2],["enchants",C.url3],["normal auras 1T+",C.url4],["secrets 1T+",C.url5],["enchants 1M+",C.url6],["hardcore 1M+",U7]].filter(x=>OK(x[1]));if(!L.length){say("No valid webhook URL set.");return}say("Sending…");const res=[];for(const[n,u]of L){try{const ok=await post(u,[{title:"Test message",description:t||"The webhook works. Big rolls will appear here.",color:0x5865f2}]);res.push(n+": "+(ok?"sent":"refused by Discord (wrong or deleted webhook?)"))}catch(e){res.push(n+": could not reach Discord ("+(e&&e.message||e)+"). If the page is open inside a preview or app, open the downloaded file in Chrome/Safari instead; also check ad blockers.")}}say(res.join(" | "))}}
 })();
 </script>
