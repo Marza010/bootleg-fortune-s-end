@@ -11552,10 +11552,10 @@ function renderX(){ipLab();if(pn.style.display==="none")return;const h=pn.queryS
    window.ebDelB=mk(ebT&&n?"Sure? Delete "+n:"Delete ("+n+")",ebT&&n?"#ff2d2d":"#a11726",()=>{if(!EBSEL.size)return;
     if(!ebT){ebT=setTimeout(()=>{ebT=0;render()},3000);render();return}
     clearTimeout(ebT);ebT=0;const D=EBSEL;E.inv=E.inv.filter(z=>!D.has(z.id));E.eq=E.eq.filter(z=>!D.has(z.id));E.sel=E.sel.filter(z=>!D.has(z.id));EBSEL.clear();recalc();save();render()},!n);
-   mk("Merge Alpha","#6b7280",()=>{const src=[...EBSEL].map(i=>E.inv.find(z=>z.id===i)).filter(z=>z&&z.n==="Alpha"),tot=src.reduce((a,z)=>a+((z.s&&z.s.ac)||1),0);if(tot<2){try{toast("Select at least 2 Alpha enchants (max 45 in one)")}catch(_){}return}
+   mk("Merge Alpha","#6b7280",()=>{const src=[...EBSEL].map(i=>E.inv.find(z=>z.id===i)).filter(z=>z&&z.n==="Alpha"),tot=src.reduce((a,z)=>a+((z.s&&z.s.ac)||1),0),sk=EBSEL.size-src.length,skT=sk?" ("+sk+" skipped: only plain Alpha can be merged, not ones with other enchants inside)":"";if(tot<2){try{toast("Select at least 2 plain Alpha enchants (max 45 in one)"+skT)}catch(_){}return}
     const ids=new Set(src.map(z=>z.id));E.inv=E.inv.filter(z=>!ids.has(z.id));E.eq=E.eq.filter(z=>!ids.has(z));E.eq=E.eq.filter(z=>!ids.has(z));E.sel=E.sel.filter(z=>!ids.has(z));
     let left=tot;const out=[];while(left>0){const k=Math.min(45,left);left-=k;out.push(k);const B={lk:10,sl:3,vl:3,el:4,sp:2},st={};Object.keys(B).forEach(x=>st[x]=B[x]*k);st.ac=k;E.inv.push({id:E.id++,n:"Alpha",line:"Alpha",s:st,lock:0})}
-    EBSEL.clear();ebT=0;recalc();save();render();try{toast("Merged "+tot+" Alpha into "+out.map(k=>"Alpha x"+k).join(", "))}catch(_){}})}
+    EBSEL.clear();ebT=0;recalc();save();render();try{toast("Merged "+tot+" Alpha into "+out.map(k=>"Alpha x"+k).join(", ")+skT)}catch(_){}})}
   l.appendChild(tb)}
  const grid=document.createElement("div");grid.style.cssText="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px";
  const EL=enList();if(!EL.length){const em=document.createElement("div");em.textContent="No enchants match your search";em.style.cssText="text-align:center;opacity:.7;font:600 13px system-ui;margin-top:14px";l.appendChild(em);showDt();return}
