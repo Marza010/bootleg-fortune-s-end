@@ -7245,7 +7245,7 @@ function fxLayersR(tm,fr){
  g.save();g.lineJoin=g.lineCap="round";
  if(!fr){
   // two flat empty ovals with a white border UNDER the player, growing and shrinking on every beat (180 BPM): the lower one is a bit longer
-  for(const[oy,rx,lw]of[[-2,115,4],[26,150,5]]){g.save();g.globalCompositeOperation=LO();g.translate(x,gy+oy);g.scale(1,.24);const R=rx*(1+.22*pu*pu);g.strokeStyle=alpha(WH,.95);g.lineWidth=(lw*(1+.4*pu))/.24*.5;g.beginPath();g.arc(0,0,R,0,T);g.stroke();g.restore()}
+  for(const[oy,rx,lw]of[[0,69,4],[16,90,5]]){g.save();g.globalCompositeOperation=LO();g.translate(x,gy+oy);g.scale(1,.45);const R=rx*(1+.22*pu*pu);g.strokeStyle=alpha(WH,.95);g.lineWidth=lw*(1+.4*pu);g.beginPath();g.arc(0,0,R,0,T);g.stroke();g.restore()}
   g.save();SC();g.globalCompositeOperation=LO();
   // violet haze with a red / light-blue glow on each side
   glow(x,cy,300,VI,.5);glow(x-110,cy-10,230,ca(0),.4*(.7+.3*pu));glow(x+110,cy-10,230,ca(1),.4*(.7+.3*pu));
