@@ -217,7 +217,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:gr
 #bkb,#bkm button{border:0;border-radius:8px;padding:10px;background:#8b5cff;color:#fff;font:700 14px system-ui}#bkb{display:block;width:100%;margin-top:10px}
 #bkm{position:fixed;inset:0;z-index:2147483000;display:none;align-items:center;justify-content:center;background:#000a}#bkm.show{display:flex}
 #bkm .bkc{display:flex;flex-direction:column;gap:8px;width:min(340px,92vw);max-height:92vh;overflow-y:auto;box-sizing:border-box;padding:14px;border-radius:12px;background:#1c1b2e;color:#fff;font:600 13px system-ui}
-#bkm textarea{flex:none;resize:none;border:1px solid #fff3;border-radius:8px;background:#0005;color:#fff;padding:8px;font:12px monospace;word-break:break-all;user-select:text;-webkit-user-select:text}
+#bkm input{flex:none;border:1px solid #fff3;border-radius:8px;background:#0005;color:#fff;padding:10px;font:14px system-ui;width:100%;box-sizing:border-box}#bkm details{flex:none;display:flex;flex-direction:column;gap:8px}#bkm details>summary{opacity:.75;margin-bottom:8px;cursor:pointer}#bkm .acst{min-height:16px;color:#c8b8ff}#bkm textarea{flex:none;resize:none;border:1px solid #fff3;border-radius:8px;background:#0005;color:#fff;padding:8px;font:12px monospace;word-break:break-all;user-select:text;-webkit-user-select:text}
 #bkm .bkrs,#bkm .bkwi,#bkm .bkwx{background:#c62f3f;margin-top:8px}#bkm .bkx{background:#ffffff26}
 
 /* ---- admin panel ---- */
@@ -547,13 +547,22 @@ let c="#16162b";try{const v=localStorage.getItem(key);if(/^#[0-9a-f]{6}$/i.test(
 <div id="dt"></div><div id="toast"></div>
 <div id="svs"></div>
 <div id="bkm"><div class="bkc"><b>Backup &amp; reset</b>
-<span>Your code saves everything: inventory, enchants, clovers, Index, achievements, rolls, stats and settings.</span>
+<span>Your account saves everything: inventory, enchants, clovers, Index, achievements, rolls, stats and settings. Log in on any device to continue.</span>
+<input class="acn" type="text" maxlength="20" placeholder="Name" autocomplete="username" autocapitalize="off" spellcheck="false">
+<input class="acp" type="password" maxlength="64" placeholder="Password (6+ characters)" autocomplete="current-password" autocapitalize="off" spellcheck="false">
+<button type="button" class="acin">Log in</button>
+<button type="button" class="acup">Sign up</button>
+<button type="button" class="acsv" style="display:none">Save to account</button>
+<button type="button" class="acld" style="display:none">Load from account</button>
+<button type="button" class="acout" style="display:none">Log out</button>
+<span class="acst"></span>
+<details class="bkold"><summary>Old backup code</summary>
 <button type="button" class="bkmk">Create backup code</button>
 <textarea class="bkout" readonly rows="4" placeholder="Your code appears here"></textarea>
 <button type="button" class="bkcp">Copy code</button>
 <span>Load a backup (it replaces your current data)</span>
 <textarea class="bkin" rows="4" placeholder="Paste your code here" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
-<button type="button" class="bkld">Load backup</button>
+<button type="button" class="bkld">Load backup</button></details>
 <button type="button" class="bkwi">Wipe inventory</button>
 <button type="button" class="bkwx" id="wix">Wipe index</button>
 <button type="button" class="bkrs">Reset all data</button>
@@ -9621,6 +9630,25 @@ try{{const KEYS=[GAME_SAVE_KEY,"rngUnl","rngUnlV","rngSet","rngEnch","rngEnUnl",
   replace(o)}catch(e){msg("Could not wipe the inventory.")}});
  /* Wipe index: keeps only the auras (and variants) that are in the inventory */
  sure($("wix"),"Wipe index",()=>{try{UNL=new Set();UV=new Set();inv.forEach(o=>{if(o.adm||!D[o.k])return;UNL.add(D[o.k]);if(o.v>=0&&V[o.v])UV.add(D[o.k]+"|"+V[o.v].n)});localStorage.setItem("rngUnl",JSON.stringify([...UNL]));localStorage.setItem("rngUnlV",JSON.stringify([...UV]));_lastSave="";saveWholeGame();if($("xp").classList.contains("show"))idxRender();toast("Index wiped: "+UNL.size+" auras left")}catch(e){console.warn(e);toast("Could not wipe the index")}});
+
+ /* ---- ACCOUNT: name + password, the save is stored on the Worker (see /acct/* in worker.js) ---- */
+ try{const AB=(typeof WS_URL==="string"&&WS_URL?WS_URL:"wss://fe-multiplayer.bootlegfortunesend.workers.dev").replace(/^ws/,"http").replace(/[?#].*$/,"").replace(/\/+$/,""),AK="rngAcct",an=q("acn"),ap=q("acp"),ast=q("acst"),rl=()=>typeof rolls==="number"?rolls:0;
+  let A=null,lastUp="",busy=false,stopAuto=false;try{A=JSON.parse(localStorage.getItem(AK)||"null");if(!A||!A.name||!A.tok)A=null}catch(_){A=null}
+  const asv=()=>{try{if(A)localStorage.setItem(AK,JSON.stringify(A));else localStorage.removeItem(AK)}catch(_){}},st=t=>{ast.textContent=t},
+  api=async(p,b)=>{try{const r=await fetch(AB+"/acct/"+p,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify(b)});return await r.json()}catch(e){return{err:"net"}}},
+  errT=e=>({net:"Server unreachable. Is the Worker updated?",exists:"That name is already taken.",badname:"Name: 3-20 letters, numbers, _ . -",badpw:"Password: 6-64 characters.",badlogin:"Wrong name or password.",locked:"Too many wrong passwords. Try again in 5 minutes.",auth:"Session expired. Log in again.",older:"The cloud save is further ahead than this device. Use Load from account, or Save to account to overwrite it.",toobig:"The save is too big.",bad:"The server refused the request.",server:"Server error."}[e]||"Error: "+e),
+  ui=()=>{an.style.display=ap.style.display=q("acin").style.display=q("acup").style.display=A?"none":"";q("acsv").style.display=q("acld").style.display=q("acout").style.display=A?"":"none";if(A&&!ast.textContent)st("Logged in as "+A.name+".")},
+  up=async force=>{if(!A||busy)return false;busy=true;try{const d=await make();if(!force&&d===lastUp)return true;const r=await api("save",{name:A.name,tok:A.tok,data:d,rolls:rl(),force:force?1:0});if(r.ok){lastUp=d;return true}if(r.err==="auth"){A=null;asv();ui()}if(r.err==="older")stopAuto=true;st(errT(r.err));return false}catch(e){st("Could not save.");return false}finally{busy=false}};
+  q("acin").onclick=async()=>{const n=an.value.trim(),p=ap.value;if(!n||!p){st("Enter name and password.");return}st("Logging in…");const r=await api("login",{name:n,pw:p});if(!r.ok){st(errT(r.err));return}ap.value="";A={name:r.name,tok:r.tok};asv();stopAuto=!!r.has&&rl()<(+r.rolls||0);ui();
+   if(r.has)st("Logged in as "+r.name+". Cloud save found ("+(+r.rolls||0).toLocaleString("en-US")+" rolls). Tap Load from account to use it"+(stopAuto?"; auto-save is paused until you load or save.":"."));
+   else{st("Logged in as "+r.name+". Saving…");if(await up(true))st("Logged in as "+r.name+". Your progress is saved to the account.")}};
+  q("acup").onclick=async()=>{const n=an.value.trim(),p=ap.value;if(!n||!p){st("Enter a name and a password.");return}st("Creating account…");const r=await api("register",{name:n,pw:p});if(!r.ok){st(errT(r.err));return}ap.value="";A={name:r.name,tok:r.tok};asv();stopAuto=false;ui();st("Account created. Saving…");if(await up(true))st("Account created. Your progress is saved. Remember your password: it cannot be recovered.")};
+  sure(q("acsv"),"Save to account",async()=>{st("Saving…");stopAuto=false;if(await up(true))st("Saved to your account.")});
+  sure(q("acld"),"Load from account",async()=>{if(!A)return;st("Loading…");const r=await api("load",{name:A.name,tok:A.tok});if(!r.ok){if(r.err==="auth"){A=null;asv();ui()}st(errT(r.err));return}if(r.none){st("No cloud save yet. Tap Save to account first.");return}let o;try{o=await read(r.data)}catch(e){st("The cloud save is invalid. Nothing was changed.");return}replace(o)});
+  q("acout").onclick=()=>{const a=A;A=null;asv();ui();st("Logged out.");if(a)api("logout",{name:a.name,tok:a.tok})};
+  setInterval(()=>{if(A&&!stopAuto&&document.visibilityState==="visible")up(false)},90000);
+  document.addEventListener("visibilitychange",()=>{if(A&&!stopAuto&&document.visibilityState==="hidden")up(false)});
+  ui()}catch(e){console.warn("account",e)}
  ["keydown","keyup"].forEach(ev=>M.addEventListener(ev,e=>e.stopPropagation()))}
 }catch(__e){console.error("[init-guard]",__e)}
 // ===== ACHIEVEMENTS: (1) total BASE RNG of every aura obtained (variant multiplier NOT included) -> Luck %; (2) total rolls -> Roll speed %; (3) total variant multiplier gained (Shiny x100 adds 100, no variant adds 0) -> bulk rolls. Only the current goal of each kind is shown. Saved in "rngAch" and in the backup code =====
