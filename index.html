@@ -11915,7 +11915,7 @@ function catchUp(ms0,go){
   let j=0;const claim=()=>{try{const L=R.byTime||(R.byTime=[...R.kept].sort((a,c)=>a.at-c.at)),top=Math.min(L.length,j+(AFKSLOW?60:120));for(;j<top;j++){try{snRoll(L[j],ADM)}catch(_){}inv.push(L[j])}pr.textContent="⏳ Claiming auras… "+Math.floor(j/Math.max(1,L.length)*100)+"%";if(j<L.length){setTimeout(claim,AFKSLOW?320:16);return}try{window.dcFlushLost&&window.dcFlushLost()}catch(_){}}catch(e){console.error(e);j=R.kept.length}finish2()};claim()};
  const finish2=()=>{
   const T=AFKSLOW?120:30,steps=[
-   ()=>{inv.sort((a,c)=>c.score-a.score);if(R.kept.length&&(!eq||(AE.on&&R.kept[0].score>eq.score)))eq=R.kept[0]},
+   ()=>{inv.sort((a,c)=>c.score-a.score);if(R.kept.length&&(!eq||(window.AUREP!==false&&AE.on&&R.kept[0].score>eq.score)))eq=R.kept[0]}/* "Replace auras" off: coming back from AFK never swaps the equipped aura (same check as a normal roll) */,
    ()=>{/* after every AFK: remove from the inventory every aura that auto decline would reject, Advanced Auto Delete rules included (same as the Delete All Auto Decline Auras button; the equipped aura is kept) */try{R.purged=window.purgeDeclined()||0}catch(e){console.error(e)}},
    ()=>{window._afkBulk=false;try{window.enSave&&window.enSave()}catch(_){}try{window.declFlush&&window.declFlush()}catch(_){}},
    ()=>{Object.assign(EN,saved);try{window.enRecalc()}catch(_){}try{window.achFlush&&window.achFlush()}catch(_){}try{if(R.ember&&window.emberBuff)window.emberBuff(R.ember)}catch(_){}},
