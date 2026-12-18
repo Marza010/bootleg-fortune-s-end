@@ -10307,7 +10307,7 @@ function mpMsg(m){
   case"adel":if(m.to!=null&&m.to!==MP.id)break;if(m.id!==MP.id&&window.admDelRecv)window.admDelRecv(m,r);break;
   case"serials":snGot(m.items);break;
   case"adminnonce":case"adminauth":if(window.admOnMsg)window.admOnMsg(m);break;
-  case"snset":if(m.ok)toast("Counter updated: the next one will be #"+(m.n+1));else{try{localStorage.removeItem("rngSnKey")}catch(_){}toast("Wrong password: the counter was not changed")}break;
+  case"snset":if(m.ok)toast("Counter updated: the next one will be #"+(m.n+1));else{try{localStorage.removeItem("rngSnKey")}catch(_){}toast("The server did not change the counter: wrong password, or it does not allow this value (lowering it / 0)")}break;
   case"err":mpStatus(m.m||"Server error");MP.want=false;mpSave();break;
  }
 }
@@ -10412,7 +10412,7 @@ function snResync(){if(!SN_ENABLED)return;try{snDedupe()}catch(_){}/* every aura
 try{setInterval(()=>{try{if(!SN_ENABLED)return;snDedupe();if(MP.id!=null&&MP.ws&&MP.ws.readyState===1){const now=performance.now();for(const [rid,p] of SN.pend)if(now-p.t>20000){p.t=now;SN.q.push({rid,k:p.o.k,v:SNV?p.o.v:-1})}snFlush()}if(MP.id!=null&&MP.ws&&MP.ws.readyState===1&&inv.some(o=>o&&o.s2&&!o.adm&&!o.nsn&&!(Number.isInteger(o.sn)&&o.sn>=0)))snResync()}catch(_){}},4000)}catch(_){}
 function snHc(k,n,v){if(n<1)return;SN.loc["h"+k+(SNV&&v!=null?":"+v:"")]=n;try{localStorage.setItem("rngSerials3",JSON.stringify(SN.loc))}catch(e){}}/* hardcore serials are counted on the player's device */
 /* admin: move the global counter, so the next roll of this aura gets n+1 (#0 never moves it). The server asks for the password. */
-function snSetCounter(k,v,n){if(n<1)return;if(!MP.ws||MP.ws.readyState!==1){toast("Not connected: the counter was not changed");return}
+function snSetCounter(k,v,n){if(!(n>=0))return;if(!MP.ws||MP.ws.readyState!==1){toast("Not connected: the counter was not changed");return}
  let pw="";try{pw=localStorage.getItem("rngSnKey")||""}catch(e){}
  if(!pw){pw=prompt("Serial counter password")||"";if(!pw){toast("Counter not changed");return}try{localStorage.setItem("rngSnKey",pw)}catch(e){}}
  mpSend({t:"snset",k,v:SNV?v:-1,n,key:pw,ep:SN_EP})}
@@ -10589,6 +10589,7 @@ const adm=document.createElement("div");adm.id="adm";adm.innerHTML='<div class="
  '<h4>Delete from other players</h4><div class="adr"><select class="adxt" style="flex:1;min-width:0"></select></div><div class="adr"><select class="adxc"><option value="a">Auras</option><option value="e">Enchants</option><option value="c">Clovers</option><option value="i">Items &amp; potions</option><option value="*">Everything</option></select><select class="adxm"><option value="all">All</option><option value="first">First N (in order)</option><option value="last">Last N (in order)</option><option value="name">Chosen above (N of that one)</option></select><input type="number" min="1" max="1000000" value="1" inputmode="numeric" class="adxn"><button type="button" class="r adxs">Delete</button></div><div style="font:12px system-ui;opacity:.85;margin-top:4px">In order = their inventory order (auras: best first). Chosen above = the aura + variant picked in Add to inventory, the enchant picked in Enchants, or the item picked in Items. Clovers: All / First / Last only. Tap Delete twice to confirm.</div>'+
  '<h4>Wipe a player</h4><div class="adr"><select class="adwt" style="flex:1;min-width:0"></select><button type="button" class="r adws">Wipe</button></div><div style="font:12px system-ui;opacity:.85;margin-top:4px">Resets ALL the data of that player (auras, enchants, clovers, items, Index, stats), empties and logs out their account (the account name stays on the server). One player at a time. It is sent at once: the player is reset immediately, without being asked.</div>'+
  '<h4>Christmas Points of a player</h4><div class="adr"><select class="adcpt" style="flex:1;min-width:0"></select></div><div class="adr" style="margin-top:4px"><input type="text" class="adcpn" value="1000" inputmode="decimal" placeholder="Points (e.g. 5k, 2m)" style="width:130px"><button type="button" class="adcps">Set</button><button type="button" class="adcpa">Add</button><button type="button" class="g adcpr">Remove</button></div><div style="font:12px system-ui;opacity:.85;margin-top:4px">Changes the Christmas Points of that player right away, without asking them. Set = exact value; Add / Remove = change by that amount.</div>'+
+ '<h4>Reset serial counter</h4><div class="adr"><button type="button" class="r adscr">Reset to #1</button></div><div style="font:12px system-ui;opacity:.85;margin-top:4px">Resets the global counter of the aura + variant chosen in Add to inventory (normal, not hardcore): the next roll of it gets #1. Copies that already exist keep their number, so a duplicate #1 is possible. The server must accept it. Tap twice to confirm.</div>'+
  '<h4>Count admin items</h4><label><input type="checkbox" class="adcn"> ON: everything I get from this panel COUNTS like a normal roll (Index, achievements, top RNG, chat, clovers) - use it to recover lost progress. OFF: admin items do not count.</label>'+
  '<h4>Add to inventory</h4><div class="adr"><select class="adsa"></select><select class="adsv"></select><input type="number" min="1" max="500" value="1" inputmode="numeric" class="adq"><button type="button" class="adad">Add</button><button type="button" class="g adall">Add all</button></div>'+
  '<h4>Equip without adding</h4><div class="adr"><span style="font:600 12px system-ui;opacity:.8;flex:1">Uses the aura and variant chosen above. Not added to the inventory and not saved.</span><button type="button" class="adeq">Equip</button><button type="button" class="g adue">Unequip</button></div>'+
@@ -10685,6 +10686,12 @@ const sendX=op=>{if(!isOn())return;const to=xt.value;if(!to){toast("No player se
  const who=(MP.players.get(to)||{}).name||"player";
  try{const ts=Date.now();MP.ws.send(JSON.stringify({t:"axp",to,op,n,ts}));MP.ws.send(JSON.stringify({t:"chat",m:"\u00a7axp|"+to+"|"+op+"|"+n+"|"+ts}));toast("Christmas Points "+({s:"set to ",a:"+",r:"-"}[op])+n.toLocaleString("en-US")+" sent to "+who)}catch(e){toast("Could not send")}};
 adm.querySelector(".adcps").onclick=()=>sendX("s");adm.querySelector(".adcpa").onclick=()=>sendX("a");adm.querySelector(".adcpr").onclick=()=>sendX("r")}
+{const rb=adm.querySelector(".adscr"),sa1=adm.querySelector(".adsa"),sv1=adm.querySelector(".adsv");let ar=0,at=0;
+const dis=()=>{ar=0;clearTimeout(at);rb.textContent="Reset to #1"};
+rb.onclick=()=>{if(!isOn())return;const k=+sa1.value,v=+sv1.value;if(!Number.isInteger(k)||!Number.isInteger(v)){toast("Pick an aura and a variant in Add to inventory");return}
+ const nm=(sa1.selectedOptions[0]?sa1.selectedOptions[0].textContent:"aura")+" / "+(sv1.selectedOptions[0]?sv1.selectedOptions[0].textContent:"");
+ if(!ar){ar=1;rb.textContent="Tap again: reset "+nm.slice(0,22);at=setTimeout(dis,4000);return}
+ dis();snSetCounter(k,v,0);toast("Counter reset requested: "+nm)}}
 
 {const xt=adm.querySelector(".adxt"),xc=adm.querySelector(".adxc"),xm=adm.querySelector(".adxm"),xn=adm.querySelector(".adxn"),xs=adm.querySelector(".adxs");let armed=0,armT=0;
 const fillX=()=>{const cur=xt.value,ids=[...MP.players.entries()],sig=ids.map(([id,q])=>id+"~"+q.name).join("|");if(xt._sig===sig)return;xt._sig=sig;xt.innerHTML="";const mk=(v,t)=>{const o=document.createElement("option");o.value=v;o.textContent=t;xt.appendChild(o)};if(!ids.length)mk("","No other players online");else{ids.forEach(([id,q])=>mk(id,q.name));if(ids.length>1)mk("*","Everyone ("+ids.length+")")}if([...xt.options].some(o=>o.value===cur))xt.value=cur};
