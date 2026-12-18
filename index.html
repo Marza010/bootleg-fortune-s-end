@@ -11072,8 +11072,8 @@ const cH=s=>{let h=1779033703^s.length;for(let i=0;i<s.length;i++){h=Math.imul(h
 const cR=a=>()=>{a=(a+1831565813)>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296};
 // one clover. mode "s" (same for everyone): everything comes from a seed built from key, so every player builds the IDENTICAL clover (same spot, luck, variant); mode "i": plain random, different for everyone
 const cMake=(o,key,x0)=>{const sh=o.mode==="s",R0=Math.random;if(sh)Math.random=cR(cH(key));
- try{let m=o.lk>=1?Math.min(1.7e308,o.lk):clvLuck(false,1).m;if(m<100)m=Math.floor(m);
-  let v=o.v;if(v===-2){if(sh){v=-1;for(let j=V.length-1;j>=0;j--)if(!V[j].nr&&Math.random()<Math.min(1,1/V[j].c)){v=j;break}}else v=rollVar()}
+ try{let m=o.lk>=1?Math.min(1.7e308,o.lk):clvLuck(false,o.sl>=1?o.sl:1).m;/* o.sl: Mega+ luck of the admin Clover Rain (multiplies the chance of Mega, Giga, Nexus, Titanic, Perlica) */if(m<100)m=Math.floor(m);
+  let v=o.v;if(v===-2){if(sh||o.vl>=1){const vl=o.vl>=1?o.vl:1;v=-1;for(let j=V.length-1;j>=0;j--)if(!V[j].nr&&Math.random()<Math.min(1,vl/V[j].c)){v=j;break}}else v=rollVar()}/* o.vl: variant luck of the admin Clover Rain, chance of each variant = vl / its rarity (x100 = Shiny or better, Midas 1 in 5, Bronze 1 in 2.5) */
   const at=o.a==="-"?undefined:(o.a||clvAttr());
   let x=x0;if(x==null){for(let k=0;k<12;k++){x=400+Math.random()*(CMAX-400);if(!WORLD.inRiver(x))break}}else x+=(Math.random()-.5)*80;
   x=Math.max(30,Math.min(CMAX,x));const gy=GY+WORLD.h(x);let y=gy-600;const q=WORLD.ceil(x);if(q!==null)y=Math.max(y,q+24);
@@ -11093,13 +11093,15 @@ window.cadRemote=str=>{const p=String(str).split("|");if(p[0]!=="\u00a7cad")retu
  if(p[1]==="t"){const s=p[2];if(!s)return;cadTk.add(s);for(let i=cp.length-1;i>=0;i--)if(cp[i].sid===s)cp.splice(i,1);clvUi();return}
  if(p[1]==="x"){cadRains.length=0;return}
  const o=cPar(p);if(!o)return;
- if(p[1]==="r"){o.dur=Math.max(5,Math.min(600,Math.floor(+p[7])||60));o.per=Math.max(1,Math.min(20,Math.floor(+p[8])||3));cStart(o)}
+ if(p[1]==="r"){o.dur=Math.max(5,Math.min(600,Math.floor(+p[7])||60));o.per=Math.max(1,Math.min(20,Math.floor(+p[8])||3));o.vl=+p[9]>=1?+p[9]:0;o.sl=+p[10]>=1?+p[10]:0;cStart(o)}
  else if(p[1]==="s"){const xs=String(p[8]||"").split(",").slice(0,60).map(x=>x==="R"?null:+x).filter(x=>x===null||isFinite(x));cSingle(o,xs,Math.max(1,Math.min(20,Math.floor(+p[7])||1)))}};
 // ---- UI ----
 C.insertAdjacentHTML("beforeend",`<h4>Clover settings (Rain + singles)</h4><div class="adr"><select class="cdm" style="flex:1;min-width:0"><option value="s">Same for everyone: only 1 player collects it, then it disappears</option><option value="i">Different for everyone: each player collects their own</option></select></div>
 <div class="adr" style="margin-top:6px"><select class="cdt"><option value="all">For everyone (online room)</option><option value="me">Only for me</option></select><input type="text" class="cdl" placeholder="Luck (5k, 1e6) - empty = random" inputmode="decimal" style="flex:1;min-width:120px"></div>
 <div class="adr" style="margin-top:6px"><select class="cdv" style="flex:1;min-width:0"></select><select class="cda" style="flex:1;min-width:0"></select></div>
 <h4>Clover Rain (whole map, no cave)</h4><div class="adr"><input type="number" class="crd" min="5" max="600" value="60" inputmode="numeric" style="width:70px" title="Duration in seconds"><span style="font:12px system-ui;opacity:.8">sec</span><input type="number" class="crp" min="1" max="20" value="3" inputmode="numeric" style="width:60px" title="Clovers per second"><span style="font:12px system-ui;opacity:.8">/ sec</span><button type="button" class="crs">Start rain</button><button type="button" class="g crx">Stop</button></div>
+<div class="adr" style="margin-top:6px"><input type="text" class="crvl" placeholder="Variant luck (empty = normal)" inputmode="decimal" title="Variant luck of the rain clovers: x100 = Shiny or better, Midas 1 in 5, Bronze 1 in 2.5..." style="flex:1;min-width:120px"><input type="text" class="crsl" placeholder="Mega+ luck (empty = x1)" inputmode="decimal" title="Multiplies the chance of Mega, Giga, Nexus, Titanic and Perlica clovers: x10 = Mega 1 in 10 instead of 1 in 100" style="flex:1;min-width:120px"></div>
+<div style="font:12px system-ui;opacity:.8;margin-top:4px">Variant luck: only with \"Random variant\" (x100 = Shiny+, Midas 1 in 5, Bronze 1 in 2.5). Mega+ luck: only with empty Luck (x10 = Mega 1 in 10 instead of 1 in 100, Perlica 1 in 100k instead of 1 in 1M).</div>
 <h4>Single clovers</h4><div class="adr"><select class="csp" style="flex:1;min-width:0"></select><input type="number" class="cpn" min="1" max="20" value="1" inputmode="numeric" style="width:60px" title="Clovers per spot"><button type="button" class="cps">Spawn</button></div>
 <h4>Teams</h4><div class="adr"><input type="text" class="ctn" placeholder="Team name" maxlength="20" style="flex:1;min-width:0"><button type="button" class="g ctc">New team</button></div>
 <div class="adr" style="margin-top:6px"><select class="ctp" style="flex:1;min-width:0"></select><select class="ctm" style="flex:1;min-width:0"></select></div>
@@ -11123,7 +11125,8 @@ const cOpts=()=>{const t=cdl.value.trim(),lk=t?clvPn(t):0;if(t&&!(lk>=1)){toast(
 const head=(k,o)=>"\u00a7cad|"+k+"|"+o.id+"|"+o.mode+"|"+o.lk+"|"+o.v+"|"+o.a+"|";
 const posOf=id=>{if(id===MP.id||id==="me")return P.x;const r=MP.players.get(id);return r&&isFinite(r.tx)?r.tx:NaN};
 q(".crs").onclick=()=>{if(!AM._on||!AM._on())return;const o=cOpts();if(!o)return;o.dur=Math.max(5,Math.min(600,Math.floor(+q(".crd").value)||60));o.per=Math.max(1,Math.min(20,Math.floor(+q(".crp").value)||3));
- cStart(o);if(cdt.value==="all"){if(MP.id)mpSend({t:"chat",m:head("r",o)+o.dur+"|"+o.per});else toast("Not online: only for you")}};
+ {const tv=q(".crvl").value.trim(),ts=q(".crsl").value.trim();o.vl=tv?clvPn(tv):0;o.sl=ts?clvPn(ts):0;if((tv&&!(o.vl>=1))||(ts&&!(o.sl>=1))){toast("Variant luck and Mega+ luck must be 1 or more");return}}
+ cStart(o);if(cdt.value==="all"){if(MP.id)mpSend({t:"chat",m:head("r",o)+o.dur+"|"+o.per+"|"+(o.vl||0)+"|"+(o.sl||0)});else toast("Not online: only for you")}};
 q(".crx").onclick=()=>{if(!AM._on||!AM._on())return;cadRains.length=0;if(MP.id)mpSend({t:"chat",m:"\u00a7cad|x"});toast("Clover Rain stopped")};
 q(".cps").onclick=()=>{if(!AM._on||!AM._on())return;const o=cOpts();if(!o)return;const n1=Math.max(1,Math.min(20,Math.floor(+q(".cpn").value)||1)),s=csp.value;let xs;
  if(s==="R")xs=[null];else if(s==="me")xs=[P.x];else if(s.startsWith("p:"))xs=[posOf(s.slice(2))];else xs=(TM[s.slice(2)]||[]).map(posOf);
