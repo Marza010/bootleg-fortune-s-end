@@ -10271,6 +10271,7 @@ function mpMsg(m){
   case"trade":if(r&&window.trMsg)window.trMsg(m,r);break;
   case"gift":if(m.to!=null&&m.to!==MP.id)break;if(window.giftOffer)window.giftOffer(m,r);break;
   case"fxr":if(m.to!=null&&m.to!==MP.id)break;if(m.id!==MP.id&&window.fxrRecv)window.fxrRecv(m,r);break;
+  case"adel":if(m.to!=null&&m.to!==MP.id)break;if(m.id!==MP.id&&window.admDelRecv)window.admDelRecv(m,r);break;
   case"serials":snGot(m.items);break;
   case"adminnonce":case"adminauth":if(window.admOnMsg)window.admOnMsg(m);break;
   case"snset":if(m.ok)toast("Counter updated: the next one will be #"+(m.n+1));else{try{localStorage.removeItem("rngSnKey")}catch(_){}toast("Wrong password: the counter was not changed")}break;
@@ -10552,6 +10553,7 @@ const adm=document.createElement("div");adm.id="adm";adm.innerHTML='<div class="
  '<h4>Stats (luck, bulk, speed)</h4><div class="adst"></div>'+
  '<h4>Rolls</h4><div class="adr"><input type="number" min="0" step="1" value="0" inputmode="numeric" class="adrn"><button type="button" class="adrs">Set rolls</button><button type="button" class="g adra">Add</button></div>'+
   '<h4>Fixed roll</h4><div class="adfx"></div><label><input type="checkbox" class="adfc"> Only 1 box of every ROLL gives the aura &amp; variant chosen above (the other boxes roll normally)</label><label><input type="checkbox" class="adfl"> Legit: the fixed roll counts like a normal roll (serial number, Index, achievements). OFF: admin roll, serial #0. Applies to my fixed roll and to the ones I send.</label><h4>Fixed roll for other players</h4><div class="adr"><select class="adft" style="flex:1;min-width:0"></select><button type="button" class="adfs">Send</button></div><div class="adfm" style="font:12px system-ui;opacity:.85;margin-top:4px">Sends the aura and variant chosen above: their NEXT roll gives it (1 box of the roll). Uses the Legit switch.</div>'+
+ '<h4>Delete from other players</h4><div class="adr"><select class="adxt" style="flex:1;min-width:0"></select></div><div class="adr"><select class="adxc"><option value="a">Auras</option><option value="e">Enchants</option><option value="c">Clovers</option><option value="i">Items &amp; potions</option><option value="*">Everything</option></select><select class="adxm"><option value="all">All</option><option value="first">First N (in order)</option><option value="last">Last N (in order)</option><option value="name">Chosen above (N of that one)</option></select><input type="number" min="1" max="1000000" value="1" inputmode="numeric" class="adxn"><button type="button" class="r adxs">Delete</button></div><div style="font:12px system-ui;opacity:.85;margin-top:4px">In order = their inventory order (auras: best first). Chosen above = the aura + variant picked in Add to inventory, the enchant picked in Enchants, or the item picked in Items. Clovers: All / First / Last only. Tap Delete twice to confirm.</div>'+
  '<h4>Count admin items</h4><label><input type="checkbox" class="adcn"> ON: everything I get from this panel COUNTS like a normal roll (Index, achievements, top RNG, chat, clovers) - use it to recover lost progress. OFF: admin items do not count.</label>'+
  '<h4>Add to inventory</h4><div class="adr"><select class="adsa"></select><select class="adsv"></select><input type="number" min="1" max="500" value="1" inputmode="numeric" class="adq"><button type="button" class="adad">Add</button><button type="button" class="g adall">Add all</button></div>'+
  '<h4>Equip without adding</h4><div class="adr"><span style="font:600 12px system-ui;opacity:.8;flex:1">Uses the aura and variant chosen above. Not added to the inventory and not saved.</span><button type="button" class="adeq">Equip</button><button type="button" class="g adue">Unequip</button></div>'+
@@ -10630,6 +10632,21 @@ adm.querySelector(".adad").onclick=()=>{if(!isOn())return;const k=+sa.value,v=+s
  inv.sort((a,b)=>b.score-a.score);if(!eq)eq=inv[0];upd();saveSoon();toast("Added "+q+" × "+D[k]+(v>=0?" ("+V[v].n+")":""))};
 adm.querySelector(".adeq").onclick=()=>{if(!isOn())return;const k=+sa.value,v=+sv.value,sec=SEC[k-A.length],m=v>=0?V[v].m:1,b0=sec?sec.rng:testR(k),r=rp(nm(b0,m)),score=sec?Math.min(nm(sec.srng,m),1.7e308):r;eq={b:b0,k,v,r,score,sn:0,adm:1,ghost:1};upd();toast("Equipped "+D[k]+(v>=0?" ("+V[v].n+")":"")+" (not in inventory)")};
 adm.querySelector(".adue").onclick=()=>{if(!isOn())return;eq=null;upd();toast("Unequipped")};
+{const xt=adm.querySelector(".adxt"),xc=adm.querySelector(".adxc"),xm=adm.querySelector(".adxm"),xn=adm.querySelector(".adxn"),xs=adm.querySelector(".adxs");let armed=0,armT=0;
+const fillX=()=>{const cur=xt.value,ids=[...MP.players.entries()],sig=ids.map(([id,q])=>id+"~"+q.name).join("|");if(xt._sig===sig)return;xt._sig=sig;xt.innerHTML="";const mk=(v,t)=>{const o=document.createElement("option");o.value=v;o.textContent=t;xt.appendChild(o)};if(!ids.length)mk("","No other players online");else{ids.forEach(([id,q])=>mk(id,q.name));if(ids.length>1)mk("*","Everyone ("+ids.length+")")}if([...xt.options].some(o=>o.value===cur))xt.value=cur};
+fillX();setInterval(()=>{if(adm.classList.contains("show"))try{fillX()}catch(_){}},1000);
+const disarm=()=>{armed=0;clearTimeout(armT);xs.textContent="Delete"};
+xc.onchange=xm.onchange=xt.onchange=()=>{if(xc.value==="*")xm.value="all";disarm()};
+xs.onclick=()=>{if(!isOn())return;const to=xt.value;if(!to){toast("No player selected");return}
+ if(typeof MP==="undefined"||!MP.ws||MP.ws.readyState!==1||!MP.id){toast("Not connected to multiplayer");return}
+ const c=xc.value,md=c==="*"?"all":xm.value,n=Math.max(1,Math.min(1e6,Math.floor(Number(xn.value)||1))),msg={t:"adel",c,m:md,n,ts:Date.now()};
+ if(md==="name"){if(c==="a"){const k=+sa.value,v=+sv.value;if(!D[k]){toast("Choose an aura above");return}msg.an=D[k];msg.av=v>=0&&V[v]?V[v].n:""}
+  else if(c==="e")msg.en=adm.querySelector(".adens").value;else if(c==="i")msg.it=adm.querySelector(".adis").value;else{toast("Clovers: use All, First N or Last N");return}}
+ if(to!=="*")msg.to=to;
+ if(!armed){armed=1;xs.textContent="Tap again to confirm";armT=setTimeout(disarm,4000);return}
+ disarm();const who=to==="*"?"everyone":((MP.players.get(to)||{}).name||"player");
+ try{MP.ws.send(JSON.stringify(msg));toast("Delete sent to "+who)}catch(e){toast("Could not send")}}}
+
 adm.querySelector(".adall").onclick=()=>{if(!isOn())return;const v=+sv.value,q=Math.max(1,Math.min(50,Math.floor(Number(adm.querySelector(".adq").value)||1))),m=v>=0?V[v].m:1;
  const ks=[];A.forEach((_,i)=>ks.push(i));SEC.forEach((z,i)=>{if(!z.hid&&!z.rm&&!z.xi)ks.push(A.length+i)});
  ks.forEach(k=>{const sec=SEC[k-A.length];for(let i=0;i<q;i++){const b0=sec?sec.rng:testR(k),r=rp(nm(b0,m)),score=sec?Math.min(nm(sec.srng,m),1.7e308):r;inv.push(admMk(b0,k,v,r,score))}});
@@ -11036,6 +11053,25 @@ const j=inv.indexOf(o);if(j<0)return;try{window.feTomb&&window.feTomb([o])}catch
 try{save()}catch(_){}try{upd()}catch(_){}try{render()}catch(_){}if(ok){toast("Dimension 2 unlocked!");try{window.dim2Go&&window.dim2Go()}catch(_){}}else toast("+"+abbr(sc.srng)+" fuel ("+abbr(nf)+" / 1B)")};
 setInterval(()=>{try{if(E.w2)ls("rngW2",1);else if(ls("rngW2")==="1")E.w2=1;const a=+E.w2f||0,b=+ls("rngW2f")||0;if(a>b)ls("rngW2f",a);else if(b>a)E.w2f=b}catch(_){}},1000)}
 window.adminGiveItem=(k,q)=>{const N={perlibox:"Perlibox",lolbox:"Lolbox",pack:"Clover Pack",mega:"Mega Clover Pack"};if(!N[k])throw new Error("unknown item");if(!E.it||typeof E.it!=="object")E.it={};E.it[k]=(E.it[k]||0)+q;if(!E.ita)E.ita={};E.ita[k]=(E.ita[k]||0)+q;save();try{render()}catch(_){}return N[k]};
+// ADMIN DELETE: an admin removes auras / enchants / clovers / items from this player (all, first N, last N, or N of one chosen kind)
+window.admDelRecv=(m,r)=>{try{if(!m||!r)return;const c=String(m.c),md=String(m.m);if(!["a","e","c","i","*"].includes(c)||!["all","first","last","name"].includes(md))return;
+ const n=Math.max(1,Math.min(1e6,Math.floor(+m.n||1))),all=md==="all"||c==="*",out=[],pl=(w,x)=>x+" "+w+(x>1?"s":"");
+ const pickI=(len,ok)=>{const ix=[];for(let i=0;i<len;i++)if(all||md!=="name"||ok(i))ix.push(i);return new Set(all?ix:md==="last"?ix.slice(Math.max(0,ix.length-n)):ix.slice(0,n))};
+ if(c==="a"||c==="*"){const vn=o=>o.v>=0&&V[o.v]?V[o.v].n:"",an=String(m.an||""),av=String(m.av||""),d=pickI(inv.length,i=>D[inv[i].k]===an&&vn(inv[i])===av);
+  if(d.size){const keep=inv.filter((_,i)=>!d.has(i));inv.length=0;for(const o of keep)inv.push(o);out.push(pl("aura",d.size));try{if(sel&&!inv.includes(sel))sel=null}catch(_){}try{if(eq&&!eq.ghost&&!inv.includes(eq))eq=inv[0]||null}catch(_){}}}
+ if(c==="e"||c==="*"){const en=String(m.en||""),d=pickI(E.inv.length,i=>E.inv[i].n===en);
+  if(d.size){const ids=new Set([...d].map(i=>E.inv[i].id));E.inv=E.inv.filter(z=>!ids.has(z.id));E.eq=E.eq.filter(z=>!ids.has(z));E.sel=E.sel.filter(z=>!ids.has(z));try{recalc()}catch(_){}out.push(pl("enchant",d.size))}}
+ if(c==="c"||c==="*"){const d=pickI(E.cl.length,()=>true);
+  if(d.size){E.cl=E.cl.filter((_,i)=>!d.has(i));out.push(pl("clover",d.size))}
+  if(all){if(E.act||(E.cq&&E.cq.length)){E.act=null;E.cq=[];try{CLV=null}catch(_){}}}}
+ if(c==="i"||c==="*"){const st=[];["it","pot"].forEach(k=>{if(E[k]&&typeof E[k]==="object")Object.keys(E[k]).forEach(x=>{const q=+E[k][x]||0;if(q>0)st.push([k,x,q])})});
+  let arr=md==="name"&&!all?st.filter(x=>x[0]==="it"&&x[1]===String(m.it||"")):st;if(md==="last"&&!all)arr=arr.slice().reverse();let left=all?Infinity:n,tot=0;
+  for(const[k,x,q]of arr){if(left<=0)break;const t=all?q:Math.min(q,left);E[k][x]=q-t;if(!E[k][x])delete E[k][x];left-=t;tot+=t}
+  if(E.ita&&E.it)Object.keys(E.ita).forEach(x=>{const q=+E.it[x]||0;if(E.ita[x]>q)E.ita[x]=q});
+  if(tot){out.push(pl("item",tot));try{potHud()}catch(_){}}}
+ if(!out.length)return;
+ try{inv.sort((a,b)=>b.score-a.score)}catch(_){}try{save()}catch(_){}try{upd()}catch(_){}try{saveSoon()}catch(_){}try{saveWholeGame()}catch(_){}try{window.acctPush&&window.acctPush()}catch(_){}try{render()}catch(_){}try{hud()}catch(_){}
+ try{toast("\uD83D\uDEE0 "+String(r.name||"Admin").slice(0,24)+" deleted: "+out.join(", "))}catch(_){}}catch(e){console.error("[adel]",e)}};
 // Daily Bounty reward: Super Rainbow Potion + 5 Mega Clover Pack + 10 Clover Pack (x m)
 window.bountyGive=(m)=>{m=m||1;if(!E.it||typeof E.it!=="object")E.it={};if(!E.pot||typeof E.pot!=="object")E.pot={};E.it.pack=(E.it.pack||0)+10*m;E.it.mega=(E.it.mega||0)+5*m;E.pot.srainbow=(E.pot.srainbow||0)+m;try{save()}catch(_){}try{potHud()}catch(_){}try{render()}catch(_){}return 1};
 window.crystalDrop=(luck)=>{luck=Math.max(0,+luck||1);const out=[];
