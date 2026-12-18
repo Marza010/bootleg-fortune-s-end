@@ -1789,7 +1789,7 @@ let ROLLPREV=null;
 function roll(f){
  if(busy)return;busy=true;$("rb").disabled=true;try{ac()}catch(_){}
  const unlock=()=>{busy=false;$("rb").disabled=false};
- const CL0=CLV&&f==null&&!window._afkShow&&!ADFIX&&!window.HC?CLV:null,CLW=CL0&&CL0.a==="m"&&window.clvLast?window.clvLast():null,SPR0=!CL0&&f==null&&!window._afkShow&&!ADFIX&&!window.HC&&window.sprRoll?window.sprRoll():null;let CL=CLW?{m:CLW.m,v:CLW.v,a:CLW.a,adm:CLW.adm}:CL0||SPR0;window.qNoRoll=(CL0&&(CL0.adm||CL&&CL.adm)||SPR0&&SPR0.adm)?1:0;if(CL0){CLV=null;try{window.clvUsed&&window.clvUsed(CL0,CL)}catch(_){}}// a clover is used up by the next real roll
+ const CL0=CLV&&f==null&&!window._afkShow&&!ADFIX&&!window.HC?CLV:null,CLW=CL0&&CL0.a==="m"&&window.clvLast?window.clvLast():null,SPR0=!CL0&&f==null&&!window._afkShow&&!ADFIX&&!window.HC&&window.sprRoll?window.sprRoll():null;let CL=CLW?{m:CLW.m,v:CLW.v,a:CLW.a,adm:CLW.adm}:CL0||SPR0;window.qNoRoll=(SPR0&&SPR0.adm)?1:0;/* clovers (admin or not) are always normal rolls with a normal serial */if(CL0){CLV=null;try{window.clvUsed&&window.clvUsed(CL0,CL)}catch(_){}}// a clover is used up by the next real roll
  if(CL&&CL.a==="o"){const f=Math.random()<.5?77:.1;CL=Object.assign({},CL,{m:CL.m*f});try{toast("Gambler clover: "+(f>1?"WIN! x77":"lost... x0.1")+" luck")}catch(_){}}// Gambler: the clover luck is x77 or x0.1 for this roll only (the stored clover is not changed)
  if(CL&&CL.a==="x")CL=null;window._dcCL=CL&&typeof CL.m==="number"?{m:CL.m,v:CL.v,a:CL.a,an:({p:"Precise",r:"Rounded",u:"Undead",t:"True",i:"Immortal",l:"Useless",g:"Greedy",h:"Heavy",m:"Mirror",e:"Echo",c:"Magical",b:"Gluttonious",d:"Random",o:"Gambler",k:"Chain",n:"Unmissable",s:"Snowball",q:"Hope",v:"Revenge",w:"True Revenge",j:"Vengeance"})[CL.a]||""}:null;/* clover of this roll, shown in the Discord message */// DELETE THIS: using it does nothing
  const DT=f==null&&!window._afkShow&&!ADFIX&&!window.HC&&window.dtTake?window.dtTake():null;if(DT&&DT.adm)window.qNoRoll=1;// DELETE THIS deleted: this roll has one boosted box
@@ -9691,7 +9691,7 @@ function loadWholeGame(){
   sel=Number.isInteger(d.selIndex)&&d.selIndex>=0?inv[d.selIndex]||null:null;
   {const rmk=SEC.map((q,i)=>q.rm?A.length+i:-1).filter(x=>x>=0);if(rmk.length){inv=inv.filter(o=>!rmk.includes(o.k));if(eq&&!inv.includes(eq))eq=null;if(sel&&!inv.includes(sel))sel=null}}// removed auras (Corndog (old)) are taken out of old saves
   /* FIX: auras obtained with the admin panel (marked adm) are never restored from a save or a backup code */
-  inv=inv.filter(o=>!o.adm);if(eq&&!inv.includes(eq))eq=null;if(sel&&!inv.includes(sel))sel=null;
+  {/* every serial #0 aura (admin / no serial / #0) gets a normal serial: the highest existing serial of the same aura+variant+1 (or #1 if there is none), oldest first */const z0=o=>!!o&&((o.adm||o.nsn)&&!(o.sf&&o.sn>=0)||o.sn===0);inv.filter(z0).sort((x,y)=>(x.at||0)-(y.at||0)).forEach(o=>{let mx=0;for(const x of inv)if(x!==o&&!z0(x)&&x.k===o.k&&x.v===o.v&&!!x.hc===!!o.hc&&Number.isInteger(x.sn)&&x.sn>mx)mx=x.sn;delete o.adm;delete o.nsn;delete o.sf;o.sn=mx+1;o.s2=1;try{o.e=snEp(o)}catch(_){o.e=o.hc?4:3}})}if(eq&&!inv.includes(eq))eq=null;if(sel&&!inv.includes(sel))sel=null;
   /* HARDCORE WIPE: auras flagged hc:1 come from before this update and are deleted; the new ones are flagged hc:2 */
   {const nb=inv.length;inv=inv.filter(o=>!o.hc||o.hc>=3);if(eq&&!inv.includes(eq))eq=null;if(sel&&!inv.includes(sel))sel=null;if(nb!==inv.length){const gone=nb-inv.length;setTimeout(()=>{try{toast("Removed "+gone+" old Hardcore auras")}catch(_){}},2400)}}
   /* ONE-TIME: every Damned that existed before this update is deleted. Saves made after it carry dpg:1, so the Damned obtained from now on are kept */
@@ -11097,7 +11097,7 @@ const clvAd=o=>{return 0;const n=Math.max(1,Math.min(20,Math.floor(+o.n)||1));le
   else{at=clvAttr();const sl=Math.max(1,+o.sl||1),vl=Math.max(1,+o.vl||1);m=clvLuck(false,sl).m;for(let j=V.length-1;j>=0;j--)if(!V[j].nr&&Math.random()<Math.min(1,vl/V[j].c)){v=j;break}}
   let x=P.x+(Math.random()<.5?-1:1)*(40+Math.random()*160);x=Math.max(400,Math.min(WW-400,x));
   const gy=GY+WORLD.h(x);let y=Math.min(cam.y+140,gy-220);{const q=WORLD.ceil(x);if(q!==null)y=Math.max(y,q+24)}
-  cp.push({m,v,a:at,adm:window.ADMCOUNT?0:1,up:0,t0:performance.now()/1000,ph:Math.random()*6.28,x,y,land:0,y0:y,dur:5});c++}
+  cp.push({m,v,a:at,adm:0,up:0,t0:performance.now()/1000,ph:Math.random()*6.28,x,y,land:0,y0:y,dur:5});c++}
  if(c>0){const L=cp.slice(-c).filter(q=>q.v>=0);if(L.length){const V0=L.every(q=>q.v===L[0].v)?window.clvVarUp(L[0].v):"VARIANT";window.clvBan(c>1?c+" "+V0+" CLOVERS HAVE SPAWNED":"A "+V0+" CLOVER HAS SPAWNED")}}
  clvUi();return c};
 window.clvRemote=str=>{const p=String(str).split("|");if(p[0]!=="\u00a7clv"||p.length<7)return;const o={mode:p[1]==="x"?"x":"l",m:+p[2],v:+p[3],vl:+p[4],sl:+p[5],n:+p[6],a:p[7]};if(![o.m,o.v,o.vl,o.sl,o.n].every(isFinite))return;clvAd(o)};
@@ -11129,7 +11129,7 @@ const cMake=(o,key,x0)=>{const sh=o.mode==="s",R0=Math.random;if(sh)Math.random=
   const at=o.a==="-"?undefined:(o.a||clvAttr());
   let x=x0;if(x==null){for(let k=0;k<12;k++){x=400+Math.random()*(CMAX-400);if(!WORLD.inRiver(x))break}}else x+=(Math.random()-.5)*80;
   x=Math.max(30,Math.min(CMAX,x));const gy=GY+WORLD.h(x);let y=gy-600;const q=WORLD.ceil(x);if(q!==null)y=Math.max(y,q+24);
-  return{m,v,a:at,adm:window.ADMCOUNT?0:1,up:0,t0:performance.now()/1000,ph:Math.random()*6.28,x,y,land:0,y0:y,dur:5,sid:sh?key:void 0}}
+  return{m,v,a:at,adm:0,up:0,t0:performance.now()/1000,ph:Math.random()*6.28,x,y,land:0,y0:y,dur:5,sid:sh?key:void 0}}
  finally{Math.random=R0}};
 /* BIG GREEN ANNOUNCEMENT: slides in from the top when a clover rain starts or clovers are spawned (everyone who receives the message sees it) */
 const cBan=txt=>window.clvBan(txt);
