@@ -11132,9 +11132,9 @@ const cMake=(o,key,x0)=>{const sh=o.mode==="s",R0=Math.random;if(sh)Math.random=
 /* BIG GREEN ANNOUNCEMENT: slides in from the top when a clover rain starts or clovers are spawned (everyone who receives the message sees it) */
 const cBan=txt=>window.clvBan(txt);
 const cNum=n=>{try{return idxN(n)}catch(_){return String(n)}};
-const cLk=o=>{const v=o.vl>=1,c=o.sl>=1,l=o.lk>=1&&!c;return(v||c||l?" WITH ":" ")+[v?"X"+cNum(o.vl)+" VARIANT LUCK":"",c?"X"+cNum(o.sl)+" CLOVER LUCK":"",l?"X"+cNum(o.lk)+" LUCK":""].filter(Boolean).join(" AND ")};
+const cLk=o=>{const v=o.vl>=1&&!o.vh,c=o.sl>=1,l=o.lk>=1&&!c;return(v||c||l?" WITH ":" ")+[v?"X"+cNum(o.vl)+" VARIANT LUCK":"",c?"X"+cNum(o.sl)+" CLOVER LUCK":"",l?"X"+cNum(o.lk)+" LUCK":""].filter(Boolean).join(" AND ")};
 const cSpTxt=(o,c)=>(o.v>=0?(c>1?c+" "+window.clvVarUp(o.v)+" CLOVERS":"A "+window.clvVarUp(o.v)+" CLOVER"):(c>1?c+" CLOVERS":"A CLOVER"))+(cLk(o)===" "?"":cLk(o))+(c>1?" HAVE":" HAS")+" SPAWNED...";
-const cRainTxt=o=>{const v=o.vl>=1,c=o.sl>=1;if(o.v>=0)return "A "+window.clvVarUp(o.v)+" CLOVER RAIN HAS SPAWNED";return "A CLOVER RAIN"+(v||c?" WITH ":" ")+(v?"X"+cNum(o.vl)+" VARIANT LUCK":"")+(v&&c?" AND ":"")+(c?"X"+cNum(o.sl)+" CLOVER LUCK":"")+" HAS STARTED"};
+const cRainTxt=o=>{const v=o.vl>=1&&!o.vh,c=o.sl>=1;if(o.v>=0)return "A "+window.clvVarUp(o.v)+" CLOVER RAIN HAS SPAWNED";return "A CLOVER RAIN"+(v||c?" WITH ":" ")+(v?"X"+cNum(o.vl)+" VARIANT LUCK":"")+(v&&c?" AND ":"")+(c?"X"+cNum(o.sl)+" CLOVER LUCK":"")+" HAS STARTED"};
 const cAdd=c=>{if(!c||(c.sid&&cadTk.has(c.sid))||cp.length>=800)return 0;cp.push(c);return 1};
 const cSingle=(o,xs,n)=>{return 0;let c=0;xs.forEach((x,k)=>{if(x!=null&&x>=CAVE)return;for(let j=0;j<n;j++)c+=cAdd(cMake(o,o.id+":"+k+":"+j,x))});clvUi();/* announce once per spawn (a long list is split in chunks whose id is 1 char longer) */if(c>0&&o.id.length<=8)cBan(cSpTxt(o,c));return c};
 // rain: every second, "per" clovers fall at random spots over the whole map (cave excluded)
@@ -11155,8 +11155,8 @@ window.cadRemote=str=>{const p=String(str).split("|");if(p[0]!=="\u00a7cad")retu
  if(p[1]==="t"){let ch=0;String(p[2]||"").split(",").slice(0,40).forEach(s=>{if(!s)return;cadTk.add(s);for(let i=cp.length-1;i>=0;i--)if(cp[i].sid===s){cp.splice(i,1);ch=1}});if(ch)clvUi();return}
  if(p[1]==="x"){cadRains.length=0;return}
  const o=cPar(p);if(!o)return;
- if(p[1]==="r"){o.dur=Math.max(1,Math.min(600,Math.floor(+p[7])||60));o.per=Math.max(1,Math.min(20,Math.floor(+p[8])||3));o.vl=+p[9]>=1?+p[9]:0;o.sl=+p[10]>=1?+p[10]:0;cStart(o)}
- else if(p[1]==="s"){const xs=String(p[8]||"").split(",").slice(0,60).map(x=>x==="R"?null:+x).filter(x=>x===null||isFinite(x));o.vl=+p[9]>=1?+p[9]:0;o.sl=+p[10]>=1?+p[10]:0;cSingle(o,xs,Math.max(1,Math.min(20,Math.floor(+p[7])||1)))}};
+ if(p[1]==="r"){o.dur=Math.max(1,Math.min(600,Math.floor(+p[7])||60));o.per=Math.max(1,Math.min(20,Math.floor(+p[8])||3));o.vl=+p[9]>=1?+p[9]:0;o.sl=+p[10]>=1?+p[10]:0;o.vh=p[11]==="1"?1:0;cStart(o)}
+ else if(p[1]==="s"){const xs=String(p[8]||"").split(",").slice(0,60).map(x=>x==="R"?null:+x).filter(x=>x===null||isFinite(x));o.vl=+p[9]>=1?+p[9]:0;o.sl=+p[10]>=1?+p[10]:0;o.vh=p[11]==="1"?1:0;cSingle(o,xs,Math.max(1,Math.min(20,Math.floor(+p[7])||1)))}};
 // ---- UI ----
 C.insertAdjacentHTML("beforeend",`<h4>Clover settings (Rain + singles)</h4><div class="adr"><select class="cdm" style="flex:1;min-width:0"><option value="s">Same for everyone: only 1 player collects it, then it disappears</option><option value="i">Different for everyone: each player collects their own</option></select></div>
 <div class="adr" style="margin-top:6px"><select class="cdt"><option value="all">For everyone (online room)</option><option value="me">Only for me</option></select><input type="text" class="cdl" placeholder="Luck (5k, 1e6) - empty = random" inputmode="decimal" style="flex:1;min-width:120px"></div>
@@ -11184,13 +11184,14 @@ q(".cta").onclick=()=>{if(!AM._on||!AM._on())return;const t=ctm.value,p=ctp.valu
 q(".ctr").onclick=()=>{if(!AM._on||!AM._on())return;const t=ctm.value,p=ctp.value;if(!TM[t])return;TM[t]=TM[t].filter(x=>x!==p);refresh()};
 q(".ctd").onclick=()=>{if(!AM._on||!AM._on())return;delete TM[ctm.value];refresh()};
 const cOpts=()=>{const t=cdl.value.trim(),lk=t?clvPn(t):0;if(t&&!(lk>=1)){toast("Invalid luck");return null}return{id:Math.random().toString(36).slice(2,10),mode:cdm.value,lk,v:+cdv.value,a:cda.value}};
+const cVl=o=>{if(o.v===-2&&!(o.vl>=1)){try{const e=(+VLK||1)*(+EN.vl||1);if(e>1){o.vl=Math.min(e,1.7e308);o.vh=1}}catch(_){}}};
 const head=(k,o)=>"\u00a7cad|"+k+"|"+o.id+"|"+o.mode+"|"+o.lk+"|"+o.v+"|"+o.a+"|";
 const posOf=id=>{if(id===MP.id||id==="me")return P.x;const r=MP.players.get(id);return r&&isFinite(r.tx)?r.tx:NaN};
 q(".crs").onclick=()=>{if(!AM._on||!AM._on())return;const o=cOpts();if(!o)return;o.dur=Math.max(1,Math.min(600,Math.floor(+q(".crd").value)||60));o.per=Math.max(1,Math.min(20,Math.floor(+q(".crp").value)||3));
  {const tv=q(".crvl").value.trim(),ts=q(".crsl").value.trim();o.vl=tv?clvPn(tv):0;o.sl=ts?clvPn(ts):0;if((tv&&!(o.vl>=1))||(ts&&!(o.sl>=1))){toast("Variant luck and Mega+ luck must be 1 or more");return}}
- cStart(o);if(cdt.value==="all"){if(MP.id)mpSend({t:"chat",m:head("r",o)+o.dur+"|"+o.per+"|"+(o.vl||0)+"|"+(o.sl||0)});else toast("Not online: only for you")}};
+ cVl(o);cStart(o);if(cdt.value==="all"){if(MP.id)mpSend({t:"chat",m:head("r",o)+o.dur+"|"+o.per+"|"+(o.vl||0)+"|"+(o.sl||0)+"|"+(o.vh?1:0)});else toast("Not online: only for you")}};
 q(".crx").onclick=()=>{if(!AM._on||!AM._on())return;cadRains.length=0;if(MP.id)mpSend({t:"chat",m:"\u00a7cad|x"});toast("Clover Rain stopped")};
-q(".cps").onclick=()=>{if(!AM._on||!AM._on())return;const o=cOpts();if(!o)return;{const tv=q(".crvl").value.trim(),ts=q(".crsl").value.trim();o.vl=tv?clvPn(tv):0;o.sl=ts?clvPn(ts):0;if((tv&&!(o.vl>=1))||(ts&&!(o.sl>=1))){toast("Variant luck and Mega+ luck must be 1 or more");return}}const sfx="|"+(o.vl||0)+"|"+(o.sl||0);const n1=Math.max(1,Math.min(20,Math.floor(+q(".cpn").value)||1)),s=csp.value;let xs;
+q(".cps").onclick=()=>{if(!AM._on||!AM._on())return;const o=cOpts();if(!o)return;{const tv=q(".crvl").value.trim(),ts=q(".crsl").value.trim();o.vl=tv?clvPn(tv):0;o.sl=ts?clvPn(ts):0;if((tv&&!(o.vl>=1))||(ts&&!(o.sl>=1))){toast("Variant luck and Mega+ luck must be 1 or more");return}}cVl(o);const sfx="|"+(o.vl||0)+"|"+(o.sl||0)+"|"+(o.vh?1:0);const n1=Math.max(1,Math.min(20,Math.floor(+q(".cpn").value)||1)),s=csp.value;let xs;
  if(s==="R")xs=[null];else if(s==="me")xs=[P.x];else if(s.startsWith("p:"))xs=[posOf(s.slice(2))];else xs=(TM[s.slice(2)]||[]).map(posOf);
  xs=xs.filter(x=>x===null||isFinite(x));if(!xs.length){toast("No player found there");return}
  const all=cdt.value==="all"&&MP.id,cs=[];
