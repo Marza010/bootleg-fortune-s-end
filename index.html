@@ -7740,9 +7740,9 @@ function fxCheater(tm,fr){
  if(!fr){/* no back effects: only the hat and the nod */
  } else {
   // green hat (wide brim, round dome) sitting on the nodding head: it follows the same 238 BPM nod as the head
-  {const bt=Math.sin(Math.PI*(((nw+ANP)*238/60)%1)),run=Math.min(1,Math.abs(P.vx)/(4.4*ZC)),fw=Math.min(1,Math.max(0,FL/28)),bob=(P.air?0:-Math.abs(Math.cos(P.t))*3.5*run)*(1-fw),ln=.22*run*(1-fw),S=1.25*ZC,
+  {const bt=Math.sin(Math.PI*(((nw+ANP)*238/60)%1)),dr=P.dir<0?-1:1,Hq=HEADP?g.getTransform().inverse().transformPoint(HEADP):null,hx0=Hq?Hq.x:x+3.2*bt*1.25*dr,hy0=Hq?Hq.y:y-63.75+5*bt,tl=Hq&&typeof LEANN==="number"?LEANN:0,/* the hat is placed on the real head (HEADP, set by the body) in the coordinates of this effect, which already has the size (ZC) applied: it never drifts at any size, walking or jumping */
    Gd=a=>alpha(C("hg","#1ea52b"),a),Gl=a=>alpha(C("hl","#2fc43f"),a),Gk=a=>alpha(C("hd","#0f5a18"),a),Gb=a=>alpha(C("hb","#17331e"),a);
-   g.save();/* same transform as the body in man(): walking bob, forward lean and flip, so the hat stays on the head */g.translate(x,y+bob);g.scale(P.dir*S,S);g.rotate(ln);g.translate(3.2*bt,-51+4*bt);g.rotate(bt*.06);g.translate(0,-6.6);g.scale(.8,.8);g.lineJoin=g.lineCap="round";
+   g.save();g.translate(hx0,hy0);g.rotate(tl+bt*.06*dr);g.translate(0,-8.25);g.lineJoin=g.lineCap="round";
    const gr=g.createLinearGradient(0,-20,0,2);gr.addColorStop(0,Gl(1));gr.addColorStop(.55,Gd(1));gr.addColorStop(1,Gk(1));
    g.fillStyle=gr;g.beginPath();g.moveTo(-14,0);g.bezierCurveTo(-16,-22,16,-22,14,0);g.closePath();g.fill();g.lineWidth=1.6;g.strokeStyle=Gb(1);g.stroke();
    g.fillStyle=Gb(1);g.beginPath();g.ellipse(0,1.5,25,5.4,0,0,TP);g.fill();
@@ -9713,7 +9713,7 @@ function loadWholeGame(){
   sel=Number.isInteger(d.selIndex)&&d.selIndex>=0?inv[d.selIndex]||null:null;
   {const rmk=SEC.map((q,i)=>q.rm?A.length+i:-1).filter(x=>x>=0);if(rmk.length){inv=inv.filter(o=>!rmk.includes(o.k));if(eq&&!inv.includes(eq))eq=null;if(sel&&!inv.includes(sel))sel=null}}// removed auras (Corndog (old)) are taken out of old saves
   /* FIX: auras obtained with the admin panel (marked adm) are never restored from a save or a backup code */
-  {/* every serial #0 aura (admin / no serial / #0) gets a normal serial: the highest existing serial of the same aura+variant+1 (or #1 if there is none), oldest first */const z0=o=>!!o&&((o.adm||o.nsn)&&!(o.sf&&o.sn>=0)||o.sn===0);inv.filter(z0).sort((x,y)=>(x.at||0)-(y.at||0)).forEach(o=>{let mx=0;for(const x of inv)if(x!==o&&!z0(x)&&x.k===o.k&&x.v===o.v&&!!x.hc===!!o.hc&&Number.isInteger(x.sn)&&x.sn>mx)mx=x.sn;delete o.adm;delete o.nsn;delete o.sf;o.sn=mx+1;o.s2=1;try{o.e=snEp(o)}catch(_){o.e=o.hc?4:3}})}if(eq&&!inv.includes(eq))eq=null;if(sel&&!inv.includes(sel))sel=null;
+  /* serial #0 auras (admin / no serial / #0) keep their #0 when the save is loaded: they are never turned into #1 or any other serial */if(eq&&!inv.includes(eq))eq=null;if(sel&&!inv.includes(sel))sel=null;
   /* HARDCORE WIPE: auras flagged hc:1 come from before this update and are deleted; the new ones are flagged hc:2 */
   {const nb=inv.length;inv=inv.filter(o=>!o.hc||o.hc>=3);if(eq&&!inv.includes(eq))eq=null;if(sel&&!inv.includes(sel))sel=null;if(nb!==inv.length){const gone=nb-inv.length;setTimeout(()=>{try{toast("Removed "+gone+" old Hardcore auras")}catch(_){}},2400)}}
   /* ONE-TIME: every Damned that existed before this update is deleted. Saves made after it carry dpg:1, so the Damned obtained from now on are kept */
