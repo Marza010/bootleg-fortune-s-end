@@ -1146,7 +1146,6 @@ try{SEC.push({n:"GRIEF",rng:-436879,srng:436879000000,noroll:1,nofx:1,st:{f:["#f
 try{SEC.push({n:"UNLIMITED",rng:-6666.6666,srng:6666666666.66,trng:6666666.66,noroll:1,nofx:1,txt:"-,666.66 RNG",st:{f:["#b56bff","#6a1fd0"],fv:1,s:["#1a0a4a","#2b0f7a"],sw:4,sh:"#7a3cff",it:1,ff:"'Russo One','Arial Black',sans-serif",fz:1.1}});
 }catch(__e){console.error("[init-guard]",__e)}// UNLIMITED: Super Secret, only while equipping the Reaper enchant, 1 in 6,666,666.66 TRNG (text only for now, no aura effect)
 try{SEC.push({n:"Troll",rng:-420,srng:6.9e9,nofx:1,st:{f:"#ffffff",s:["#000000"],sw:4.5}});
-SEC.push({n:"cheater",rng:-1,srng:-1,noroll:1,adminOnly:1,nofx:1,txt:"cheating = fun",st:{f:["#3dff6e","#1fc24f","#0a5c20"],s:["#000000"],sw:4.5}});// cheater: SRNG -1 (?What?), hidden from the Index, only given by the admin panel
 }catch(__e){console.error("[init-guard]",__e)}// Troll: shows up as a fake 1T+ secret, then reveals itself on ACCEPT
 try{SEC.push({n:"DOND",rng:-1,srng:98767890000000003,noroll:1,txt:"-.",st:{f:"#3ddc4a",s:["#000000"],sw:5,ff:"system-ui,sans-serif",fz:1.15,num:{f:"#3ddc4a",s:["#000000"],sw:4,ff:"system-ui,sans-serif"}}});
 }catch(__e){console.error("[init-guard]",__e)}// DOND: Super Secret, only from an Attainable rolled next to The Eternal Overture (replaces the Attainable); RNG always shown as "-."
@@ -1390,6 +1389,7 @@ try{SEC.push({n:"LAYERS",rng:-5e8,srng:20e12,nofx:1,st:{f:["#ff8a8a","#ffb0b0","
 }catch(__e){console.error("[init-guard]",__e)}// LAYERS: Full Secret, 20T SRNG (rolled by SRNG like normal secrets), display RNG -500,000,000. Name and RNG are shaded red on top / light blue below, bold italic. The character floats lying back with arms and legs hanging a little downwards, inside a pink-violet storm of white energy orbs, rings, lightning and speed streaks (fxLayers). Added at the end so saved indexes stay the same
 try{SEC.push({n:"-^Network^-",rng:-30000,srng:1e11,gl:1,nofx:1,st:{f:["#f2fbff","#8fd8ff","#3f86ff"],fv:1,s:["#06123f","#0a2272"],sw:4.5,sh:"#4db8ff",ff:"Rubik,'Arial Black',sans-serif",fz:1.1,num:{f:["#f2fbff","#8fd8ff","#3f86ff"],fv:1,s:["#06123f","#0a2272"],sw:3.5,ff:"Rubik,'Arial Black',sans-serif"}}});
 }catch(__e){console.error("[init-guard]",__e)}// -^Network^-: Full Secret, only during the Glitched Moon, 100B SRNG (rolled with Secret Luck), display RNG -30,000. Blue network aura with a slowly turning sphere
+try{SEC.push({n:"cheater",rng:-1,srng:-1,noroll:1,adminOnly:1,nofx:1,txt:"cheating = fun",st:{f:["#3dff6e","#1fc24f","#0a5c20"],s:["#000000"],sw:4.5}});}catch(__e){console.error("[init-guard]",__e)}// cheater: SRNG -1 (?What?), hidden from the Index, only given by the admin panel. Added at the END so saved/multiplayer indexes of the other auras (DOND etc.) stay the same
 const auraRngText=(k,r,compact=false)=>{const q=SEC[k-A.length],value=fmt(r);// in-game RNG is never abbreviated (full number with commas), inventory included
 if(q&&q.hid)return"";if(q&&q.n==="GLACIER")return"-0 RNG";if(q&&q.n==="«ZENITH»")return"《"+fmt(r!=null?r:q.rng)+" RNG》";if(q&&r!=null&&!(q.txt&&!numericAuraDisplay(q))&&V.some(z=>{if(!(z.m<0))return false;const x=rnd(nm(q.rng,z.m));return Math.abs(r-x)<=Math.max(.02,Math.abs(x)*1e-9)}))return value+" RNG";if(q&&(q.n==="UNLIMITED"||q.n==="Egginology"))return Math.abs(r-rnd(q.rng))<.02?String(q.txt):value+" RNG";if(q&&q.txt&&!numericAuraDisplay(q))return String(q.txt);if(q&&NO_RNG_SUFFIX.has(q.n))return value;return value+" RNG"};
 const variantMultiplier=v=>v>=0&&V[v]&&Number.isFinite(+V[v].m)?+V[v].m:1;
@@ -10622,7 +10622,7 @@ fill();setInterval(()=>{if(adm.classList.contains("show"))try{fill()}catch(_){}}
 adm.querySelector(".adfs").onclick=()=>{if(!isOn())return;const to=ft.value;if(!to){toast("No player selected");return}
  if(typeof MP==="undefined"||!MP.ws||MP.ws.readyState!==1||!MP.id){toast("Not connected to multiplayer");return}
  const k=+$("ts").value;if(!Number.isInteger(k)){toast("Choose an aura above");return}
- const lg=fl.checked?1:0,msg={t:"fxr",k,v:String($("tv").value),l:lg,ts:Date.now()};if(to!=="*")msg.to=to;
+ const lg=fl.checked?1:0,msg={t:"fxr",k,v:String($("tv").value),l:lg,ts:Date.now()};if(k>=A.length&&SEC[k-A.length])msg.n=SEC[k-A.length].n;if(to!=="*")msg.to=to;
  try{MP.ws.send(JSON.stringify(msg));const who=to==="*"?"everyone":((MP.players.get(to)||{}).name||"player");toast("Fixed roll sent to "+who+(lg?" (legit)":" (not legit)"))}catch(e){toast("Could not send")}}}
 adm.querySelector(".adad").onclick=()=>{if(!isOn())return;const k=+sa.value,v=+sv.value,q=Math.max(1,Math.min(500,Math.floor(Number(adm.querySelector(".adq").value)||1)));
  const sec=SEC[k-A.length],m=v>=0?V[v].m:1;
@@ -10639,7 +10639,7 @@ adm.querySelector(".adall").onclick=()=>{if(!isOn())return;const v=+sv.value,q=M
 
 try{(()=>{
 /* FIXED ROLL FROM AN ADMIN: the next roll of this player gives the chosen aura/variant in one box; legit = counts like a normal roll */
-window.fxrRecv=(m,r)=>{if(!r||!m)return;const k=m.k,vs=String(m.v==null?"a":m.v);
+window.fxrRecv=(m,r)=>{if(!r||!m)return;let k=m.k;const vs=String(m.v==null?"a":m.v);if(typeof m.n==="string"){const si=SEC.findIndex(q=>q.n===m.n);if(si<0)return;k=A.length+si}
  if(!Number.isInteger(k)||k<0||k>=A.length+SEC.length)return;
  if(!(vs==="a"||vs==="n"||(/^\d{1,3}$/.test(vs)&&+vs<V.length)))return;
  window._fxQ={k,v:vs,legit:m.l===1||m.l===true,t:Date.now()};
