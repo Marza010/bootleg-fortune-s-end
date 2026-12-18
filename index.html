@@ -1146,7 +1146,7 @@ try{SEC.push({n:"GRIEF",rng:-436879,srng:436879000000,noroll:1,nofx:1,st:{f:["#f
 try{SEC.push({n:"UNLIMITED",rng:-6666.6666,srng:6666666666.66,trng:6666666.66,noroll:1,nofx:1,txt:"-,666.66 RNG",st:{f:["#b56bff","#6a1fd0"],fv:1,s:["#1a0a4a","#2b0f7a"],sw:4,sh:"#7a3cff",it:1,ff:"'Russo One','Arial Black',sans-serif",fz:1.1}});
 }catch(__e){console.error("[init-guard]",__e)}// UNLIMITED: Super Secret, only while equipping the Reaper enchant, 1 in 6,666,666.66 TRNG (text only for now, no aura effect)
 try{SEC.push({n:"Troll",rng:-420,srng:6.9e9,nofx:1,st:{f:"#ffffff",s:["#000000"],sw:4.5}});
-SEC.push({n:"cheater",rng:-1,srng:-1,noroll:1,adminOnly:1,nofx:1,txt:"cheating = fun",st:{f:["#22d65a","#ff2f2f","#2f7dff"],s:["#000000"],sw:4.5}});// cheater: SRNG -1 (?What?), hidden from the Index, only given by the admin panel
+SEC.push({n:"cheater",rng:-1,srng:-1,noroll:1,adminOnly:1,nofx:1,txt:"cheating = fun",st:{f:["#3dff6e","#1fc24f","#0a5c20"],s:["#000000"],sw:4.5}});// cheater: SRNG -1 (?What?), hidden from the Index, only given by the admin panel
 }catch(__e){console.error("[init-guard]",__e)}// Troll: shows up as a fake 1T+ secret, then reveals itself on ACCEPT
 try{SEC.push({n:"DOND",rng:-1,srng:98767890000000003,noroll:1,txt:"-.",st:{f:"#3ddc4a",s:["#000000"],sw:5,ff:"system-ui,sans-serif",fz:1.15,num:{f:"#3ddc4a",s:["#000000"],sw:4,ff:"system-ui,sans-serif"}}});
 }catch(__e){console.error("[init-guard]",__e)}// DOND: Super Secret, only from an Attainable rolled next to The Eternal Overture (replaces the Attainable); RNG always shown as "-."
@@ -7740,9 +7740,9 @@ function fxCheater(tm,fr){
  if(!fr){/* no back effects: only the hat and the nod */
  } else {
   // green hat (wide brim, round dome) sitting on the nodding head: it follows the same 238 BPM nod as the head
-  {const bt=Math.sin(Math.PI*(((nw+ANP)*238/60)%1)),dr=P.dir<0?-1:1,hx0=x+3.2*bt*1.25*dr,hy0=y-72+4*bt*1.25,
+  {const bt=Math.sin(Math.PI*(((nw+ANP)*238/60)%1)),run=Math.min(1,Math.abs(P.vx)/(4.4*ZC)),fw=Math.min(1,Math.max(0,FL/28)),bob=(P.air?0:-Math.abs(Math.cos(P.t))*3.5*run)*(1-fw),ln=.22*run*(1-fw),S=1.25*ZC,
    Gd=a=>alpha(C("hg","#1ea52b"),a),Gl=a=>alpha(C("hl","#2fc43f"),a),Gk=a=>alpha(C("hd","#0f5a18"),a),Gb=a=>alpha(C("hb","#17331e"),a);
-   g.save();g.translate(hx0,hy0);g.rotate(bt*.06*dr);g.lineJoin=g.lineCap="round";
+   g.save();/* same transform as the body in man(): walking bob, forward lean and flip, so the hat stays on the head */g.translate(x,y+bob);g.scale(P.dir*S,S);g.rotate(ln);g.translate(3.2*bt,-51+4*bt);g.rotate(bt*.06);g.translate(0,-6.6);g.scale(.8,.8);g.lineJoin=g.lineCap="round";
    const gr=g.createLinearGradient(0,-20,0,2);gr.addColorStop(0,Gl(1));gr.addColorStop(.55,Gd(1));gr.addColorStop(1,Gk(1));
    g.fillStyle=gr;g.beginPath();g.moveTo(-14,0);g.bezierCurveTo(-16,-22,16,-22,14,0);g.closePath();g.fill();g.lineWidth=1.6;g.strokeStyle=Gb(1);g.stroke();
    g.fillStyle=Gb(1);g.beginPath();g.ellipse(0,1.5,25,5.4,0,0,TP);g.fill();
