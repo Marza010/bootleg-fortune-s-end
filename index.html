@@ -948,6 +948,10 @@ for(const [n] of L){if(cur&&cur.n===n)continue;const on=window[n+"On"],sp=window
 if(cur){const rem=cur.e*1000-now,st=window[cur.n+"Start"];if(rem>0&&st)st(rem)}}catch(e){}};
 setInterval(sync,1000);document.addEventListener("visibilitychange",sync);sync();
 
+// ===== CLOVER ANNOUNCEMENT BANNER (global): "A <VARIANT> CLOVER RAIN HAS SPAWNED" / "A <VARIANT> CLOVER HAS SPAWNED" =====
+window.clvBan=(()=>{let el=null,t1=0,t2=0;return txt=>{try{if(!el){const st=document.createElement("style");st.textContent="#cbn{position:fixed;left:50%;top:calc(70px + env(safe-area-inset-top,0px));transform:translate(-50%,-250%);z-index:100010;max-width:94vw;padding:10px 18px;text-align:center;font:900 clamp(16px,5.2vw,34px)/1.15 system-ui,sans-serif;letter-spacing:.5px;color:#4dff6d;text-shadow:0 0 6px #000,0 0 14px #1fd64a,0 2px 0 #0a3d16;background:rgba(6,24,10,.72);border:2px solid #4dff6d;border-radius:14px;box-shadow:0 0 22px rgba(77,255,109,.55);pointer-events:none;transition:transform .55s cubic-bezier(.2,1.2,.3,1)}#cbn.on{transform:translate(-50%,0)}";document.head.appendChild(st);el=document.createElement("div");el.id="cbn";document.body.appendChild(el)}
+clearTimeout(t1);clearTimeout(t2);el.classList.remove("on");el.textContent=txt;void el.offsetWidth;t1=setTimeout(()=>el.classList.add("on"),30);t2=setTimeout(()=>el.classList.remove("on"),6500)}catch(_){}}})();
+window.clvVarUp=v=>{try{return String(vdn(v)).toUpperCase()}catch(_){return"VARIANT"}};
 // ===== GLOBAL CLOVER RAIN (Thinking Space II): every hour, at the start of the hour (UTC, same moment for everyone, no luck involved). It lasts 60 s and every second a clover x50-x200 with the Thinking Space II variant falls on you =====
 {const RD=60;
 const rat=sec=>{const a=Math.floor(sec/HOUR)*HOUR;return sec<a+RD?{s:a,e:a+RD}:null};
@@ -957,7 +961,7 @@ window.rainVar=()=>{const L=V.map((q,i)=>i).filter(i=>V[i].m<0),x=Math.sin((Math
 const pill=document.createElement("div");pill.style.cssText="position:fixed;left:50%;top:calc(244px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:3;display:none;padding:4px 12px;border-radius:999px;background:rgba(16,16,18,.88);border:1.5px solid #e8e8ee;color:#f4f4f8;font:800 13px system-ui;text-shadow:0 0 6px #000;box-shadow:0 0 12px rgba(255,255,255,.35);pointer-events:none;white-space:nowrap";document.body.appendChild(pill);
 let was=false;
 const tick=()=>{try{const e=window.tsRainEnd(),on=e>Date.now();
-if(on){const q=Math.ceil((e-Date.now())/1000);pill.textContent="\u2601 "+vdn(window.rainVar())+" Clover Rain "+Math.floor(q/60)+":"+String(q%60).padStart(2,"0");pill.style.display="block";if(!was){try{toast("A "+vdn(window.rainVar())+" clover rain has started");was=true}catch(_){}}}
+if(on){const q=Math.ceil((e-Date.now())/1000);pill.textContent="\u2601 "+vdn(window.rainVar())+" Clover Rain "+Math.floor(q/60)+":"+String(q%60).padStart(2,"0");pill.style.display="block";if(!was){try{toast("A "+vdn(window.rainVar())+" clover rain has started");window.clvBan("A "+window.clvVarUp(window.rainVar())+" CLOVER RAIN HAS SPAWNED")}catch(_){}was=true}}
 else{pill.style.display="none";if(was){try{toast("The clover rain has ended")}catch(_){}was=false}}}catch(_){}};
 setInterval(tick,1000);tick()}
 })();
@@ -10921,8 +10925,9 @@ const clvSpawn=sky=>{if(P.x>=25950)return;/* Crystal Cavern (x>=26000): no clove
  else if(sky){x=P.x+(Math.random()<.5?-1:1)*(40+Math.random()*50)}// Clover enchant: appears in the sky right above the player (a little to the side so you see it land)
  else{for(let k=0;k<30;k++){x=P.x+(Math.random()<.5?-1:1)*(30+Math.random()*170)*PXM;x=Math.max(400,Math.min(WW-400,x));if(!WORLD.inRiver(x))break}}// no enchant: somewhere on the map, 30-200 m from the player
  if(x>=26000)return;const gy=GY+WORLD.h(x);let y=gy-520;if(sky)y=Math.min(cam.y+140,gy-220);{const q=WORLD.ceil(x);if(q!==null)y=Math.max(y,q+24)}// they always come down from the sky; enchant clovers start inside the screen so the light spawn is seen
- cp.push({m,v:sky===3?window.rainVar():sky===2?(()=>{const o=EN.vl;let v=-1;try{EN.vl=o*100;v=rollVar()}finally{EN.vl=o}return v<0?0:v})():rollVar(),a:clvAttr(),up,t0:performance.now()/1000,ph:Math.random()*6.28,x,y,land:0,y0:y,dur:sky?5:0})};// dur: enchant clovers need exactly 5 s to reach the ground
-setInterval(()=>{tc++;let has=0;E.eq.forEach(id=>{const e=E.inv.find(x=>x.id===id);if(e&&e.s.cl){has=1;window.clL(e.s).forEach(c=>{if(tc%c===0&&cp.length<20)clvSpawn(1)})}});if(!has&&tc%60===0&&cp.length<20)clvSpawn(0);if((E.pa.rain||0)>Date.now()&&cp.length<50)clvSpawn(2);if(window.tsRainOn&&window.tsRainOn()&&cp.length<120)clvSpawn(3);clvUi()},1000);
+ cp.push({m,v:sky===3?window.rainVar():sky===2?(()=>{const o=EN.vl;let v=-1;try{EN.vl=o*100;v=rollVar()}finally{EN.vl=o}return v<0?0:v})():rollVar(),a:clvAttr(),up,t0:performance.now()/1000,ph:Math.random()*6.28,x,y,land:0,y0:y,dur:sky?5:0});if(sky<2){const q=cp[cp.length-1];if(q&&q.v>=0)window.clvBan("A "+window.clvVarUp(q.v)+" CLOVER HAS SPAWNED")}};// dur: enchant clovers need exactly 5 s to reach the ground
+var clvPR=false;try{clvPR=(E.pa.rain||0)>Date.now()}catch(_){}
+setInterval(()=>{{const pr=(E.pa.rain||0)>Date.now();if(pr&&!clvPR)window.clvBan("A VARIANT CLOVER RAIN HAS SPAWNED");clvPR=pr}tc++;let has=0;E.eq.forEach(id=>{const e=E.inv.find(x=>x.id===id);if(e&&e.s.cl){has=1;window.clL(e.s).forEach(c=>{if(tc%c===0&&cp.length<20)clvSpawn(1)})}});if(!has&&tc%60===0&&cp.length<20)clvSpawn(0);if((E.pa.rain||0)>Date.now()&&cp.length<50)clvSpawn(2);if(window.tsRainOn&&window.tsRainOn()&&cp.length<120)clvSpawn(3);clvUi()},1000);
 var clvRS=0;window.clvRender2=()=>{if(clvRS)return;clvRS=setTimeout(()=>{clvRS=0;try{render()}catch(_){}},E.cl&&E.cl.length>500?1000:250)};
 // ---- Offline clovers: while the game is closed, every equipped Clover enchant gives 1 random clover per interval (max 20000 per return) ----
 {const SK="rngClvSeen";let last=0;try{last=+localStorage.getItem(SK)||0}catch(e){}
@@ -11049,6 +11054,7 @@ const clvAd=o=>{const n=Math.max(1,Math.min(20,Math.floor(+o.n)||1));let c=0;
   let x=P.x+(Math.random()<.5?-1:1)*(40+Math.random()*160);x=Math.max(400,Math.min(WW-400,x));
   const gy=GY+WORLD.h(x);let y=Math.min(cam.y+140,gy-220);{const q=WORLD.ceil(x);if(q!==null)y=Math.max(y,q+24)}
   cp.push({m,v,a:at,adm:window.ADMCOUNT?0:1,up:0,t0:performance.now()/1000,ph:Math.random()*6.28,x,y,land:0,y0:y,dur:5});c++}
+ if(c>0){const L=cp.slice(-c).filter(q=>q.v>=0);if(L.length){const V0=L.every(q=>q.v===L[0].v)?window.clvVarUp(L[0].v):"VARIANT";window.clvBan(c>1?c+" "+V0+" CLOVERS HAVE SPAWNED":"A "+V0+" CLOVER HAS SPAWNED")}}
  clvUi();return c};
 window.clvRemote=str=>{const p=String(str).split("|");if(p[0]!=="\u00a7clv"||p.length<7)return;const o={mode:p[1]==="x"?"x":"l",m:+p[2],v:+p[3],vl:+p[4],sl:+p[5],n:+p[6],a:p[7]};if(![o.m,o.v,o.vl,o.sl,o.n].every(isFinite))return;clvAd(o)};
 {const AM=document.getElementById("adm"),C=AM.querySelector(".adc"),sv0=AM.querySelector(".adsv");
@@ -11079,10 +11085,16 @@ const cMake=(o,key,x0)=>{const sh=o.mode==="s",R0=Math.random;if(sh)Math.random=
   x=Math.max(30,Math.min(CMAX,x));const gy=GY+WORLD.h(x);let y=gy-600;const q=WORLD.ceil(x);if(q!==null)y=Math.max(y,q+24);
   return{m,v,a:at,adm:window.ADMCOUNT?0:1,up:0,t0:performance.now()/1000,ph:Math.random()*6.28,x,y,land:0,y0:y,dur:5,sid:sh?key:void 0}}
  finally{Math.random=R0}};
+/* BIG GREEN ANNOUNCEMENT: slides in from the top when a clover rain starts or clovers are spawned (everyone who receives the message sees it) */
+const cBan=txt=>window.clvBan(txt);
+const cNum=n=>{try{return idxN(n)}catch(_){return String(n)}};
+const cLk=o=>{const v=o.vl>=1,c=o.sl>=1,l=o.lk>=1&&!c;return(v||c||l?" WITH ":" ")+[v?"X"+cNum(o.vl)+" VARIANT LUCK":"",c?"X"+cNum(o.sl)+" CLOVER LUCK":"",l?"X"+cNum(o.lk)+" LUCK":""].filter(Boolean).join(" AND ")};
+const cSpTxt=(o,c)=>(o.v>=0?(c>1?c+" "+window.clvVarUp(o.v)+" CLOVERS":"A "+window.clvVarUp(o.v)+" CLOVER"):(c>1?c+" CLOVERS":"A CLOVER"))+(cLk(o)===" "?"":cLk(o))+(c>1?" HAVE":" HAS")+" SPAWNED...";
+const cRainTxt=o=>{const v=o.vl>=1,c=o.sl>=1;if(o.v>=0)return "A "+window.clvVarUp(o.v)+" CLOVER RAIN HAS SPAWNED";return "A CLOVER RAIN"+(v||c?" WITH ":" ")+(v?"X"+cNum(o.vl)+" VARIANT LUCK":"")+(v&&c?" AND ":"")+(c?"X"+cNum(o.sl)+" CLOVER LUCK":"")+" HAS STARTED"};
 const cAdd=c=>{if(!c||(c.sid&&cadTk.has(c.sid))||cp.length>=800)return 0;cp.push(c);return 1};
-const cSingle=(o,xs,n)=>{let c=0;xs.forEach((x,k)=>{if(x!=null&&x>=CAVE)return;for(let j=0;j<n;j++)c+=cAdd(cMake(o,o.id+":"+k+":"+j,x))});clvUi();return c};
+const cSingle=(o,xs,n)=>{let c=0;xs.forEach((x,k)=>{if(x!=null&&x>=CAVE)return;for(let j=0;j<n;j++)c+=cAdd(cMake(o,o.id+":"+k+":"+j,x))});clvUi();/* announce once per spawn (a long list is split in chunks whose id is 1 char longer) */if(c>0&&o.id.length<=8)cBan(cSpTxt(o,c));return c};
 // rain: every second, "per" clovers fall at random spots over the whole map (cave excluded)
-const cStart=o=>{o.start=Date.now();o.last=-1;cadRains.push(o);cTick();try{toast("Clover Rain started ("+(o.mode==="s"?"same for everyone":"different for everyone")+", "+o.dur+"s)")}catch(_){}};
+const cStart=o=>{cBan(cRainTxt(o));o.start=Date.now();o.last=-1;cadRains.push(o);cTick();try{toast("Clover Rain started ("+(o.mode==="s"?"same for everyone":"different for everyone")+", "+o.dur+"s)")}catch(_){}};
 const cTick=()=>{const now=Date.now();let any=0;for(let i=cadRains.length-1;i>=0;i--){const o=cadRains[i],s=Math.floor((now-o.start)/1000);if(s>=o.dur){cadRains.splice(i,1);try{toast("Clover Rain ended")}catch(_){}continue}
  for(let k=Math.max(o.last+1,o.mode==="s"?0:s-2);k<=s;k++){for(let j=0;j<o.per;j++)cAdd(cMake(o,o.id+":"+k+":"+j,null));o.last=k;any=1}}if(any)clvUi()};
 setInterval(cTick,1000);
@@ -11100,7 +11112,7 @@ window.cadRemote=str=>{const p=String(str).split("|");if(p[0]!=="\u00a7cad")retu
  if(p[1]==="x"){cadRains.length=0;return}
  const o=cPar(p);if(!o)return;
  if(p[1]==="r"){o.dur=Math.max(1,Math.min(600,Math.floor(+p[7])||60));o.per=Math.max(1,Math.min(20,Math.floor(+p[8])||3));o.vl=+p[9]>=1?+p[9]:0;o.sl=+p[10]>=1?+p[10]:0;cStart(o)}
- else if(p[1]==="s"){const xs=String(p[8]||"").split(",").slice(0,60).map(x=>x==="R"?null:+x).filter(x=>x===null||isFinite(x));cSingle(o,xs,Math.max(1,Math.min(20,Math.floor(+p[7])||1)))}};
+ else if(p[1]==="s"){const xs=String(p[8]||"").split(",").slice(0,60).map(x=>x==="R"?null:+x).filter(x=>x===null||isFinite(x));o.vl=+p[9]>=1?+p[9]:0;o.sl=+p[10]>=1?+p[10]:0;cSingle(o,xs,Math.max(1,Math.min(20,Math.floor(+p[7])||1)))}};
 // ---- UI ----
 C.insertAdjacentHTML("beforeend",`<h4>Clover settings (Rain + singles)</h4><div class="adr"><select class="cdm" style="flex:1;min-width:0"><option value="s">Same for everyone: only 1 player collects it, then it disappears</option><option value="i">Different for everyone: each player collects their own</option></select></div>
 <div class="adr" style="margin-top:6px"><select class="cdt"><option value="all">For everyone (online room)</option><option value="me">Only for me</option></select><input type="text" class="cdl" placeholder="Luck (5k, 1e6) - empty = random" inputmode="decimal" style="flex:1;min-width:120px"></div>
@@ -11108,7 +11120,7 @@ C.insertAdjacentHTML("beforeend",`<h4>Clover settings (Rain + singles)</h4><div 
 <h4>Clover Rain (whole map, no cave)</h4><div class="adr"><input type="number" class="crd" min="1" max="600" value="60" inputmode="numeric" style="width:70px" title="Duration in seconds"><span style="font:12px system-ui;opacity:.8">sec</span><input type="number" class="crp" min="1" max="20" value="3" inputmode="numeric" style="width:60px" title="Clovers per second"><span style="font:12px system-ui;opacity:.8">/ sec</span><button type="button" class="crs">Start rain</button><button type="button" class="g crx">Stop</button></div>
 <div class="adr" style="margin-top:6px"><input type="text" class="crvl" placeholder="Variant luck (empty = normal)" inputmode="decimal" title="Variant luck of the rain clovers: x100 = Shiny or better, Midas 1 in 5, Bronze 1 in 2.5..." style="flex:1;min-width:120px"><input type="text" class="crsl" placeholder="Mega+ luck (empty = x1)" inputmode="decimal" title="Multiplies the chance of Mega, Giga, Nexus, Titanic and Perlica clovers: x10 = Mega 1 in 10 instead of 1 in 100" style="flex:1;min-width:120px"></div>
 <div style="font:12px system-ui;opacity:.8;margin-top:4px">Variant luck: only with \"Random variant\" (x100 = Shiny+, Midas 1 in 5, Bronze 1 in 2.5). Mega+ luck: only with empty Luck (x10 = Mega 1 in 10 instead of 1 in 100, Perlica 1 in 100k instead of 1 in 1M).</div>
-<h4>Single clovers</h4><div class="adr"><select class="csp" style="flex:1;min-width:0"></select><input type="number" class="cpn" min="1" max="20" value="1" inputmode="numeric" style="width:60px" title="Clovers per spot"><button type="button" class="cps">Spawn</button></div>
+<h4>Single clovers (same luck fields as the rain above; Random on the map, or above a player / team)</h4><div class="adr"><select class="csp" style="flex:1;min-width:0"></select><input type="number" class="cpn" min="1" max="20" value="1" inputmode="numeric" style="width:60px" title="Clovers per spot"><button type="button" class="cps">Spawn</button></div>
 <h4>Teams</h4><div class="adr"><input type="text" class="ctn" placeholder="Team name" maxlength="20" style="flex:1;min-width:0"><button type="button" class="g ctc">New team</button></div>
 <div class="adr" style="margin-top:6px"><select class="ctp" style="flex:1;min-width:0"></select><select class="ctm" style="flex:1;min-width:0"></select></div>
 <div class="adr" style="margin-top:6px"><button type="button" class="g cta">Add to team</button><button type="button" class="g ctr">Remove</button><button type="button" class="r ctd">Delete team</button></div><div class="ctl" style="font:12px system-ui;opacity:.85;margin-top:4px;white-space:pre-wrap"></div>`);
@@ -11134,12 +11146,12 @@ q(".crs").onclick=()=>{if(!AM._on||!AM._on())return;const o=cOpts();if(!o)return
  {const tv=q(".crvl").value.trim(),ts=q(".crsl").value.trim();o.vl=tv?clvPn(tv):0;o.sl=ts?clvPn(ts):0;if((tv&&!(o.vl>=1))||(ts&&!(o.sl>=1))){toast("Variant luck and Mega+ luck must be 1 or more");return}}
  cStart(o);if(cdt.value==="all"){if(MP.id)mpSend({t:"chat",m:head("r",o)+o.dur+"|"+o.per+"|"+(o.vl||0)+"|"+(o.sl||0)});else toast("Not online: only for you")}};
 q(".crx").onclick=()=>{if(!AM._on||!AM._on())return;cadRains.length=0;if(MP.id)mpSend({t:"chat",m:"\u00a7cad|x"});toast("Clover Rain stopped")};
-q(".cps").onclick=()=>{if(!AM._on||!AM._on())return;const o=cOpts();if(!o)return;const n1=Math.max(1,Math.min(20,Math.floor(+q(".cpn").value)||1)),s=csp.value;let xs;
+q(".cps").onclick=()=>{if(!AM._on||!AM._on())return;const o=cOpts();if(!o)return;{const tv=q(".crvl").value.trim(),ts=q(".crsl").value.trim();o.vl=tv?clvPn(tv):0;o.sl=ts?clvPn(ts):0;if((tv&&!(o.vl>=1))||(ts&&!(o.sl>=1))){toast("Variant luck and Mega+ luck must be 1 or more");return}}const sfx="|"+(o.vl||0)+"|"+(o.sl||0);const n1=Math.max(1,Math.min(20,Math.floor(+q(".cpn").value)||1)),s=csp.value;let xs;
  if(s==="R")xs=[null];else if(s==="me")xs=[P.x];else if(s.startsWith("p:"))xs=[posOf(s.slice(2))];else xs=(TM[s.slice(2)]||[]).map(posOf);
  xs=xs.filter(x=>x===null||isFinite(x));if(!xs.length){toast("No player found there");return}
  const all=cdt.value==="all"&&MP.id,cs=[];
- {const base=head("s",o)+n1+"|";let cur=[];xs.forEach(x=>{const z=x===null?"R":String(Math.round(x));if(cur.length&&base.length+1+cur.map(y=>y===null?"R":String(Math.round(y))).join(",").length+1+z.length>134){cs.push(cur);cur=[]}cur.push(x)});if(cur.length)cs.push(cur)}
- let c=0;cs.forEach((part,ci)=>{const oc=ci?{...o,id:o.id+String.fromCharCode(96+ci)}:o;c+=cSingle(oc,part,n1);if(all){const send=()=>mpSend({t:"chat",m:head("s",oc)+n1+"|"+part.map(x=>x===null?"R":Math.round(x)).join(",")});if(ci)setTimeout(send,ci*350);else send()}});
+ {const base=head("s",o)+n1+"|";let cur=[];xs.forEach(x=>{const z=x===null?"R":String(Math.round(x));if(cur.length&&base.length+sfx.length+1+cur.map(y=>y===null?"R":String(Math.round(y))).join(",").length+1+z.length>134){cs.push(cur);cur=[]}cur.push(x)});if(cur.length)cs.push(cur)}
+ let c=0;cs.forEach((part,ci)=>{const oc=ci?{...o,id:o.id+String.fromCharCode(96+ci)}:o;c+=cSingle(oc,part,n1);if(all){const send=()=>mpSend({t:"chat",m:head("s",oc)+n1+"|"+part.map(x=>x===null?"R":Math.round(x)).join(",")+sfx});if(ci)setTimeout(send,ci*350);else send()}});
  let t="Spawned "+c+" clover"+(c===1?"":"s");if(xs.some(x=>x!=null&&x>=CAVE))t+=" (nobody spawns in the cave)";
  if(all)t+=" for everyone";else if(cdt.value==="all")t+=" (not online: only for you)";toast(t)};
 }
