@@ -7737,22 +7737,7 @@ function fxCheater(tm,fr){
   hs=n=>{const v=Math.sin(n*127.1+311.7)*43758.5453;return v-Math.floor(v)},
   cols=[R,Y,Bl,Gn,Wt];
  g.save();
- if(!fr){
-  // circus spotlight: red and white stripes of a big top fanning out behind the player
-  g.save();g.globalCompositeOperation=LO();
-  const N=16,RR=190*D;
-  for(let i=0;i<N;i++){const a0=nw*.35+i*TP/N,a1=a0+TP/N;g.fillStyle=i%2?R(.22):Wt(.18);g.beginPath();g.moveTo(x,cy);g.arc(x,cy,RR,a0,a1);g.closePath();g.fill()}
-  g.restore();
-  // striped ring on the ground
-  g.save();g.translate(x,gy+3);g.scale(1,.3);
-  const M=20,r0=60,r1=118;
-  for(let i=0;i<M;i++){const a0=-nw*.6+i*TP/M,a1=a0+TP/M;g.fillStyle=i%2?R(.9):Wt(.9);g.beginPath();g.arc(0,0,r1,a0,a1);g.arc(0,0,r0,a1,a0,true);g.closePath();g.fill()}
-  g.lineWidth=4;g.strokeStyle=Bk(1);g.beginPath();g.arc(0,0,r1,0,TP);g.stroke();g.restore();
-  // bunting: a garland of little triangle flags in an arc behind the head
-  {const n=11,w=190;g.lineWidth=2;g.strokeStyle=Bk(.8);g.beginPath();for(let i=0;i<=40;i++){const t=i/40,px=x-w+t*2*w,py=cy-70+Math.sin(t*Math.PI)*38;i?g.lineTo(px,py):g.moveTo(px,py)}g.stroke();
-   for(let i=0;i<n;i++){const t=(i+.5)/n,px=x-w+t*2*w,py=cy-70+Math.sin(t*Math.PI)*38,sw=Math.sin(nw*3+i)*2;g.fillStyle=cols[i%5](.95);g.beginPath();g.moveTo(px-9,py);g.lineTo(px+9,py);g.lineTo(px+sw,py+20);g.closePath();g.fill()}}
-  // confetti falling behind
-  for(let i=0;i<34;i++){const ph=(nw*.28+hs(i))%1,px=x+(hs(i+9)-.5)*300+Math.sin(nw*2+i)*8,py=cy-130+ph*260;g.save();g.translate(px,py);g.rotate(nw*3+i);g.fillStyle=cols[i%5]((1-ph)*.9);g.fillRect(-3,-2,6,4);g.restore()}
+ if(!fr){/* no back effects: only the hat and the nod */
  } else {
   // green hat (wide brim, round dome) sitting on the nodding head: it follows the same 238 BPM nod as the head
   {const bt=Math.sin(Math.PI*(((nw+ANP)*238/60)%1)),dr=P.dir<0?-1:1,hx0=x+3.2*bt*1.25*dr,hy0=y-72+4*bt*1.25,
@@ -7763,7 +7748,6 @@ function fxCheater(tm,fr){
    g.fillStyle=Gb(1);g.beginPath();g.ellipse(0,1.5,25,5.4,0,0,TP);g.fill();
    g.fillStyle=Gd(1);g.beginPath();g.ellipse(0,0,25,5,0,0,TP);g.fill();g.lineWidth=1.6;g.strokeStyle=Gb(1);g.stroke();
    g.restore()}
-  for(let i=0;i<14;i++){const ph=(nw*.35+hs(i+40))%1,px=x+(hs(i+60)-.5)*260,py=cy-100+ph*240;g.save();g.translate(px,py);g.rotate(nw*4+i);g.fillStyle=cols[i%5]((1-ph)*.95);g.fillRect(-3,-2,6,4);g.restore()}
  }
  g.restore()}
 function fxTroll(tm,fr){
