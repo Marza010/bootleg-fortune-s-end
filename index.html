@@ -1479,7 +1479,7 @@ function card(i,r,v,scr,mys,hc){const rRar=r;if(hc&&r!=null)r=rnd(r/250);/* HARD
 const m=document.createElement("canvas").getContext("2d"),mw=(t,f)=>{m.font=`bold ${f}px system-ui`;return m.measureText(t).width},
   nt=(i>=A.length?auraRngText(i,r):((r!=null?fmt(r):fmt(A[i][1])+"+"))),
   ft=Math.max(9,Math.min(18,12*82/Math.max(mw(D[i],12),v>=0?mw(vdn(v),9.6):0))),fn=Math.max(8,Math.min(16,12*88/mw(nt,12)));
- const mk=()=>fit(titleCanvas(D[i],i,ft,v),98),mkn=()=>numCanvas(nt,i,fn,98,v),sv2=scr!=null?scr/(hc?250:1):(i>=A.length?SEC[i-A.length].srng:(r!=null?r:A[i][1])),qt=qdTier(sv2);if(mys&&sv2>=1e4&&!((i>=A.length?SEC[i-A.length].srng<0:A[i][1]<0)||(v>=0&&V[v]&&V[v].m<0))){const sc2=starCanvas(i,sv2);/* negative RNG/SRNG auras: no star, no waiting time */d._col=sc2._col;d._v=v;d.appendChild(sc2);d._reveal=()=>{if(!sc2.isConnected)return;const p=sc2.parentNode;sc2.replaceWith(mk());freeCv(sc2);p.appendChild(mkn())}}else{d.appendChild(mk());d.appendChild(mkn())}
+ const mk=()=>fit(titleCanvas(D[i],i,ft,v),98),mkn=()=>numCanvas(nt,i,fn,98,v),sv2=scr!=null?scr/(hc?250:1):(i>=A.length?SEC[i-A.length].srng:(r!=null?r:A[i][1])),qt=qdTier(sv2);if(mys&&sv2>=1e4&&!((i>=A.length?SEC[i-A.length].srng<0:A[i][1]<0)||(v>=0&&V[v]&&V[v].m<0))){const sc2=(()=>{/* Troll: the star is the one of a random 1T+ base RNG aura (picked at random each time); once revealed the card says Troll */if(i>=A.length&&SEC[i-A.length].n==="Troll"){const pl=[];SEC.forEach((q,j)=>{if(q.srng>1e12&&!q.hid&&!q.rm&&!q.noroll&&q.n!=="Troll")pl.push(j)});if(pl.length){const j=pl[Math.floor(Math.random()*pl.length)];return starCanvas(A.length+j,SEC[j].srng)}}return starCanvas(i,sv2)})();/* negative RNG/SRNG auras: no star, no waiting time */d._col=sc2._col;d._v=v;d.appendChild(sc2);d._reveal=()=>{if(!sc2.isConnected)return;const p=sc2.parentNode;sc2.replaceWith(mk());freeCv(sc2);p.appendChild(mkn())}}else{d.appendChild(mk());d.appendChild(mkn())}
  if(BSC<1){const ci=document.createElement("div");ci.className="ci";while(d.firstChild)ci.appendChild(d.firstChild);d.appendChild(ci);d.classList.add("sm")}return d}
 const fakeCard=()=>{const {b:q,k}=rollBase(),v=rollVar();return card(k,rp(q*(v>=0?V[v].m:1)),v)};
 let AC=null,lastIx=-1,curX=0,fx=null;
@@ -11084,13 +11084,19 @@ const cSingle=(o,xs,n)=>{let c=0;xs.forEach((x,k)=>{if(x!=null&&x>=CAVE)return;f
 // rain: every second, "per" clovers fall at random spots over the whole map (cave excluded)
 const cStart=o=>{o.start=Date.now();o.last=-1;cadRains.push(o);cTick();try{toast("Clover Rain started ("+(o.mode==="s"?"same for everyone":"different for everyone")+", "+o.dur+"s)")}catch(_){}};
 const cTick=()=>{const now=Date.now();let any=0;for(let i=cadRains.length-1;i>=0;i--){const o=cadRains[i],s=Math.floor((now-o.start)/1000);if(s>=o.dur){cadRains.splice(i,1);try{toast("Clover Rain ended")}catch(_){}continue}
- for(let k=Math.max(o.last+1,s-2);k<=s;k++){for(let j=0;j<o.per;j++)cAdd(cMake(o,o.id+":"+k+":"+j,null));o.last=k;any=1}}if(any)clvUi()};
+ for(let k=Math.max(o.last+1,o.mode==="s"?0:s-2);k<=s;k++){for(let j=0;j<o.per;j++)cAdd(cMake(o,o.id+":"+k+":"+j,null));o.last=k;any=1}}if(any)clvUi()};
 setInterval(cTick,1000);
 // shared clovers: whoever touches it first gets it, everybody else sees it disappear
-{const t0=window.clvTake;window.clvTake=i=>{const c=cp[i];t0(i);if(c&&c.sid){cadTk.add(c.sid);if(MP.id)try{mpSend({t:"chat",m:"\u00a7cad|t|"+c.sid})}catch(_){}}}}
+/* SAME FOR EVERYONE: the moment somebody touches a shared clover everybody else loses it. The "taken" list (last 14 ids) is sent at once and then repeated every second for 6 s after the last pickup, so a lost / late message cannot leave the clover on somebody's screen. Private ("different") clovers have no sid: they are never announced and never removed by others */
+{const t0=window.clvTake,rec=[];let tm=0,lastT=0,rr=0;
+/* FIX: the room chat only carries 140 characters, a longer message is lost completely. The "taken" list is now cut into messages of max 135 chars, newest pickups first; the newest chunk goes out at once, older chunks are repeated every second for 6 s after the last pickup */
+const chunks=()=>{const ids=rec.map(r=>r.s).reverse(),out=[];let cur="";ids.forEach(x=>{if(cur&&("\u00a7cad|t|"+cur+","+x).length>135){out.push(cur);cur=""}cur+=(cur?",":"")+x});if(cur)out.push(cur);return out};
+const snd=k=>{if(!MP.id||!rec.length)return;try{const ch=chunks();if(!ch.length)return;mpSend({t:"chat",m:"\u00a7cad|t|"+ch[(k||0)%ch.length]})}catch(_){}};
+const loop=()=>{const n=Date.now();while(rec.length&&n-rec[0].t>15000)rec.shift();if(rec.length>80)rec.splice(0,rec.length-80);if(n-lastT>6000||!rec.length){clearInterval(tm);tm=0;return}rr++;const L=chunks().length;snd(L<2||rr%2===0?0:1+((rr>>1)%(L-1)))};
+window.clvTake=i=>{const c=cp[i];if(c&&c.sid){cadTk.add(c.sid);const n=Date.now();rec.push({s:c.sid,t:n});lastT=n;snd(0);if(!tm)tm=setInterval(loop,1000)}t0(i)}}
 const cPar=p=>{const o={id:String(p[2]||"").slice(0,24),mode:p[3]==="s"?"s":"i",lk:+p[4],v:+p[5],a:p[6]||""};if(!o.id||!isFinite(o.lk)||o.lk<0||!Number.isInteger(o.v)||o.v<-2||o.v>=V.length)return null;if(o.a&&o.a!=="-"&&!CAT[o.a])return null;return o};
 window.cadRemote=str=>{const p=String(str).split("|");if(p[0]!=="\u00a7cad")return;
- if(p[1]==="t"){const s=p[2];if(!s)return;cadTk.add(s);for(let i=cp.length-1;i>=0;i--)if(cp[i].sid===s)cp.splice(i,1);clvUi();return}
+ if(p[1]==="t"){let ch=0;String(p[2]||"").split(",").slice(0,40).forEach(s=>{if(!s)return;cadTk.add(s);for(let i=cp.length-1;i>=0;i--)if(cp[i].sid===s){cp.splice(i,1);ch=1}});if(ch)clvUi();return}
  if(p[1]==="x"){cadRains.length=0;return}
  const o=cPar(p);if(!o)return;
  if(p[1]==="r"){o.dur=Math.max(5,Math.min(600,Math.floor(+p[7])||60));o.per=Math.max(1,Math.min(20,Math.floor(+p[8])||3));o.vl=+p[9]>=1?+p[9]:0;o.sl=+p[10]>=1?+p[10]:0;cStart(o)}
@@ -11131,8 +11137,11 @@ q(".crx").onclick=()=>{if(!AM._on||!AM._on())return;cadRains.length=0;if(MP.id)m
 q(".cps").onclick=()=>{if(!AM._on||!AM._on())return;const o=cOpts();if(!o)return;const n1=Math.max(1,Math.min(20,Math.floor(+q(".cpn").value)||1)),s=csp.value;let xs;
  if(s==="R")xs=[null];else if(s==="me")xs=[P.x];else if(s.startsWith("p:"))xs=[posOf(s.slice(2))];else xs=(TM[s.slice(2)]||[]).map(posOf);
  xs=xs.filter(x=>x===null||isFinite(x));if(!xs.length){toast("No player found there");return}
- const c=cSingle(o,xs,n1);let t="Spawned "+c+" clover"+(c===1?"":"s");if(xs.some(x=>x!=null&&x>=CAVE))t+=" (nobody spawns in the cave)";
- if(cdt.value==="all"){if(MP.id){mpSend({t:"chat",m:head("s",o)+n1+"|"+xs.map(x=>x===null?"R":Math.round(x)).join(",")});t+=" for everyone"}else t+=" (not online: only for you)"}toast(t)};
+ const all=cdt.value==="all"&&MP.id,cs=[];
+ {const base=head("s",o)+n1+"|";let cur=[];xs.forEach(x=>{const z=x===null?"R":String(Math.round(x));if(cur.length&&base.length+1+cur.map(y=>y===null?"R":String(Math.round(y))).join(",").length+1+z.length>134){cs.push(cur);cur=[]}cur.push(x)});if(cur.length)cs.push(cur)}
+ let c=0;cs.forEach((part,ci)=>{const oc=ci?{...o,id:o.id+String.fromCharCode(96+ci)}:o;c+=cSingle(oc,part,n1);if(all){const send=()=>mpSend({t:"chat",m:head("s",oc)+n1+"|"+part.map(x=>x===null?"R":Math.round(x)).join(",")});if(ci)setTimeout(send,ci*350);else send()}});
+ let t="Spawned "+c+" clover"+(c===1?"":"s");if(xs.some(x=>x!=null&&x>=CAVE))t+=" (nobody spawns in the cave)";
+ if(all)t+=" for everyone";else if(cdt.value==="all")t+=" (not online: only for you)";toast(t)};
 }
 // ---- Admin: biome spawner (Radioactive = Nuclear Moon; add new biomes to BIOS) ----
 const BIOS={rainy:{n:"\u{1F327} Rain",start:ms=>window.rainyStart(ms),stop:()=>window.rainyStop(),on:()=>window.rainyOn()},nuke:{n:"\u2622 Nuclear Moon",start:ms=>window.nuclearStart&&window.nuclearStart(ms),stop:()=>window.nuclearStop&&window.nuclearStop(),on:()=>!!(window.nuclearOn&&window.nuclearOn())},blood:{n:"\u{1FA78} Blood Moon",start:ms=>window.bloodStart&&window.bloodStart(ms),stop:()=>window.bloodStop&&window.bloodStop(),on:()=>!!(window.bloodOn&&window.bloodOn())},glitch:{n:"\u{1F47E} Glitched Moon",start:ms=>window.glitchStart&&window.glitchStart(ms),stop:()=>window.glitchStop&&window.glitchStop(),on:()=>!!(window.glitchOn&&window.glitchOn())},horror:{n:"\u{1F441} 666666666666666",start:ms=>window.horrorStart&&window.horrorStart(ms),stop:()=>window.horrorStop&&window.horrorStop(),on:()=>!!(window.horrorOn&&window.horrorOn())},cosmic:{n:"\u{1F30C} Cosmic Moon",start:ms=>window.cosmicStart&&window.cosmicStart(ms),stop:()=>window.cosmicStop&&window.cosmicStop(),on:()=>!!(window.cosmicOn&&window.cosmicOn())},blossom:{n:"\u{1F338} Blossom Moon",start:ms=>window.blossomStart&&window.blossomStart(ms),stop:()=>window.blossomStop&&window.blossomStop(),on:()=>!!(window.blossomOn&&window.blossomOn())},nul:{n:"\u25CC Null Moon",start:ms=>window.nullStart&&window.nullStart(ms),stop:()=>window.nullStop&&window.nullStop(),on:()=>!!(window.nullOn&&window.nullOn())}};
