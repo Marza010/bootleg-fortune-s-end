@@ -11183,15 +11183,39 @@ window.crystalDrop=(luck)=>{luck=Math.max(0,+luck||1);const out=[];
  window.eggCount=()=>(E.it&&E.it.egg)||0;
  window.eggTake=()=>{if(!(E.it&&E.it.egg>0))return 0;E.it.egg--;try{save();render()}catch(_){}return 1};
 // ---- Daily (3/day) & Weekly (3/week) quests ----
-(()=>{const QK="rngQuests",ld=()=>{try{return JSON.parse(localStorage.getItem(QK)||"{}")||{}}catch(_){return{}}};let Q=ld();
- const sv=()=>{try{localStorage.setItem(QK,JSON.stringify(Q))}catch(_){}};
- const p2=n=>String(n).padStart(2,"0"),dkey=d=>d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate());
- const dayK=()=>dkey(new Date()),weekK=()=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return dkey(d)};// weeks start on Monday
+(()=>{const QK="rngQuests",QM="rngQuestsLock";
+ /* ANTI-ABUSE: quests and claims belong to the DEVICE, never to the account. State is kept in 3 places that logout / Reset all data / account switch never touch (rngQuests, rngQuestsLock, a 1-year cookie) and is merged on load: a claimed quest stays claimed. */
+ const rd=k=>{try{return JSON.parse(localStorage.getItem(k)||"{}")||{}}catch(_){return{}}};
+ const ckParse=()=>{const o={};try{const m=document.cookie.match(/(?:^|; )rngQL=([^;]*)/);(m?decodeURIComponent(m[1]):"").split("|").forEach(p=>{const x=/^([dw])(\d{4}-\d\d-\d\d)\.([01]{1,3})$/.exec(p);if(x)o[x[1]]={key:x[2],c:x[3]}})}catch(_){}return o};
+ const ckW=()=>{try{const f=s=>Q&&Q[s]&&Q[s].list?s+Q[s].key+"."+Q[s].list.map(q=>q.cl?1:0).join(""):"";document.cookie="rngQL="+encodeURIComponent([f("d"),f("w")].filter(Boolean).join("|"))+"; max-age=31536000; path=/; SameSite=Lax"}catch(_){}};
+ const merge=(a,b)=>{if(!a||!a.list)return b;if(!b||!b.list)return a;if(a.key!==b.key)return a.key>b.key?a:b;a.list.forEach((q,i)=>{const o=b.list[i];if(!o)return;if(o.cl&&!q.cl)a.list[i]=o;else if(!q.cl&&(+o.prog||0)>(+q.prog||0))a.list[i]=o});return a};
+ const ld=()=>{const a=rd(QK),b=rd(QM),o=Object.keys(a).length?a:b;["d","w"].forEach(s=>{const x=merge(a[s],b[s]);if(x)o[s]=x});o.md=[a.md,b.md].filter(Boolean).sort().pop();o.mw=[a.mw,b.mw].filter(Boolean).sort().pop();return o};
+ let Q=ld();
+ const sv=()=>{try{const j=JSON.stringify(Q);localStorage.setItem(QK,j);localStorage.setItem(QM,j)}catch(_){}ckW()};
+ const lockCk=()=>{let ch=0;const c=ckParse();["d","w"].forEach(s=>{const b=Q[s],x=c[s];if(!b||!b.list||!x||x.key!==b.key)return;x.c.split("").forEach((f,i)=>{const q=b.list[i];if(f==="1"&&q&&!q.cl){q.cl=1;q.done=1;q.prog=q.goal;ch=1}})});return ch};
+ const p2=n=>String(n).padStart(2,"0"),dkey=d=>d.getUTCFullYear()+"-"+p2(d.getUTCMonth()+1)+"-"+p2(d.getUTCDate());
+ /* days and weeks use UTC (same for everybody, changing time zone gives nothing) and never go backwards (Q.md / Q.mw = latest period seen, so setting the clock back gives nothing) */
+ const dayK=()=>{const k=dkey(new Date());return Q&&Q.md&&Q.md>k?Q.md:k},weekK=()=>{const d=new Date();d.setUTCHours(0,0,0,0);d.setUTCDate(d.getUTCDate()-((d.getUTCDay()+6)%7));const k=dkey(d);return Q&&Q.mw&&Q.mw>k?Q.mw:k};// weeks start on Monday (UTC)
+ /* SERVER (Worker routes /acct/qinfo and /acct/qclaim): the server decides the quest seed per IP and per day/week, so every account / device on the same IP gets the SAME quests, and each quest slot can be claimed once per IP and once per device. If the Worker cannot be reached, the game falls back to local quests (the local lock above still applies). */
+ const sbase=()=>(typeof WS_URL==="string"?WS_URL:"wss://fe-multiplayer.bootlegfortunesend.workers.dev").replace(/^ws/,"http").replace(/[?#].*$/,"").replace(/\/+$/,"");
+ const srvPost=async(path,body)=>{try{const r=await fetch(sbase()+"/acct/"+path,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify(Object.assign({did:window.fxDid&&window.fxDid()},body))});return JSON.parse(await r.text())}catch(_){return null}};
+ const srvClaim=async(s,key,i)=>{const j=await srvPost("qclaim",{s,i});if(j&&j.ok)return"ok";if(j&&j.err==="claimed")return"dup";return"skip"};
+ const BZ=new Set();
  const pk=a=>a[Math.floor(Math.random()*a.length)];
  const DP=[{t:"roll",g:[1000,1500,2500]},{t:"val",thr:1e5,g:[15,25,40]},{t:"val",thr:1e6,g:[5,8,12]},{t:"cry",g:[60,100,150]},{t:"clv",g:[8,12,20]},{t:"sec",g:[5,10]},{t:"pot",g:[2,3]}];
  const WP=[{t:"roll",g:[15000,25000,40000]},{t:"val",thr:1e6,g:[60,100]},{t:"val",thr:1e7,g:[10,20]},{t:"val",thr:1e9,g:[1,2]},{t:"cry",g:[600,1000]},{t:"clv",g:[80,120]},{t:"sec",g:[50]},{t:"pot",g:[15,25]}];
  const mk=(pool,key)=>{const a=pool.slice(),out=[];while(out.length<3&&a.length){const i=Math.floor(Math.random()*a.length),d=a.splice(i,1)[0];out.push({t:d.t,thr:d.thr||0,goal:pk(d.g),prog:0,done:0,cl:0,rw:pool===DP?rwD():rwW()})}return{key,list:out}};
- const chk=()=>{let ch=0;const d=dayK(),w=weekK();if(!Q.d||Q.d.key!==d){Q.d=mk(DP,d);ch=1}if(!Q.w||Q.w.key!==w){Q.w=mk(WP,w);ch=1}[[Q.d,"d"],[Q.w,"w"]].forEach(([b,t])=>b.list.forEach(q=>{if((!q.rw||q.rw.v!==2)&&!q.cl){q.rw=t==="d"?rwD():rwW();ch=1}if(t==="w"&&q.t==="sec"&&!q.done&&q.goal<50){q.goal=50;ch=1}}));if(ch){sv();ui()}};
+ const hs=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0};
+ /* same seed + same period = exactly the same quests and rewards (Math.random is swapped only during this synchronous call) */
+ const mkS=(pool,key,seed)=>{const R=Math.random;let a=hs(seed+"|"+key+(pool===DP?"d":"w"));Math.random=()=>{a=(a+0x6D2B79F5)|0;let t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296};try{const b=mk(pool,key);b.seed=seed;b.srv=1;return b}finally{Math.random=R}};
+ let lastSync=0,needSync=1;
+ const syncQ=async()=>{lastSync=Date.now();const j=await srvPost("qinfo",{});if(!j||!j.ok||j.none)return;needSync=0;let ch=0;
+  [["d",DP],["w",WP]].forEach(([s,pool])=>{const x=j[s];if(!x||!x.seed||!x.k)return;const b=Q[s];if(b&&b.key>x.k)return;/* device clock ahead of the server: claims are still checked by the server */
+   if(!(b&&b.seed===x.seed&&b.key===x.k)){const local=b&&b.list&&!b.srv&&b.list.some(q=>q.prog>0||q.cl);if(!local||(b&&b.key<x.k)){Q[s]=mkS(pool,x.k,x.seed);ch=1}}
+   const nb=Q[s];if(nb&&nb.key===x.k)(x.c||[]).forEach((f,i)=>{const q=nb.list[i];if(f&&q&&!q.cl){q.cl=1;q.done=1;q.prog=q.goal;ch=1}});
+   if(s==="d"&&x.k>(Q.md||"")){Q.md=x.k;ch=1}if(s==="w"&&x.k>(Q.mw||"")){Q.mw=x.k;ch=1}});
+  if(ch){sv();ui()}};
+ const chk=()=>{let ch=0;const d=dayK(),w=weekK();if(Q.md!==d){Q.md=d;ch=1}if(Q.mw!==w){Q.mw=w;ch=1}if(!Q.d||Q.d.key!==d){Q.d=mk(DP,d);ch=1;needSync=1}if(!Q.w||Q.w.key!==w){Q.w=mk(WP,w);ch=1;needSync=1}if(lockCk())ch=1;[[Q.d,"d"],[Q.w,"w"]].forEach(([b,t])=>b.list.forEach(q=>{if((!q.rw||q.rw.v!==2)&&!q.cl){q.rw=t==="d"?rwD():rwW();ch=1}if(t==="w"&&q.t==="sec"&&!q.done&&q.goal<50){q.goal=50;ch=1}}));if(ch){sv();ui()}};
  const txt=q=>{const n=q.goal.toLocaleString("en-US");return q.t==="roll"?"Roll "+n+" auras":q.t==="val"?"Find "+n+" aura"+(q.goal>1?"s":"")+" worth "+abbr(q.thr)+"+":q.t==="cry"?"Break "+n+" crystals":q.t==="clv"?"Use "+n+" clover"+(q.goal>1?"s":""):q.t==="sec"?(q.goal>1?"Find "+n+" Secret auras":"Find a Secret aura"):"Use "+n+" potion"+(q.goal>1?"s":"")};
  const add=(test,amt)=>{chk();let hit=0;[["d",Q.d],["w",Q.w]].forEach(([s,b])=>b.list.forEach(q=>{if(q.done||!test(q))return;const a=amt(q);if(!(a>0))return;q.prog=Math.min(q.goal,q.prog+a);hit=1;if(q.prog>=q.goal){q.done=1;try{toast((s==="d"?"Daily":"Weekly")+" quest complete! Tap 📜 to claim")}catch(_){}}}));if(hit){sv();ui()}};
  window.qEv=(t,n)=>add(q=>q.t===t,()=>n||1);
@@ -11228,20 +11252,20 @@ window.crystalDrop=(luck)=>{luck=Math.max(0,+luck||1);const out=[];
   const ic={};w.it.forEach(i=>ic[i]=(ic[i]||0)+1);Object.entries(ic).forEach(([i,n])=>L.push([(n>1?n+"x ":"")+(i==="mega"?"Mega Clover Pack":"Clover Pack"),i==="mega"?1:0]));
   const pc2={};w.p.forEach(k=>pc2[k]=(pc2[k]||0)+1);Object.entries(pc2).forEach(([k,n])=>{const p=potOf(k);if(p)L.push([(n>1?n+"x ":"")+p.n,p.r||1])});
   L.sort((a,b)=>b[1]-a[1]);return L.map(([t,r])=>tag(t,r)).join('<span style="opacity:.6">, </span>')};// weekly: often Ultra rare, rarely Miracle, packs a bit more often
- const claim=(s,i)=>{const b=s==="d"?Q.d:Q.w,q=b&&b.list[i];if(!q||!q.done||q.cl)return;q.cl=1;if(!q.rw)q.rw=s==="d"?rwD():rwW();const got=rwGive(q.rw);sv();try{save();clvUi();render()}catch(_){}
+ const claim=async(s,i)=>{const b=s==="d"?Q.d:Q.w,q=b&&b.list[i],bk=s+i;if(!q||!q.done||q.cl||BZ.has(bk))return;BZ.add(bk);let r="skip";try{r=await srvClaim(s,b.key,i)}catch(_){}BZ.delete(bk);if(q.cl||(s==="d"?Q.d:Q.w)!==b)return;q.cl=1;if(r==="dup"){sv();try{toast("Already claimed from this device / network "+(s==="d"?"today":"this week"))}catch(_){}ui();return}if(!q.rw)q.rw=s==="d"?rwD():rwW();const got=rwGive(q.rw);sv();try{save();clvUi();render()}catch(_){}
   const rare=got.some(x=>/RNGOD|Miracle/.test(x)||POTS.some(p=>p.n===x&&(p.r||1)>=4));try{toast((rare?"✨ ":"")+"Reward: "+cnt(got).join(", "))}catch(_){}ui()};
  // ---- UI ----
  const st=document.createElement("style");st.textContent="#qb{position:fixed;left:10px;top:calc(96px + env(safe-area-inset-top,0px));z-index:3;border:0;color:#fff;padding:8px 11px;font:600 13px system-ui}#qb.dot::after{content:'';position:absolute;right:3px;top:3px;width:9px;height:9px;border-radius:50%;background:#ff3b3b;box-shadow:0 0 0 2px #000}#qp{position:fixed;left:10px;top:calc(140px + env(safe-area-inset-top,0px));width:min(320px,92vw);max-height:calc(100dvh - 160px - env(safe-area-inset-top,0px));overflow-y:auto;overscroll-behavior:contain;padding:12px;display:none;z-index:6;color:#fff;font:600 13px system-ui;box-sizing:border-box}#qp.show{display:block}#qp h3{margin:6px 0 4px;font:800 15px system-ui;display:flex;justify-content:space-between;align-items:baseline}#qp h3 small{font:600 11px system-ui;opacity:.7}#qp .q{background:rgba(255,255,255,.07);border-radius:10px;padding:8px;margin:6px 0}#qp .bar{height:7px;border-radius:4px;background:rgba(255,255,255,.15);margin:6px 0 4px;overflow:hidden}#qp .bar i{display:block;height:100%;background:#22c55e}#qp button{border:0;border-radius:8px;padding:6px 12px;font:800 12px system-ui;color:#fff;background:#16a34a}#qp .rw{font:600 11px system-ui;opacity:.7}";document.head.appendChild(st);
  const qb=document.createElement("button");qb.id="qb";qb.className="pn";qb.type="button";qb.title="Quests";qb.textContent="📜";document.body.appendChild(qb);
  const qp=document.createElement("div");qp.id="qp";qp.className="pn";document.body.appendChild(qp);
- qb.onclick=()=>{chk();const o=qp.classList.toggle("show");if(o)ui()};
+ qb.onclick=()=>{chk();const o=qp.classList.toggle("show");if(o){ui();syncQ()}};
  qp.addEventListener("click",e=>{const b=e.target.closest("[data-q]");if(!b)return;const[s,i]=b.dataset.q.split(":");claim(s,+i)});
  const left=end=>{const ms=Math.max(0,end-Date.now()),h=Math.floor(ms/36e5),m=Math.floor(ms%36e5/6e4);return h>=24?Math.floor(h/24)+"d "+(h%24)+"h":h+"h "+m+"m"};
- const nextDay=()=>{const d=new Date();d.setHours(24,0,0,0);return+d},nextWeek=()=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()+(7-(d.getDay()+6)%7));return+d};
+ const nextDay=()=>{const[y,m,d]=dayK().split("-").map(Number);return Date.UTC(y,m-1,d+1)},nextWeek=()=>{const[y,m,d]=weekK().split("-").map(Number);return Date.UTC(y,m-1,d+7)};
  function ui(){if(!Q.d||!Q.w)return;qb.classList.toggle("dot",[...Q.d.list,...Q.w.list].some(q=>q.done&&!q.cl));if(!qp.classList.contains("show"))return;
   const sec=(s,b,title,end,rw)=>'<h3>'+title+'<small>resets in '+left(end)+'</small></h3>'+b.list.map((q,i)=>'<div class="q"><div>'+txt(q)+'</div>'+(q.rw?'<div class="rw" style="opacity:1;margin-top:2px">🎁 '+rwHtml(q.rw)+'</div>':'')+'<div class="bar"><i style="width:'+(100*q.prog/q.goal).toFixed(1)+'%"></i></div><div style="display:flex;justify-content:space-between;align-items:center;gap:6px"><span class="rw">'+q.prog.toLocaleString("en-US")+' / '+q.goal.toLocaleString("en-US")+'</span>'+(q.cl?'<span style="color:#86efac;font-weight:800">✓ Claimed</span>':q.done?'<button type="button" data-q="'+s+':'+i+'">Claim</button>':'')+'</div></div>').join("");
   qp.innerHTML=sec("d",Q.d,"Daily quests",nextDay())+sec("w",Q.w,"Weekly quests",nextWeek())}
- setInterval(()=>{chk();if(qp.classList.contains("show"))ui()},30000);chk();ui();
+ setInterval(()=>{chk();if(needSync||Date.now()-lastSync>3e5)syncQ();if(qp.classList.contains("show"))ui()},30000);chk();ui();syncQ();
 })();
 // ===== CHRISTMAS CARD: a letter to Santa. The player picks ONE enchant rarer-than-nothing but under 1M (drop odds below 1 in 1,000,000) and gets it FOR FREE on Christmas (Dec 25-31, local date), once and only once. The wish can be changed until it is delivered. Saved in localStorage "rngXmasCard" ({want, given}). =====
 (()=>{const K="rngXmasCard";let C={want:"",given:0};try{const d=JSON.parse(localStorage.getItem(K)||"null");if(d&&typeof d==="object")C=Object.assign(C,d)}catch(_){}
