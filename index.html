@@ -11723,7 +11723,7 @@ const icoRow=(e,sz)=>icoAll(e,sz);window.icoRow=icoRow;window.shopIcon=name=>{co
 const EU=new Set();try{JSON.parse(localStorage.getItem("rngEnUnl")||"[]").forEach(n=>EU.add(n))}catch(e){}
 const euSave=()=>{if(window._noSave)return;try{localStorage.setItem("rngEnUnl",JSON.stringify([...EU]))}catch(e){}};
 const euAdd=ns=>{let c=0;ns.forEach(n=>{if(D0.some(z=>z[0]===n)&&!EU.has(n)){EU.add(n);c++}});if(c)euSave()};
-if(!E.soulsGift){E.soulsGift=1;D0.filter(d=>d[1]==="Souls").forEach(d=>{if(!E.inv.some(x=>x.n===d[0]))E.inv.push({id:E.id++,n:d[0],line:d[1],s:JSON.parse(JSON.stringify(d[2])),lock:0})});try{save()}catch(_){}}/* start of game: one of every Souls enchant, given once per save */
+/* Souls gift REMOVED: saves that received the free Souls (soulsGift===1) lose one copy of each now, once; they also leave the enchant Index (anything still owned is re-added below) */if(E.soulsGift===1){const SN=D0.filter(d=>d[1]==="Souls").map(d=>d[0]);SN.forEach(n=>{const k=E.inv.findIndex(x=>x.n===n);if(k>=0){const id=E.inv[k].id;E.inv.splice(k,1);E.eq=E.eq.filter(z=>z!==id);E.sel=(E.sel||[]).filter(z=>z!==id)}EU.delete(n)});E.soulsGift=2;try{euSave()}catch(_){}try{save()}catch(_){}}else if(!E.soulsGift)E.soulsGift=2;
 E.inv.forEach(x=>String(x.n).split(" + ").forEach(n=>{if(D0.some(z=>z[0]===n))EU.add(n)}));euSave();// enchants already owned count as found
 window.enMark=ds=>euAdd((ds||[]).map(d=>d[0]));
 const enCatOf=l=>l;/* Reaper, Grief and Ember are separate categories (no more shared "Special") */
